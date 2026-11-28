@@ -10,7 +10,7 @@
 // "guess" contiene le ipotesi da confermare. Il testo può contenere HTML semplice.
 
 window.ROADMAP = {
-  updated: { it: "Ultimo aggiornamento: 26 novembre 2026", en: "Last updated: 26 November 2026" },
+  updated: { it: "Ultimo aggiornamento: 29 novembre 2026", en: "Last updated: 29 November 2026" },
   repo: "https://github.com/pittalavito/trader-slave-v2",
 
   ui: {
@@ -102,6 +102,10 @@ window.ROADMAP = {
       exit: {
         it: "Il documento di architettura è approvato e lo scheletro del frontend mostra le pagine principali vuote collegate all'API.",
         en: "The architecture document is approved and the frontend skeleton shows the main empty pages connected to the API."
+      },
+      guess: {
+        it: "nota per quando si riapre: il frontend si può sviluppare prima del backend e pubblicare su GitHub Pages, perché l'app React compilata con Vite è fatta solo di file statici. Al posto dell'API si usano dati finti serviti da un finto server nel browser (per esempio MSW), costruiti sul contratto dell'API deciso prima; quando il backend è pronto si spegne il finto server senza riscrivere le pagine. Su Pages servono il percorso base <code>/trader-slave-v2/</code> e un routing che funzioni senza server (indirizzi con <code>#</code> o il trucco della pagina 404). Le bozze della <a href=\"demo/panoramica.html\">demo</a> sono il punto di partenza.",
+        en: "note for when this reopens: the frontend can be built before the backend and published on GitHub Pages, because a React app built with Vite is only static files. Instead of the API it uses fake data served by a fake server in the browser (for example MSW), based on an API contract agreed first; once the backend is ready the fake server is switched off without rewriting the pages. Pages needs the base path <code>/trader-slave-v2/</code> and routing that works without a server (<code>#</code> URLs or the 404-page trick). The <a href=\"demo/panoramica.html\">demo</a> drafts are the starting point."
       }
     },
     {
