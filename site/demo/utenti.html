@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it" data-page="utenti">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Utenti (demo)</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #63635e; --line: #e2e1dc;
+    --accent: #2457c5; --ok: #1f7a4d; --ok-bg: #e3f3ea; --warn: #a35c00; --warn-bg: #fdf0dc;
+    --bad: #b3261e; --bad-bg: #fbe4e2; --side: #1f1f1d; --side-text: #ecebe6; --side-muted: #a3a29b;
+    --draft: #5b3fa3; --draft-bg: #f3f0fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --card: #1f1f1d; --text: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --accent: #7ea2ff; --ok: #6fd39d; --ok-bg: #1c3328; --warn: #f2b55c; --warn-bg: #3a2c16;
+      --bad: #ff8a80; --bad-bg: #3a1d1b; --side: #0f0f0e; --draft: #c4b2f2; --draft-bg: #2a2438;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside { background: var(--side); color: var(--side-text); padding: 20px 14px; }
+  .logo { font-weight: 700; font-size: 1.1rem; margin: 0 8px 4px; }
+  .role { color: var(--side-muted); font-size: .8rem; margin: 0 8px 24px; }
+  nav a { display: flex; align-items: center; gap: 10px; color: var(--side-text); text-decoration: none; padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; opacity: .8; }
+  nav a.on { background: rgba(255,255,255,.1); opacity: 1; font-weight: 600; }
+  main { padding: 24px 28px 60px; max-width: 1200px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.draft { background: var(--draft-bg); color: var(--draft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 a { font-size: .85rem; font-weight: 500; color: var(--accent); text-decoration: none; }
+  .kpi .label { color: var(--muted); font-size: .85rem; }
+  .kpi .value { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--muted); font-size: .8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { white-space: nowrap; text-align: left; color: var(--muted); font-weight: 500; font-size: .8rem; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  .num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .alert { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .alert:last-child { border-bottom: 0; }
+  .alert .when { color: var(--muted); font-size: .8rem; white-space: nowrap; margin-left: auto; }
+  .muted { color: var(--muted); }
+  .banner { background: var(--draft-bg); color: var(--draft); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: .9rem; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { padding: 12px 16px; }
+    nav { display: flex; overflow-x: auto; gap: 4px; }
+    nav a { white-space: nowrap; }
+    .role { margin-bottom: 10px; }
+    main { padding: 18px 16px 50px; }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  .btn { display:inline-block; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-size:.85rem; cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.danger { color:var(--bad); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  input.search, select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:inherit; font-size:.9rem; }
+  input.search { flex:1; min-width:180px; }
+  tr.sel td { background:var(--draft-bg); }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .field { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+  .field:last-child { border-bottom:0; }
+  .split { display:grid; grid-template-columns: 1.6fr 1fr; gap:14px; }
+  @media (max-width: 900px) { .split { grid-template-columns:1fr; } .hide-m { display:none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">Trader Slave</div>
+    <div class="role">Amministratore · Vito</div>
+    <nav>
+      <a href="panoramica.html">Panoramica</a>
+      <a class="on" href="utenti.html">Utenti</a>
+      <a href="strategie.html">Strategie</a>
+      <a href="portafogli.html">Portafogli</a>
+      <a href="motore.html">Motore e connessioni</a>
+      <a href="#">Registro eventi</a>
+      <a href="#">Impostazioni</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="banner" id="demo-bar">Demo cliccabile: dati finti, nessun ordine vero.</div>
+    <div class="top">
+      <div><h1>Utenti</h1><p class="sub">Chi usa l'app, con quale ruolo e in che stato</p></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="tools">
+          <input class="search" placeholder="Cerca per nome o email">
+          <select><option>Tutti i ruoli</option><option>Amministratore</option><option>Utente</option><option>Osservatore</option></select>
+          <select><option>Tutti gli stati</option><option>Attivo</option><option>Sospeso</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Nome</th><th class="hide-m">Email</th><th>Ruolo</th><th class="num">Portafogli</th><th>Stato</th><th class="hide-m">Ultimo accesso</th></tr></thead>
+          <tbody>
+            <tr><td>Vito</td><td class="hide-m">vito@esempio.it</td><td>Amministratore</td><td class="num">2</td><td><span class="pill ok">attivo</span></td><td class="hide-m">adesso</td></tr>
+            <tr class="sel"><td><b>Marco</b></td><td class="hide-m">marco@esempio.it</td><td>Utente</td><td class="num">1</td><td><span class="pill ok">attivo</span></td><td class="hide-m">2 g fa</td></tr>
+            <tr><td>Giulia</td><td class="hide-m">giulia@esempio.it</td><td>Utente</td><td class="num">1</td><td><span class="pill ok">attivo</span></td><td class="hide-m">ieri</td></tr>
+            <tr><td>Luca</td><td class="hide-m">luca@esempio.it</td><td>Osservatore</td><td class="num muted">—</td><td><span class="pill ok">attivo</span></td><td class="hide-m">5 g fa</td></tr>
+            <tr><td>Sara</td><td class="hide-m">sara@esempio.it</td><td>Utente</td><td class="num">0</td><td><span class="pill bad">sospeso</span></td><td class="hide-m">3 sett fa</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Marco</h2>
+        <div class="field"><span class="muted">Email</span><span>marco@esempio.it</span></div>
+        <div class="field"><span class="muted">Ruolo</span><select><option>Utente</option><option>Amministratore</option><option>Osservatore</option></select></div>
+        <div class="field"><span class="muted">Stato</span><span class="pill ok">attivo</span></div>
+        <div class="field"><span class="muted">Iscritto il</span><span>3 nov 2026</span></div>
+        <div class="field"><span class="muted">Ultimo accesso</span><span>2 giorni fa</span></div>
+
+        <h2 style="margin-top:18px">Portafogli di Marco</h2>
+        <table>
+          <tr><td><a href="portafogli.html">Test leva 2x</a><div class="muted" style="font-size:.8rem">Kraken · B lento</div></td><td class="num">800 €</td><td class="num"><span class="pill bad">fermo</span></td></tr>
+        </table>
+
+        <h2 style="margin-top:18px">Azioni</h2>
+        <div class="actions">
+          <button class="btn">Sospendi</button>
+          <button class="btn danger">Elimina utente</button>
+        </div>
+        <p class="muted" style="font-size:.8rem; margin:10px 0 0">Sospendere ferma le sue strategie e blocca l'accesso. Eliminare chiede conferma e non si può annullare.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>

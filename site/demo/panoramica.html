@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it" data-page="panoramica">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Panoramica (demo)</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #63635e; --line: #e2e1dc;
+    --accent: #2457c5; --ok: #1f7a4d; --ok-bg: #e3f3ea; --warn: #a35c00; --warn-bg: #fdf0dc;
+    --bad: #b3261e; --bad-bg: #fbe4e2; --side: #1f1f1d; --side-text: #ecebe6; --side-muted: #a3a29b;
+    --draft: #5b3fa3; --draft-bg: #f3f0fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --card: #1f1f1d; --text: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --accent: #7ea2ff; --ok: #6fd39d; --ok-bg: #1c3328; --warn: #f2b55c; --warn-bg: #3a2c16;
+      --bad: #ff8a80; --bad-bg: #3a1d1b; --side: #0f0f0e; --draft: #c4b2f2; --draft-bg: #2a2438;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside { background: var(--side); color: var(--side-text); padding: 20px 14px; }
+  .logo { font-weight: 700; font-size: 1.1rem; margin: 0 8px 4px; }
+  .role { color: var(--side-muted); font-size: .8rem; margin: 0 8px 24px; }
+  nav a { display: flex; align-items: center; gap: 10px; color: var(--side-text); text-decoration: none; padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; opacity: .8; }
+  nav a.on { background: rgba(255,255,255,.1); opacity: 1; font-weight: 600; }
+  main { padding: 24px 28px 60px; max-width: 1200px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.draft { background: var(--draft-bg); color: var(--draft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 a { font-size: .85rem; font-weight: 500; color: var(--accent); text-decoration: none; }
+  .kpi .label { color: var(--muted); font-size: .85rem; }
+  .kpi .value { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--muted); font-size: .8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { white-space: nowrap; text-align: left; color: var(--muted); font-weight: 500; font-size: .8rem; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  .num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .alert { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .alert:last-child { border-bottom: 0; }
+  .alert .when { color: var(--muted); font-size: .8rem; white-space: nowrap; margin-left: auto; }
+  .muted { color: var(--muted); }
+  .banner { background: var(--draft-bg); color: var(--draft); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: .9rem; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { padding: 12px 16px; }
+    nav { display: flex; overflow-x: auto; gap: 4px; }
+    nav a { white-space: nowrap; }
+    .role { margin-bottom: 10px; }
+    main { padding: 18px 16px 50px; }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">Trader Slave</div>
+    <div class="role">Amministratore · Vito</div>
+    <nav>
+      <a class="on" href="panoramica.html">Panoramica</a>
+      <a href="utenti.html">Utenti</a>
+      <a href="strategie.html">Strategie</a>
+      <a href="portafogli.html">Portafogli</a>
+      <a href="motore.html">Motore e connessioni</a>
+      <a href="#">Registro eventi</a>
+      <a href="#">Impostazioni</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="banner" id="demo-bar">Demo cliccabile: dati finti, nessun ordine vero.</div>
+
+    <div class="top">
+      <div>
+        <h1>Panoramica</h1>
+        <p class="sub">Lo stato di tutta l'app a colpo d'occhio</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <span class="pill ok"><span class="dot"></span>Motore attivo</span>
+        <span class="pill draft">Modalità: paper trading</span>
+      </div>
+    </div>
+
+    <div class="grid4">
+      <div class="card kpi"><div class="label">Utenti</div><div class="value">4</div><div class="note">3 utenti · 1 osservatore</div></div>
+      <div class="card kpi"><div class="label">Portafogli attivi</div><div class="value">6</div><div class="note">1 in pausa</div></div>
+      <div class="card kpi"><div class="label">Strategie in esecuzione</div><div class="value">9</div><div class="note">su 2 strategie disponibili</div></div>
+      <div class="card kpi"><div class="label">Operazioni oggi</div><div class="value">37</div><div class="note">31 chiuse · 6 aperte</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Da guardare <a href="#">Registro eventi →</a></h2>
+        <div class="alert"><span class="pill bad">Errore</span><span>Portafoglio <b>Marco · Kraken</b>: chiave API rifiutata, strategia ferma</span><span class="when">12 min fa</span></div>
+        <div class="alert"><span class="pill warn">Avviso</span><span>Strategia B su <b>Vito · Futures</b> ha toccato il limite di perdita giornaliera</span><span class="when">1 h fa</span></div>
+        <div class="alert"><span class="pill warn">Avviso</span><span>Candele SOL/USDC 1m in ritardo di 40 secondi</span><span class="when">2 h fa</span></div>
+        <div class="alert"><span class="pill ok">Info</span><span>Nuovo utente <b>Giulia</b> ha accettato l'invito</span><span class="when">ieri</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Motore e connessioni <a href="motore.html">Dettagli →</a></h2>
+        <table>
+          <tr><td>Motore di esecuzione</td><td class="num"><span class="pill ok"><span class="dot"></span>attivo da 3 g</span></td></tr>
+          <tr><td>Database</td><td class="num"><span class="pill ok"><span class="dot"></span>ok</span></td></tr>
+          <tr><td>Kraken (dati e ordini)</td><td class="num"><span class="pill ok"><span class="dot"></span>ok · 120 ms</span></td></tr>
+          <tr><td>Solana (rete e DEX)</td><td class="num"><span class="pill warn"><span class="dot"></span>lento · 900 ms</span></td></tr>
+          <tr><td>Telegram</td><td class="num"><span class="pill ok"><span class="dot"></span>ok</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Portafogli <a href="portafogli.html">Tutti i portafogli →</a></h2>
+      <table>
+        <thead><tr><th>Portafoglio</th><th>Utente</th><th>Conto</th><th>Strategie</th><th class="num">Capitale</th><th class="num">Risultato oggi</th><th>Stato</th></tr></thead>
+        <tbody>
+          <tr><td>Futures principale</td><td>Vito</td><td>Kraken</td><td>B veloce, B medio</td><td class="num">2.000 €</td><td class="num" style="color:var(--bad)">−1,8 %</td><td><span class="pill warn">limite perdita</span></td></tr>
+          <tr><td>Spot SOL</td><td>Vito</td><td>Wallet Solana</td><td>A medio</td><td class="num">1.500 €</td><td class="num" style="color:var(--ok)">+0,6 %</td><td><span class="pill ok">attivo</span></td></tr>
+          <tr><td>Test leva 2x</td><td>Marco</td><td>Kraken</td><td>B lento</td><td class="num">800 €</td><td class="num muted">—</td><td><span class="pill bad">fermo</span></td></tr>
+          <tr><td>DEX</td><td>Giulia</td><td>Wallet Solana</td><td>A veloce, A lento</td><td class="num">500 €</td><td class="num" style="color:var(--ok)">+1,2 %</td><td><span class="pill ok">attivo</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>
