@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trader Slave · Project charter</title>
+<meta name="description" content="Project charter di Trader Slave / Trader Slave project charter.">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --text: #1d1d1b;
+    --muted: #63635e;
+    --line: #e2e1dc;
+    --accent: #2457c5;
+    --done: #1f7a4d;
+    --done-bg: #e3f3ea;
+    --doing: #a35c00;
+    --doing-bg: #fdf0dc;
+    --bad: #b3261e;
+    --bad-bg: #fbe4e2;
+    --fict: #5b3fa3;
+    --fict-bg: #f3f0fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514;
+      --card: #1f1f1d;
+      --text: #ecebe6;
+      --muted: #a3a29b;
+      --line: #34332f;
+      --accent: #7ea2ff;
+      --done: #6fd39d;
+      --done-bg: #1c3328;
+      --doing: #f2b55c;
+      --doing-bg: #3a2c16;
+      --bad: #ff8a80;
+      --bad-bg: #3a1d1b;
+      --fict: #c4b2f2;
+      --fict-bg: #2a2438;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 16px 80px; }
+  a { color: var(--accent); }
+
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    text-decoration: none; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--line); color: var(--text); background: var(--card);
+  }
+  .pill-link.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .pill-link:hover { opacity: .88; }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .lang button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  header .kicker { margin: 0; color: var(--accent); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  header h1 { margin: 4px 0 6px; font-size: 2.3rem; letter-spacing: -0.02em; line-height: 1.15; }
+  header .tagline { margin: 0; font-size: 1.12rem; color: var(--muted); max-width: 46em; }
+  header .updated { margin: 10px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+  .meta {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 24px 0 0;
+    background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .meta div { background: var(--card); padding: 12px 16px; }
+  .meta dt { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .meta dd { margin: 2px 0 0; font-weight: 650; }
+
+  .legend { margin: 14px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 650; white-space: nowrap; vertical-align: 0.1em; }
+  .b-fict { background: var(--fict-bg); color: var(--fict); }
+  .b-open { background: var(--doing-bg); color: var(--doing); }
+  .meta .b-fict { margin-left: 6px; }
+
+  nav.toc { margin: 28px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  nav.toc h2 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  nav.toc ol { margin: 0; padding-left: 1.4rem; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 2px 0; break-inside: avoid; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  section { margin: 48px 0 0; scroll-margin-top: 16px; }
+  section > h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 1.4rem; margin: 0 0 12px; }
+  section > h2 .n { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+  section h3 { font-size: 1rem; margin: 18px 0 4px; }
+  section p { margin: 8px 0; }
+  ul.list { padding-left: 1.2rem; margin: 6px 0; }
+  ul.list li { margin: 5px 0; }
+  .note { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .cols > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px 12px; }
+
+  .table-wrap { overflow-x: auto; margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.8rem; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.amount, th.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+  td:first-child { font-weight: 600; }
+  .lvl { display: inline-block; min-width: 4.4em; text-align: center; padding: 1px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+  .lvl-H { background: var(--bad-bg); color: var(--bad); }
+  .lvl-M { background: var(--doing-bg); color: var(--doing); }
+  .lvl-L { background: var(--done-bg); color: var(--done); }
+
+  ol.timeline { list-style: none; margin: 14px 0 0; padding: 0; position: relative; }
+  ol.timeline::before { content: ""; position: absolute; left: 7.4rem; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  ol.timeline li { display: grid; grid-template-columns: 6.6rem 1.6rem 1fr; gap: 0 4px; align-items: start; padding: 6px 0; }
+  .tl-date { text-align: right; color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; padding-top: 2px; white-space: nowrap; }
+  .tl-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); background: var(--bg); margin: 5px auto 0; position: relative; z-index: 1; }
+  li.done .tl-dot { background: var(--done); border-color: var(--done); }
+  li.doing .tl-dot { background: var(--doing-bg); border-color: var(--doing); box-shadow: 0 0 0 4px var(--doing-bg); }
+  li.gate .tl-dot { border-radius: 3px; transform: rotate(45deg); border-color: var(--bad); background: var(--bad-bg); }
+  .tl-title { font-weight: 650; }
+  .tl-exit { color: var(--muted); font-size: 0.9rem; }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .shot { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+  .shot:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); background: var(--line); }
+  .shot div { padding: 10px 14px 12px; }
+  .shot b { display: block; }
+  .shot span { color: var(--muted); font-size: 0.88rem; }
+  .demo-cta { margin: 16px 0 0; }
+
+  .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .sign { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .sign .line { height: 34px; border-bottom: 1px dashed var(--muted); margin-bottom: 8px; }
+  .sign b { display: block; }
+  .sign span { color: var(--muted); font-size: 0.88rem; }
+
+  footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 720px) {
+    header h1 { font-size: 1.8rem; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    nav.toc ol { columns: 1; }
+    .cols, .signs { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    ol.timeline::before { left: 5.6rem; }
+    ol.timeline li { grid-template-columns: 4.8rem 1.6rem 1fr; }
+    .tl-date { white-space: normal; }
+  }
+  @media (max-width: 460px) {
+    .meta { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .shot { transition: none; } }
+  @media print {
+    .topbar, nav.toc { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <div class="links">
+    <a class="pill-link" href="../">&larr; <span data-t="roadmap"></span></a>
+    <a class="pill-link primary" href="../demo/panoramica.html"><span data-t="demo"></span> &rarr;</a>
+  </div>
+  <div class="lang" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lang="it">IT</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</div>
+
+<header>
+  <p class="kicker" data-t="kicker"></p>
+  <h1 data-t="name"></h1>
+  <p class="tagline" data-t="tagline"></p>
+  <p class="updated" id="updated"></p>
+</header>
+
+<dl class="meta" id="meta"></dl>
+<p class="legend" id="legend"></p>
+
+<nav class="toc"><h2 data-t="contents"></h2><ol id="toc"></ol></nav>
+
+<div id="sections"></div>
+
+<footer data-t="footer"></footer>
+
+</div>
+<script src="charter.js"></script>
+<script>
+(function () {
+  var C = window.CHARTER;
+  var lang = 'it';
+
+  function pick() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'it' || q === 'en') return q;
+    try { var s = localStorage.getItem('roadmap-lang'); if (s === 'it' || s === 'en') return s; } catch (e) {}
+    return (navigator.language || 'it').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
+  }
+  function t(o) { return o == null ? '' : typeof o === 'string' ? o : (o[lang] || o.it); }
+  function fict() { return '<span class="badge b-fict">' + t(C.ui.fict) + '</span>'; }
+  function list(items) { return '<ul class="list">' + items.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + '</ul>'; }
+
+  function table(tb) {
+    var h = '<div class="table-wrap"><table><thead><tr>' + tb.head.map(function (c, i) {
+      return '<th' + (tb.money && i === 1 ? ' class="amount"' : '') + '>' + t(c) + '</th>';
+    }).join('') + '</tr></thead><tbody>';
+    h += tb.rows.map(function (r) {
+      return '<tr>' + r.map(function (c, i) {
+        if (tb.risk && (i === 1 || i === 2)) return '<td><span class="lvl lvl-' + c + '">' + t(C.levels[c]) + '</span></td>';
+        return '<td' + (tb.money && i === 1 ? ' class="amount"' : '') + '>' + t(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    if (tb.total) h += '<tr class="total"><td>' + t(C.ui.total) + '</td><td class="amount">' + t(tb.total) + '</td><td></td></tr>';
+    return h + '</tbody></table></div>';
+  }
+
+  function block(b) {
+    if (b.p) return '<p>' + t(b.p) + '</p>';
+    if (b.h) return '<h3>' + t(b.h) + '</h3>';
+    if (b.list) return list(b.list);
+    if (b.note) return '<p class="note">' + t(b.note) + '</p>';
+    if (b.table) return table(b.table);
+    if (b.cols) return '<div class="cols">' + b.cols.map(function (c) { return '<div><h3>' + t(c.h) + '</h3>' + list(c.list) + '</div>'; }).join('') + '</div>';
+    if (b.milestones) return '<ol class="timeline">' + b.milestones.map(function (m) {
+      var cls = [m.s, m.gate ? 'gate' : ''].filter(Boolean).join(' ');
+      return '<li' + (cls ? ' class="' + cls + '"' : '') + '><span class="tl-date">' + t(m.date) + '</span><span class="tl-dot"></span>' +
+        '<span><span class="tl-title">' + t(m.t) + '</span><br><span class="tl-exit">' + t(m.x) + '</span></span></li>';
+    }).join('') + '</ol>';
+    if (b.gallery) return '<div class="gallery">' + b.gallery.map(function (g) {
+      return '<a class="shot" href="../demo/' + g.f + '.html"><img src="img/' + g.f + '.jpg" alt="" loading="lazy" width="900" height="562">' +
+        '<div><b>' + t(g.t) + '</b><span>' + t(g.d) + '</span></div></a>';
+    }).join('') + '</div><p class="demo-cta"><a class="pill-link primary" href="../demo/panoramica.html">' + t(C.ui.demo) + ' &rarr;</a></p>';
+    if (b.signs) return '<div class="signs">' + b.signs.map(function (s) {
+      return '<div class="sign"><div class="line"></div><b>' + s.who + '</b><span>' + t(s.role) + ' · ' + t(C.signPending) + '</span></div>';
+    }).join('') + '</div>';
+    return '';
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    document.title = t(C.ui.title);
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(C.ui[el.getAttribute('data-t')]); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    document.getElementById('updated').textContent = t(C.updated);
+    document.getElementById('meta').innerHTML = C.meta.map(function (m) {
+      return '<div><dt>' + t(m.k) + '</dt><dd>' + t(m.v) + (m.fict ? fict() : '') + '</dd></div>';
+    }).join('');
+    document.getElementById('legend').innerHTML = fict() + ' ' + t(C.ui.fictLegend);
+    document.getElementById('toc').innerHTML = C.sections.map(function (s) {
+      return '<li><a href="#' + s.id + '">' + t(s.title) + '</a></li>';
+    }).join('');
+    document.getElementById('sections').innerHTML = C.sections.map(function (s, i) {
+      return '<section id="' + s.id + '"><h2><span class="n">' + (i + 1) + '.</span> ' + t(s.title) + (s.fict ? fict() : '') + '</h2>' +
+        s.blocks.map(block).join('') + '</section>';
+    }).join('');
+  }
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.getAttribute('data-lang');
+      try { localStorage.setItem('roadmap-lang', lang); } catch (e) {}
+      render();
+    });
+  });
+
+  lang = pick();
+  render();
+  if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

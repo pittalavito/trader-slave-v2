@@ -16,6 +16,8 @@ window.ROADMAP = {
   ui: {
     title: { it: "Trader Slave · Roadmap", en: "Trader Slave · Roadmap" },
     code: { it: "Vai al codice", en: "Go to the code" },
+    charter: { it: "Project charter", en: "Project charter" },
+    demo: { it: "Demo dell'interfaccia", en: "Interface demo" },
     lead: {
       it: "Questa è la guida di quello che facciamo, una fase alla volta. Ogni fase ha un obiettivo, un elenco di attività e una condizione precisa per dire che è finita: si passa alla fase dopo solo quando quella condizione è vera. Il principio che regge tutto: <strong>nessuna strategia tocca soldi veri prima di essere stata provata sui dati storici e poi in simulazione</strong>.",
       en: "This is the guide to what we build, one phase at a time. Each phase has a goal, a list of tasks and a clear condition that says when it is finished: we move to the next phase only when that condition is true. The principle behind everything: <strong>no strategy touches real money before it has been tested on historical data and then in simulation</strong>."
