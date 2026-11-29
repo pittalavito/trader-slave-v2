@@ -3,15 +3,17 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.types import MarketType, Symbol
+from app.core.types import MarketType, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import CandleRecord, DataAnomaly, FundingRate, Market
 
 _PRICES = ("open", "high", "low", "close", "volume")
+# Continuous aggregates of migration 0003, one per derived timeframe.
+TIMEFRAME_VIEWS = {tf: f"candles_{tf.value}" for tf in Timeframe if tf is not Timeframe.M1}
 
 
 class MarketRepository:
@@ -68,3 +70,16 @@ class MarketRepository:
 def price_values(item: Candle | CandleRecord) -> dict[str, Decimal]:
     """Prices and volume of a candle. Compared as Decimal, so 100.5 and 100.50 are equal."""
     return {name: getattr(item, name) for name in _PRICES}
+
+
+async def refresh_timeframes(session_factory: async_sessionmaker[AsyncSession], start: datetime, end: datetime) -> None:
+    """Recomputes the derived timeframes for [start, end), e.g. after an import.
+
+    Only buckets fully inside the period are materialized; the others are computed on the fly.
+    The refresh cannot run inside a transaction, hence the autocommit connection.
+    """
+    start = start.replace(hour=0, minute=0, second=0, microsecond=0)  # whole days, so every bucket of the period is covered
+    async with session_factory() as session:
+        conn = await session.connection(execution_options={"isolation_level": "AUTOCOMMIT"})
+        for view in TIMEFRAME_VIEWS.values():
+            await conn.execute(text("CALL refresh_continuous_aggregate(:view, :start, :end)"), {"view": view, "start": start, "end": end})
