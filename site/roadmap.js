@@ -115,30 +115,34 @@ window.ROADMAP = {
       }
     },
     {
-      status: "next",
+      status: "doing",
       title: { it: "Dati di mercato", en: "Market data" },
       goal: {
-        it: "Avere nel database le candele storiche e aggiornate dei mercati che useremo, per tutti e tre i blocchi di timeframe.",
-        en: "Have historical and up-to-date candles for the markets we will use in the database, for all three timeframe blocks."
+        it: "Avere nel database lo storico delle candele dei mercati che useremo, pronto per il backtest su qualsiasi timeframe. Gli aggiornamenti in tempo reale passano alla fase di simulazione.",
+        en: "Have the candle history of the markets we will use in the database, ready for backtests on any timeframe. Real-time updates move to the simulation phase."
       },
       tasks: [
-        { it: "Scaricare lo storico delle candele dei futures perpetui Kraken (per la strategia B)", en: "Download candle history for Kraken perpetual futures (for strategy B)" },
-        { it: "Scaricare lo storico dei prezzi dei token sui DEX Solana (per la strategia A)", en: "Download token price history from Solana DEXs (for strategy A)" },
-        { it: "Salvare le candele in PostgreSQL, a partire da 1 minuto e ricavando 5m, 15m, 30m, 1h, 4h e 1g", en: "Store candles in PostgreSQL, starting from 1 minute and deriving 5m, 15m, 30m, 1h, 4h and 1d" },
-        { it: "Aggiornamento continuo: il worker aggiunge le nuove candele appena si chiudono", en: "Continuous updates: the worker adds new candles as soon as they close" },
-        { it: "Controllo qualità: buchi nello storico, candele duplicate o sospette", en: "Quality checks: gaps in history, duplicate or suspicious candles" },
-        { it: "Implementare il livello \"dati di mercato\" del motore leggendo dal database", en: "Implement the engine's \"market data\" layer reading from the database" }
+        { s: "done", it: "Decisioni con Vito e <a href=\"https://claude.ai/artifact/212UtVzsxNiTNaGqhWEhkb\">piano in 9 passi</a>: storico per il backtest, SOL, BTC ed ETH, 5 anni a 1 minuto, Binance spot e perpetui con il funding, ogni dato segnato con la sua fonte", en: "Decisions with Vito and a <a href=\"https://claude.ai/artifact/212UtVzsxNiTNaGqhWEhkb\">9-step plan</a> (in Italian): history for backtests, SOL, BTC and ETH, 5 years at 1 minute, Binance spot and perpetuals with funding, every row tagged with its source" },
+        { s: "done", it: "Tabelle di mercati, candele a 1 minuto, funding, anomalie dei dati e market cap (vuota per ora)", en: "Tables for markets, 1-minute candles, funding, data anomalies and market cap (empty for now)" },
+        { s: "done", it: "Interfaccia comune per le fonti di dati, così se ne aggiungono altre senza toccare il resto", en: "Common interface for data sources, so more can be added without touching the rest" },
+        { s: "done", it: "Lettura dell'archivio pubblico mensile di Binance, con verifica del checksum", en: "Reading Binance's monthly public archive, with checksum verification" },
+        { s: "done", it: "Lettura dei giorni recenti dalle API di Binance", en: "Reading recent days from the Binance API" },
+        { s: "done", it: "Scaricamento mese per mese che riprende da dove si era fermato; una candela cambiata dalla fonte viene sovrascritta e annotata come anomalia", en: "Month-by-month download that resumes where it stopped; a candle changed by the source is overwritten and recorded as an anomaly" },
+        { s: "done", it: "Timeframe da 3 minuti a 1 giorno calcolati dal database a partire dalle candele a 1 minuto", en: "Timeframes from 3 minutes to 1 day computed by the database from the 1-minute candles" },
+        { s: "done", it: "Controllo qualità: buchi e candele sospette segnalati, decisi uno per uno (riempiti con candele approssimate o lasciati così)", en: "Quality checks: gaps and suspicious candles flagged and decided one by one (filled with approximated candles or kept as they are)" },
+        { s: "done", it: "Lettura a blocchi per il backtest, riepilogo per mercato e comandi da terminale (scarica, riepilogo, anomalie, decidi)", en: "Block reading for backtests, per-market summary and terminal commands (import, summary, anomalies, decide)" },
+        { it: "Primo scaricamento vero dei 5 anni sul PC di Vito (la rete cloud non raggiunge Binance)", en: "First real 5-year download on Vito's PC (the cloud network cannot reach Binance)" },
+        { it: "Regolare le soglie delle candele sospette e decidere i primi buchi", en: "Tune the suspicious-candle thresholds and decide the first gaps" },
+        { it: "Verifica del refactoring: rileggere insieme il codice dei dati di mercato e sistemare ciò che non convince", en: "Refactoring review: go through the market data code together and fix what does not convince us" },
+        { it: "Aggiornare il documento di architettura con la parte dati di mercato", en: "Update the architecture document with the market data part" }
       ],
       exit: {
-        it: "Ci sono almeno 12 mesi di candele a 1 minuto per i mercati di partenza, senza buchi, e il worker le aggiorna da solo.",
-        en: "There are at least 12 months of 1-minute candles for the starting markets, with no gaps, and the worker keeps them updated."
-      },
-      guess: {
-        it: "mercati di partenza SOL, BTC ed ETH; 12 mesi di storico; per Solana una fonte di dati come GeckoTerminal o Birdeye. Da scegliere all'inizio della fase.",
-        en: "starting markets SOL, BTC and ETH; 12 months of history; for Solana a data source such as GeckoTerminal or Birdeye. To be chosen at the start of the phase."
+        it: "Ci sono 5 anni di candele a 1 minuto e di funding per i 6 mercati Binance (SOL, BTC, ETH spot e perpetui), ogni buco è deciso e il backtest legge qualsiasi timeframe a blocchi.",
+        en: "There are 5 years of 1-minute candles and funding for the 6 Binance markets (SOL, BTC, ETH spot and perpetual), every gap is decided and the backtest reads any timeframe in blocks."
       }
     },
     {
+      status: "next",
       title: { it: "Motore di backtest", en: "Backtest engine" },
       goal: {
         it: "Provare qualsiasi strategia sui dati del passato con costi realistici e leggere risultati di cui ci si può fidare.",
@@ -222,6 +226,7 @@ window.ROADMAP = {
         en: "Strategies run on today's real prices, always on, without sending real orders."
       },
       tasks: [
+        { it: "Aggiornamento continuo delle candele: il worker aggiunge le nuove appena si chiudono (spostato qui dalla fase Dati di mercato)", en: "Continuous candle updates: the worker adds new candles as soon as they close (moved here from the Market data phase)" },
         { it: "Il worker esegue ogni strategia attiva alla chiusura di ogni candela del suo blocco (veloce, medio, lento)", en: "The worker runs each active strategy at the close of every candle of its block (fast, medium, slow)" },
         { it: "Più strategie nello stesso portafoglio, ognuna con la sua quota di capitale", en: "Several strategies in the same portfolio, each with its share of capital" },
         { it: "Freni che nessuna strategia può scavalcare: stop loss obbligatorio, perdita massima giornaliera, posizioni massime", en: "Brakes no strategy can override: mandatory stop loss, max daily loss, max positions" },
@@ -370,7 +375,10 @@ window.ROADMAP = {
   deferred: [
     { it: "Regole di entrata e uscita delle strategie: si definiscono nella fase 10.", en: "Strategy entry and exit rules: defined in phase 10." },
     { it: "Come si calcola la percentuale sulle vincite: nella fase 14, dopo la verifica legale.", en: "How the cut on winnings is calculated: in phase 14, after the legal check." },
-    { it: "Su quali token opera ogni strategia: dopo i test della fase 10.", en: "Which tokens each strategy trades: after the tests in phase 10." }
+    { it: "Su quali token opera ogni strategia: dopo i test della fase 10.", en: "Which tokens each strategy trades: after the tests in phase 10." },
+    { it: "Dati di mercato da Kraken e dai DEX Solana: si aggiungono come nuove fonti quando serviranno.", en: "Market data from Kraken and Solana DEXs: added as new sources when needed." },
+    { it: "Riempire la tabella delle market cap orarie: più avanti, forse con un mese di CoinGecko a pagamento.", en: "Filling the hourly market cap table: later, maybe with one paid month of CoinGecko." },
+    { it: "Grafico delle candele: più avanti, da capire come.", en: "Candle chart: later, how is still to be decided." }
   ],
 
   lab: [
