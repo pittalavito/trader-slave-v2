@@ -1,5 +1,6 @@
 """Settings read from environment variables (see .env.example)."""
 
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
@@ -27,6 +28,11 @@ class Settings(BaseSettings):
     # Fernet key that encrypts API and wallet keys in the database.
     # Generate it with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
     secrets_key: SecretStr | None = None
+
+    # Market data quality checks: a 1-minute candle is suspicious if it moves more than
+    # this fraction from the previous close, or if its high-low range exceeds it (0.1 = 10%).
+    quality_max_move: Decimal = Decimal("0.1")
+    quality_max_range: Decimal = Decimal("0.1")
 
     # If true, OpenTelemetry spans are printed to the console.
     otel_console: bool = False

@@ -1,0 +1,88 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import select, text
+
+from app.core.container import Container
+from app.core.errors import DomainError
+from app.core.types import MarketType, Symbol
+from app.engine.models import Candle
+from app.modules.market.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly
+from app.modules.market.quality import QualityChecker
+from app.modules.market.repository import MarketRepository
+
+BTC = Symbol("BTC", "USDT")
+T0 = datetime(2026, 1, 1, tzinfo=UTC)
+DAY = T0 + timedelta(days=1)
+
+
+def _candle(minute: int, close: str = "100", volume: str = "1") -> Candle:
+    price = Decimal(close)
+    return Candle(BTC, T0 + timedelta(minutes=minute), price, price, price, price, Decimal(volume))
+
+
+async def _setup(container: Container, candles: list[Candle]) -> tuple[QualityChecker, int]:
+    async with container.session_factory.begin() as session:
+        repo = MarketRepository(session)
+        market_id = await repo.get_or_create_market("binance", MarketType.SPOT, BTC)
+        await repo.upsert_candles(market_id, candles)
+    return QualityChecker(container.session_factory, Decimal("0.1"), Decimal("0.1")), market_id
+
+
+async def _anomalies(container: Container) -> list[DataAnomaly]:
+    async with container.session_factory() as session:
+        return list(await session.scalars(select(DataAnomaly).order_by(DataAnomaly.start_time)))
+
+
+async def test_gap_is_found_once(container: Container) -> None:
+    checker, market_id = await _setup(container, [_candle(0), _candle(1), _candle(5)])
+
+    assert await checker.check(market_id, T0, DAY) == 1
+    assert await checker.check(market_id, T0, DAY) == 0  # already recorded
+
+    [gap] = await _anomalies(container)
+    assert (gap.kind, gap.status) == (AnomalyKind.GAP, AnomalyStatus.TO_REVIEW)
+    assert (gap.start_time, gap.end_time) == (T0 + timedelta(minutes=2), T0 + timedelta(minutes=4))
+    assert gap.details["missing_minutes"] == 3
+
+
+async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -> None:
+    zero_volume_move = Candle(BTC, T0 + timedelta(minutes=3), Decimal(100), Decimal(101), Decimal(100), Decimal(100), Decimal(0))
+    checker, market_id = await _setup(container, [_candle(0), _candle(1, close="150"), _candle(2), zero_volume_move])
+
+    assert await checker.check(market_id, T0, DAY) == 3
+
+    anomalies = await _anomalies(container)
+    assert [a.kind for a in anomalies] == [AnomalyKind.SUSPICIOUS] * 3
+    assert [a.start_time for a in anomalies] == [T0 + timedelta(minutes=m) for m in (1, 2, 3)]
+
+
+async def test_filled_gap_gets_flat_approximated_candles(container: Container) -> None:
+    checker, market_id = await _setup(container, [_candle(0, close="100"), _candle(4, close="104")])
+    await checker.check(market_id, T0, DAY)
+    [gap] = await _anomalies(container)
+
+    await checker.decide(gap.id, AnomalyStatus.FILLED, "Exchange maintenance")
+
+    async with container.session_factory() as session:
+        filled = list(await session.scalars(select(CandleRecord).where(CandleRecord.approximated).order_by(CandleRecord.open_time)))
+        five_minutes = await session.scalar(text("SELECT approximated FROM candles_5m WHERE market_id = :m"), {"m": market_id})
+    assert [c.open_time for c in filled] == [T0 + timedelta(minutes=m) for m in (1, 2, 3)]
+    assert all(c.close == Decimal(100) and c.volume == 0 for c in filled)
+    assert five_minutes is True
+    [gap] = await _anomalies(container)
+    assert (gap.status, gap.note) == (AnomalyStatus.FILLED, "Exchange maintenance")
+
+
+async def test_only_gaps_can_be_filled(container: Container) -> None:
+    checker, market_id = await _setup(container, [_candle(0), _candle(1, close="150")])
+    await checker.check(market_id, T0, DAY)
+    [spike] = await _anomalies(container)
+
+    with pytest.raises(DomainError):
+        await checker.decide(spike.id, AnomalyStatus.FILLED, "no")
+    await checker.decide(spike.id, AnomalyStatus.KEPT, "Real flash crash")
+
+    [spike] = await _anomalies(container)
+    assert spike.status == AnomalyStatus.KEPT

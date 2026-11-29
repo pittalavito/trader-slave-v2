@@ -1,6 +1,6 @@
 """Queries of the market data tables."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select, text
@@ -75,10 +75,11 @@ def price_values(item: Candle | CandleRecord) -> dict[str, Decimal]:
 async def refresh_timeframes(session_factory: async_sessionmaker[AsyncSession], start: datetime, end: datetime) -> None:
     """Recomputes the derived timeframes for [start, end), e.g. after an import.
 
-    Only buckets fully inside the period are materialized; the others are computed on the fly.
     The refresh cannot run inside a transaction, hence the autocommit connection.
     """
-    start = start.replace(hour=0, minute=0, second=0, microsecond=0)  # whole days, so every bucket of the period is covered
+    # Whole days, so every bucket touching the period is recomputed, up to 1 day.
+    start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    end = end.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
     async with session_factory() as session:
         conn = await session.connection(execution_options={"isolation_level": "AUTOCOMMIT"})
         for view in TIMEFRAME_VIEWS.values():
