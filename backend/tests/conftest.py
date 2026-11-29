@@ -63,7 +63,9 @@ def clock() -> SimulatedClock:
 async def container(settings: Settings, clock: SimulatedClock) -> AsyncIterator[Container]:
     c = build_container(settings, clock=clock)
     async with c.db_engine.begin() as conn:
-        await conn.execute(text("TRUNCATE users, engine_commands RESTART IDENTITY"))
+        await conn.execute(
+            text("TRUNCATE users, engine_commands, markets, candles, funding_rates, data_anomalies, market_caps RESTART IDENTITY")
+        )
     yield c
     await c.close()
 
