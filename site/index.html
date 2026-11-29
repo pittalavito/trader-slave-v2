@@ -89,20 +89,20 @@
   .road-line .lane { stroke: var(--bg); stroke-width: 2; stroke-dasharray: 8 10; }
 
   .stop { position: relative; margin: 0; padding: 44px 0; }
-  .stop summary {
+  .stop > summary {
     list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px;
     width: max-content; max-width: 62%; position: relative; z-index: 1;
   }
-  .stop summary::-webkit-details-marker { display: none; }
-  .stop:nth-of-type(odd) summary { margin-left: 4%; }
-  .stop:nth-of-type(even) summary { margin-left: auto; margin-right: 4%; flex-direction: row-reverse; text-align: right; }
+  .stop > summary::-webkit-details-marker { display: none; }
+  .stop:nth-of-type(odd) > summary { margin-left: 4%; }
+  .stop:nth-of-type(even) > summary { margin-left: auto; margin-right: 4%; flex-direction: row-reverse; text-align: right; }
   .dot {
     flex: none; width: 52px; height: 52px; border-radius: 50%;
     display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
     background: var(--card); border: 3px solid var(--line); color: var(--muted);
     transition: transform .15s ease;
   }
-  .stop summary:hover .dot { transform: scale(1.08); }
+  .stop > summary:hover .dot { transform: scale(1.08); }
   .stop.done .dot { background: var(--done); border-color: var(--done); color: var(--card); }
   .stop.doing .dot { border-color: var(--doing); color: var(--doing); background: var(--doing-bg); box-shadow: 0 0 0 6px var(--doing-bg); }
   .label { display: flex; flex-direction: column; gap: 2px; background: var(--bg); padding: 2px 6px; border-radius: 6px; }
@@ -165,13 +165,17 @@
   }
   .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   @media (max-width: 600px) {
-    .stop summary { max-width: 82%; }
+    .stop > summary { max-width: 82%; }
     .dot { width: 44px; height: 44px; font-size: 1rem; }
     .title { font-size: 0.98rem; }
   }
   @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
   ul.plain { padding-left: 1.2rem; margin: 0; }
   ul.plain li { margin: 4px 0; }
+  .howto { margin: 12px 0; border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 8px 12px; }
+  .howto > summary { cursor: pointer; font-weight: 600; }
+  .howto pre { overflow-x: auto; background: var(--bg, #f6f6f6); padding: 10px; border-radius: 8px; font-size: 0.82rem; line-height: 1.45; }
+  .howto div { font-size: 0.92rem; }
   .labbox { border: 1.5px dashed var(--guess); background: var(--guess-bg); border-radius: 14px; padding: 4px 18px 16px; }
   .labbox > p { color: var(--guess); margin: 12px 0; }
   .labgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -281,6 +285,7 @@
         '<h4>' + t(R.ui.tasks) + '</h4><ul class="tasks">' +
         p.tasks.map(function (x) { return '<li' + (x.s && x.s !== 'todo' ? ' class="' + x.s + '"' : '') + '>' + t(x) + '</li>'; }).join('') +
         '</ul><h4>' + t(R.ui.exit) + '</h4><p class="exit">' + t(p.exit) + '</p>' +
+        (p.howto ? '<details class="howto"><summary>' + t(R.ui.howto) + '</summary><div>' + t(p.howto) + '</div></details>' : '') +
         (p.guess ? '<p class="guess"><strong>' + t(R.ui.guessLabel) + ':</strong> ' + t(p.guess) + '</p>' : '') +
         '</div>';
       d.addEventListener('toggle', function () { openIds[d.id] = d.open; draw(); });
