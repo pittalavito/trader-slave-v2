@@ -7,6 +7,7 @@
 //   "next"   prossima (solo per le fasi)
 //   "paused" in pausa (solo per le fasi)
 //   "todo"   da fare (si può omettere nelle attività)
+// "howto" (facoltativo) contiene le istruzioni pratiche, in un riquadro apribile.
 // "guess" contiene le ipotesi da confermare. Il testo può contenere HTML semplice.
 
 window.ROADMAP = {
@@ -41,6 +42,7 @@ window.ROADMAP = {
     tasks: { it: "Attività", en: "Tasks" },
     exit: { it: "Finita quando", en: "Done when" },
     deferred: { it: "Decisioni rimandate", en: "Deferred decisions" },
+    howto: { it: "Come fare", en: "How to" },
     outside: { it: "Fuori da questa roadmap, per ora", en: "Out of scope, for now" },
     footer: {
       it: "Basata sulla <a href=\"https://claude.ai/artifact/QbHTxeAStTcgdfRhqdpwrE\">specifica funzionale</a>. Per modificare questa pagina: <code>site/roadmap.js</code>.",
@@ -131,7 +133,7 @@ window.ROADMAP = {
         { s: "done", it: "Timeframe da 3 minuti a 1 giorno calcolati dal database a partire dalle candele a 1 minuto", en: "Timeframes from 3 minutes to 1 day computed by the database from the 1-minute candles" },
         { s: "done", it: "Controllo qualità: buchi e candele sospette segnalati, decisi uno per uno (riempiti con candele approssimate o lasciati così)", en: "Quality checks: gaps and suspicious candles flagged and decided one by one (filled with approximated candles or kept as they are)" },
         { s: "done", it: "Lettura a blocchi per il backtest, riepilogo per mercato e comandi da terminale (scarica, riepilogo, anomalie, decidi)", en: "Block reading for backtests, per-market summary and terminal commands (import, summary, anomalies, decide)" },
-        { it: "Primo scaricamento vero dei 5 anni sul PC di Vito (la rete cloud non raggiunge Binance)", en: "First real 5-year download on Vito's PC (the cloud network cannot reach Binance)" },
+        { it: "Primo scaricamento vero dei 5 anni sul PC di Vito (la rete cloud non raggiunge Binance): comandi in \"Come fare\" qui sotto", en: "First real 5-year download on Vito's PC (the cloud network cannot reach Binance): commands in \"How to\" below" },
         { it: "Regolare le soglie delle candele sospette e decidere i primi buchi", en: "Tune the suspicious-candle thresholds and decide the first gaps" },
         { it: "Verifica del refactoring: rileggere insieme il codice dei dati di mercato e sistemare ciò che non convince", en: "Refactoring review: go through the market data code together and fix what does not convince us" },
         { it: "Aggiornare il documento di architettura con la parte dati di mercato", en: "Update the architecture document with the market data part" }
@@ -139,6 +141,10 @@ window.ROADMAP = {
       exit: {
         it: "Ci sono 5 anni di candele a 1 minuto e di funding per i 6 mercati Binance (SOL, BTC, ETH spot e perpetui), ogni buco è deciso e il backtest legge qualsiasi timeframe a blocchi.",
         en: "There are 5 years of 1-minute candles and funding for the 6 Binance markets (SOL, BTC, ETH spot and perpetual), every gap is decided and the backtest reads any timeframe in blocks."
+      },
+      howto: {
+        it: "Sul PC di Vito (Windows, PowerShell), dalla cartella del progetto:\n<pre><code>git checkout main; git pull\ncopy .env.example .env      # solo la prima volta: cambia POSTGRES_PASSWORD\ndocker compose up -d db     # avvia solo il database\ncd backend\nuv sync\n$env:DATABASE_URL = \"postgresql+psycopg://trader:LA_TUA_PASSWORD@127.0.0.1:5432/trader\"\nuv run alembic upgrade head\nuv run python -m app.cli import --since 2021-12-01</code></pre>\nLo scaricamento dura circa un'ora. Se si interrompe basta rilanciare lo stesso comando: riparte dall'ultimo mese salvato. Alla fine il controllo qualità gira da solo. Poi:\n<pre><code>uv run python -m app.cli summary                       # riepilogo per mercato\nuv run python -m app.cli anomalies                     # le anomalie da decidere\nuv run python -m app.cli decide 12 filled \"motivo\"     # riempi il buco 12\nuv run python -m app.cli decide 13 kept \"motivo\"       # lascia l'anomalia 13 così com'è</code></pre>\nUsa <code>127.0.0.1</code> e non <code>localhost</code>: su Windows <code>localhost</code> si blocca. La variabile <code>DATABASE_URL</code> vale solo per la finestra di PowerShell aperta.",
+        en: "On Vito's PC (Windows, PowerShell), from the project folder:\n<pre><code>git checkout main; git pull\ncopy .env.example .env      # first time only: change POSTGRES_PASSWORD\ndocker compose up -d db     # start only the database\ncd backend\nuv sync\n$env:DATABASE_URL = \"postgresql+psycopg://trader:YOUR_PASSWORD@127.0.0.1:5432/trader\"\nuv run alembic upgrade head\nuv run python -m app.cli import --since 2021-12-01</code></pre>\nThe download takes about an hour. If it stops, run the same command again: it resumes from the last stored month. The quality check runs by itself at the end. Then:\n<pre><code>uv run python -m app.cli summary                       # summary per market\nuv run python -m app.cli anomalies                     # anomalies to decide\nuv run python -m app.cli decide 12 filled \"reason\"     # fill gap 12\nuv run python -m app.cli decide 13 kept \"reason\"       # keep anomaly 13 as it is</code></pre>\nUse <code>127.0.0.1</code>, not <code>localhost</code>: on Windows <code>localhost</code> hangs. <code>DATABASE_URL</code> only lasts for the open PowerShell window."
       }
     },
     {
