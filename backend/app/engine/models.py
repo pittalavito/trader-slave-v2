@@ -29,6 +29,15 @@ class Candle:
 
 
 @dataclass(frozen=True, slots=True)
+class Funding:
+    """Funding rate of a perpetual market at one settlement time (e.g. 0.0001 = 0.01%)."""
+
+    symbol: Symbol
+    time: datetime
+    rate: Decimal
+
+
+@dataclass(frozen=True, slots=True)
 class MarketData:
     symbol: Symbol
     timeframe: Timeframe

@@ -14,12 +14,8 @@ from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, UniqueConstr
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.types import MarketType
 from app.db.base import Base, TimestampMixin
-
-
-class MarketType(StrEnum):
-    SPOT = "spot"
-    PERPETUAL = "perpetual"
 
 
 class AnomalyKind(StrEnum):

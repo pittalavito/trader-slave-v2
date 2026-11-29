@@ -92,6 +92,13 @@ class Symbol:
         return f"{self.base}/{self.quote}"
 
 
+class MarketType(StrEnum):
+    """Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding."""
+
+    SPOT = "spot"
+    PERPETUAL = "perpetual"
+
+
 class TimeframeBlock(StrEnum):
     """The three timeframe blocks of the functional specification."""
 
