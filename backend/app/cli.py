@@ -1,4 +1,6 @@
-"""Market data commands from the terminal. Thin shell over the market services: the API will call the same ones.
+"""Commands from the terminal. Thin shell over the services: the API calls the same ones.
+
+uv run python -m app.cli create-user --email vito@example.com --role admin   # asks for the password
 
 uv run python -m app.cli import --since 2021-12-01                 # SOL, BTC, ETH, spot and perpetual
 uv run python -m app.cli import --symbol BTC/USDT --type perpetual --since 2021-12-01
@@ -8,6 +10,7 @@ uv run python -m app.cli decide 12 filled "Exchange maintenance"
 """
 
 import argparse
+import getpass
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
@@ -21,11 +24,13 @@ from app.core.container import Container, build_container
 from app.core.errors import AppError
 from app.core.observability import configure_observability
 from app.core.runtime import run_async
+from app.core.security import Role
 from app.core.types import MarketType, Symbol
 from app.modules.market.models import AnomalyStatus, DataAnomaly
 from app.modules.market.quality import QualityChecker
 from app.modules.market.reader import MarketDataReader
 from app.modules.market.service import MarketImporter
+from app.modules.users.service import UserService
 
 DEFAULT_SYMBOLS = ["SOL/USDT", "BTC/USDT", "ETH/USDT"]
 
@@ -35,7 +40,13 @@ async def run(args: argparse.Namespace) -> None:
     container = build_container(settings)
     quality = QualityChecker(container.session_factory, settings.quality_max_move, settings.quality_max_range)
     try:
-        if args.command == "import":
+        if args.command == "create-user":
+            password = getpass.getpass("Password: ")
+            if getpass.getpass("Repeat password: ") != password:
+                raise SystemExit("Error: the two passwords are different")
+            user = await UserService(container.session_factory, container.passwords).create(args.email, password, Role(args.role))
+            print(f"User #{user.id} {user.email} created with role {user.role.value}")
+        elif args.command == "import":
             await _import(args, container, quality)
         elif args.command == "summary":
             for row in await MarketDataReader(container.session_factory).summary():
@@ -74,8 +85,11 @@ async def _import(args: argparse.Namespace, container: Container, quality: Quali
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="python -m app.cli", description="Market data commands")
+    parser = argparse.ArgumentParser(prog="python -m app.cli", description="Terminal commands")
     commands = parser.add_subparsers(dest="command", required=True)
+    create_user = commands.add_parser("create-user", help="create a user; the password is asked on screen")
+    create_user.add_argument("--email", required=True)
+    create_user.add_argument("--role", required=True, choices=[r.value for r in Role])
     imp = commands.add_parser("import", help="download history from Binance, then run the quality checks")
     imp.add_argument("--since", required=True, help="start date, e.g. 2021-12-01 (UTC)")
     imp.add_argument("--symbol", action="append", help="e.g. BTC/USDT, repeatable; default SOL, BTC, ETH")
