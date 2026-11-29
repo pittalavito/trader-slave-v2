@@ -1,0 +1,81 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import text
+
+from app.cli import parse_args
+from app.core.container import Container
+from app.core.errors import NotFoundError
+from app.core.types import MarketType, Symbol, Timeframe
+from app.engine.models import Candle, Funding
+from app.modules.market.models import AnomalyKind, DataAnomaly
+from app.modules.market.reader import MarketDataReader
+from app.modules.market.repository import MarketRepository, refresh_timeframes
+
+BTC = Symbol("BTC", "USDT")
+T0 = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+async def _store(container: Container, minutes: int) -> int:
+    candles = [Candle(BTC, T0 + timedelta(minutes=i), Decimal(i), Decimal(i), Decimal(i), Decimal(i), Decimal(1)) for i in range(minutes)]
+    async with container.session_factory.begin() as session:
+        repo = MarketRepository(session)
+        market_id = await repo.get_or_create_market("binance", MarketType.PERPETUAL, BTC)
+        await repo.upsert_candles(market_id, candles)
+        await repo.upsert_funding(market_id, [Funding(BTC, T0, Decimal("0.0001"))])
+        await session.execute(text("UPDATE candles SET approximated = true WHERE open_time = :t"), {"t": T0})
+        repo.add_anomalies([DataAnomaly(market_id=market_id, kind=AnomalyKind.GAP, start_time=T0, end_time=T0)])
+    await refresh_timeframes(container.session_factory, T0, T0 + timedelta(minutes=minutes))
+    return market_id
+
+
+async def test_candles_come_in_blocks_in_time_order(container: Container) -> None:
+    await _store(container, 90)
+    reader = MarketDataReader(container.session_factory)
+
+    blocks = [
+        b
+        async for b in reader.candles(
+            "binance", MarketType.PERPETUAL, BTC, Timeframe.M1, T0, T0 + timedelta(hours=2), timedelta(minutes=40)
+        )
+    ]
+
+    assert [len(b) for b in blocks] == [40, 40, 10]
+    assert blocks[0][0].approximated is True
+    assert blocks[2][-1].open_time == T0 + timedelta(minutes=89)
+
+
+async def test_derived_timeframe_is_read_from_its_view(container: Container) -> None:
+    await _store(container, 90)
+    reader = MarketDataReader(container.session_factory)
+
+    [hours] = [b async for b in reader.candles("binance", MarketType.PERPETUAL, BTC, Timeframe.H1, T0, T0 + timedelta(days=1))]
+
+    assert [(c.open_time, c.open, c.close, c.volume) for c in hours] == [
+        (T0, Decimal(0), Decimal(59), Decimal(60)),
+        (T0 + timedelta(hours=1), Decimal(60), Decimal(89), Decimal(30)),
+    ]
+    assert hours[0].approximated is True
+
+
+async def test_funding_and_summary(container: Container) -> None:
+    market_id = await _store(container, 3)
+    reader = MarketDataReader(container.session_factory)
+
+    assert await reader.funding("binance", BTC, T0, T0 + timedelta(days=1)) == [Funding(BTC, T0, Decimal("0.0001"))]
+    [summary] = await reader.summary()
+    assert (summary.market_id, summary.market_type, summary.candles, summary.gaps_to_review) == (market_id, MarketType.PERPETUAL, 3, 1)
+    assert (summary.first_time, summary.last_time) == (T0, T0 + timedelta(minutes=2))
+
+
+async def test_unknown_market_is_not_found(container: Container) -> None:
+    reader = MarketDataReader(container.session_factory)
+
+    with pytest.raises(NotFoundError):
+        await reader.funding("binance", Symbol("DOGE", "USDT"), T0, T0)
+
+
+def test_cli_import_defaults_to_all_markets() -> None:
+    args = parse_args(["import", "--since", "2021-12-01"])
+    assert (args.command, args.since, args.symbol, args.type) == ("import", "2021-12-01", None, None)
