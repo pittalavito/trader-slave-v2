@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it" data-page="impostazioni">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Impostazioni (demo)</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #63635e; --line: #e2e1dc;
+    --accent: #2457c5; --ok: #1f7a4d; --ok-bg: #e3f3ea; --warn: #a35c00; --warn-bg: #fdf0dc;
+    --bad: #b3261e; --bad-bg: #fbe4e2; --side: #1f1f1d; --side-text: #ecebe6; --side-muted: #a3a29b;
+    --draft: #5b3fa3; --draft-bg: #f3f0fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --card: #1f1f1d; --text: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --accent: #7ea2ff; --ok: #6fd39d; --ok-bg: #1c3328; --warn: #f2b55c; --warn-bg: #3a2c16;
+      --bad: #ff8a80; --bad-bg: #3a1d1b; --side: #0f0f0e; --draft: #c4b2f2; --draft-bg: #2a2438;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside { background: var(--side); color: var(--side-text); padding: 20px 14px; }
+  .logo { font-weight: 700; font-size: 1.1rem; margin: 0 8px 4px; }
+  .role { color: var(--side-muted); font-size: .8rem; margin: 0 8px 24px; }
+  nav a { display: flex; align-items: center; gap: 10px; color: var(--side-text); text-decoration: none; padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; opacity: .8; }
+  nav a.on { background: rgba(255,255,255,.1); opacity: 1; font-weight: 600; }
+  main { padding: 24px 28px 60px; max-width: 1200px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.draft { background: var(--draft-bg); color: var(--draft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 a { font-size: .85rem; font-weight: 500; color: var(--accent); text-decoration: none; }
+  .kpi .label { color: var(--muted); font-size: .85rem; }
+  .kpi .value { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--muted); font-size: .8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { white-space: nowrap; text-align: left; color: var(--muted); font-weight: 500; font-size: .8rem; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  .num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .alert { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .alert:last-child { border-bottom: 0; }
+  .alert .when { color: var(--muted); font-size: .8rem; white-space: nowrap; margin-left: auto; }
+  .muted { color: var(--muted); }
+  .banner { background: var(--draft-bg); color: var(--draft); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: .9rem; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { padding: 12px 16px; }
+    nav { display: flex; overflow-x: auto; gap: 4px; }
+    nav a { white-space: nowrap; }
+    .role { margin-bottom: 10px; }
+    main { padding: 18px 16px 50px; }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  .btn { display:inline-block; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-size:.85rem; cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.danger { color:var(--bad); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  input.search, select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:inherit; font-size:.9rem; }
+  input.search { flex:1; min-width:180px; }
+  tr.sel td { background:var(--draft-bg); }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .field { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+  .field:last-child { border-bottom:0; }
+  .split { display:grid; grid-template-columns: 1.6fr 1fr; gap:14px; }
+  @media (max-width: 900px) { .split { grid-template-columns:1fr; } .hide-m { display:none; } }
+  .sets { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field input[type=text] { padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:inherit; font-size:.9rem; width:140px; text-align:right; }
+  .hint { font-size:.8rem; color:var(--muted); margin:8px 0 0; }
+  @media (max-width: 900px) { .sets { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">Trader Slave</div>
+    <div class="role">Amministratore · Vito</div>
+    <nav>
+      <a href="panoramica.html">Panoramica</a>
+      <a href="utenti.html">Utenti</a>
+      <a href="strategie.html">Strategie</a>
+      <a href="portafogli.html">Portafogli</a>
+      <a href="motore.html">Motore e connessioni</a>
+      <a href="registro.html">Registro eventi</a>
+      <a class="on" href="impostazioni.html">Impostazioni</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="banner" id="demo-bar">Demo cliccabile: dati finti, nessun ordine vero.</div>
+    <div class="top">
+      <div><h1>Impostazioni</h1><p class="sub">Regole che valgono per tutta l'app</p></div>
+      <button class="btn primary">Salva</button>
+    </div>
+    <div class="sets">
+      <div class="card">
+        <h2>Generale</h2>
+        <div class="field"><span class="muted">Modalità dell'app</span><select><option selected>Solo paper trading</option><option>Soldi veri permessi</option></select></div>
+        <div class="field"><span class="muted">Fuso orario</span><select><option>Europe/Rome</option><option>UTC</option></select></div>
+        <div class="field"><span class="muted">Valuta di riferimento</span><select><option>EUR</option><option>USD</option></select></div>
+        <div class="field"><span class="muted">Nuovi utenti</span><select><option selected>Solo su invito dell'admin</option><option>Registrazione libera con approvazione</option></select></div>
+        <p class="hint">Finché la modalità è "solo paper trading", nessun portafoglio può usare soldi veri.</p>
+      </div>
+
+      <div class="card">
+        <h2>Limiti di rischio globali</h2>
+        <div class="field"><span class="muted">Leva massima in tutta l'app</span><select><option>2x</option><option selected>3x</option></select></div>
+        <div class="field"><span class="muted">Perdita massima al giorno per portafoglio</span><input type="text" value="5 %"></div>
+        <div class="field"><span class="muted">Capitale massimo per portafoglio</span><input type="text" value="5.000 €"></div>
+        <div class="field"><span class="muted">Posizioni aperte massime per portafoglio</span><input type="text" value="5"></div>
+        <p class="hint">Valgono sopra i limiti delle singole strategie: vince sempre il più stretto.</p>
+      </div>
+
+      <div class="card">
+        <h2>Telegram</h2>
+        <div class="field"><span class="muted">Bot</span><span>@TraderSlaveBot <span class="pill ok">collegato</span></span></div>
+        <div class="field"><span class="muted">Chat dell'admin</span><span>Vito <button class="btn">Invia prova</button></span></div>
+        <div style="margin-top:10px; font-size:.85rem" class="muted">Avvisa l'admin quando:</div>
+        <div class="field"><span>Il motore si ferma o va in pausa</span><input type="checkbox" checked></div>
+        <div class="field"><span>Una connessione cade per più di 1 minuto</span><input type="checkbox" checked></div>
+        <div class="field"><span>Un portafoglio tocca il limite di perdita</span><input type="checkbox" checked></div>
+        <div class="field"><span>Una chiave API viene rifiutata</span><input type="checkbox" checked></div>
+        <div class="field"><span>Ogni operazione aperta o chiusa</span><input type="checkbox" ></div>
+      </div>
+
+      <div class="card">
+        <h2>Sicurezza</h2>
+        <div class="field"><span class="muted">Verifica in due passaggi per gli admin</span><select><option selected>Obbligatoria</option><option>Facoltativa</option></select></div>
+        <div class="field"><span class="muted">Verifica in due passaggi per gli utenti</span><select><option>Obbligatoria</option><option selected>Facoltativa</option></select></div>
+        <div class="field"><span class="muted">Uscita automatica dopo</span><select><option>30 minuti</option><option selected>8 ore</option><option>7 giorni</option></select></div>
+        <div class="field"><span class="muted">Conferma con password per azioni critiche</span><input type="checkbox" checked></div>
+        <p class="hint">Azioni critiche: fermare portafogli, mettere in pausa o riavviare il motore, eliminare utenti, passare ai soldi veri.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>

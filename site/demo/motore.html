@@ -90,8 +90,8 @@
       <a href="strategie.html">Strategie</a>
       <a href="portafogli.html">Portafogli</a>
       <a class="on" href="motore.html">Motore e connessioni</a>
-      <a href="#">Registro eventi</a>
-      <a href="#">Impostazioni</a>
+      <a href="registro.html">Registro eventi</a>
+      <a href="impostazioni.html">Impostazioni</a>
     </nav>
   </aside>
 
@@ -114,10 +114,15 @@
           <button class="btn">Metti in pausa</button>
           <button class="btn">Riavvia</button>
         </div>
-        <p class="muted" style="font-size:.8rem; margin:10px 0 0">Pausa: il motore resta acceso ma nessuna strategia apre nuove operazioni finché non lo riprendi. Riavvia: spegne e riaccende il motore, le strategie ripartono da sole. Entrambi chiedono conferma.</p>
-        <div id="pause-open" hidden style="margin-top:12px; border:1px dashed var(--warn); background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 14px; font-size:.9rem">
-          <b>Da definire</b>
-          <p style="margin:4px 0 0">Cosa fare con le 6 posizioni aperte mentre il motore è in pausa? Per ora restano aperte con i loro stop sul conto. La regola va decisa prima della simulazione 24 ore su 24.</p>
+        <p class="muted" style="font-size:.8rem; margin:10px 0 0">Pausa: nessuna strategia apre nuove operazioni finché non lo riprendi, e scegli cosa fare con le posizioni aperte. Riavvia: spegne e riaccende il motore, le strategie ripartono da sole. Entrambi chiedono conferma.</p>
+        <div id="pause-confirm" hidden style="margin-top:14px; border:1px solid var(--warn); border-radius:10px; padding:12px 14px">
+          <b>Mettere in pausa il motore?</b>
+          <p style="margin:6px 0; font-size:.9rem">Nessuna strategia apre nuove operazioni finché non lo riprendi. Cosa fare con le 6 posizioni aperte?</p>
+          <label style="display:block; font-size:.9rem; padding:4px 0"><input type="radio" name="pp" checked> Il motore continua a gestire le uscite: si chiudono con le loro regole</label>
+          <label style="display:block; font-size:.9rem; padding:4px 0"><input type="radio" name="pp"> Chiuderle subito al prezzo di mercato</label>
+          <label style="display:block; font-size:.9rem; padding:4px 0"><input type="radio" name="pp"> Lasciarle aperte senza toccarle: restano sul conto finché il motore non riparte</label>
+          <div class="actions" style="margin-top:8px"><button class="btn primary">Conferma pausa</button><button class="btn">Annulla</button></div>
+          <p class="muted" style="font-size:.8rem; margin:8px 0 0">Tutti gli utenti con posizioni aperte ricevono un avviso su Telegram.</p>
         </div>
       </div>
 
