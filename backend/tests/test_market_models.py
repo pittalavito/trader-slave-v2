@@ -6,7 +6,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.container import Container
-from app.modules.market.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly, Market, MarketType
+from app.core.types import MarketType
+from app.modules.market.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly, Market
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
