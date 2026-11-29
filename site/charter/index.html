@@ -159,6 +159,9 @@
     .topbar, nav.toc { display: none; }
     body { background: #fff; }
   }
+  .lab { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 24px; padding: 12px 16px; border: 1.5px dashed var(--fict); border-radius: 14px; background: var(--fict-bg); color: var(--fict); font-size: .93rem; }
+  .lab a { color: inherit; font-weight: 650; }
+  .lab-tag { flex: none; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; border: 1.5px solid currentColor; border-radius: 999px; padding: 1px 9px; margin-top: 1px; }
 </style>
 </head>
 <body>
@@ -167,6 +170,8 @@
 <div class="topbar">
   <div class="links">
     <a class="pill-link" href="../">&larr; <span data-t="roadmap"></span></a>
+    <a class="pill-link" href="../wbs/">WBS</a>
+    <a class="pill-link" href="../cpm/">CPM</a>
     <a class="pill-link primary" href="../demo/panoramica.html"><span data-t="demo"></span> &rarr;</a>
   </div>
   <div class="lang" role="group" aria-label="Lingua / Language">
@@ -174,6 +179,8 @@
     <button type="button" data-lang="en">EN</button>
   </div>
 </div>
+
+<div class="lab"><span class="lab-tag" data-t="labTag"></span><span data-t="lab"></span></div>
 
 <header>
   <p class="kicker" data-t="kicker"></p>

@@ -16,7 +16,11 @@ window.ROADMAP = {
   ui: {
     title: { it: "Trader Slave · Roadmap", en: "Trader Slave · Roadmap" },
     code: { it: "Vai al codice", en: "Go to the code" },
-    charter: { it: "Project charter", en: "Project charter" },
+    lab: { it: "Laboratorio: esperimento di project management", en: "Lab: a project management experiment" },
+    labLead: {
+      it: "Una prova delle tecniche del PMBOK 7 su questo progetto: charter, scomposizione del lavoro e percorso critico. Nomi, budget, date e durate sono inventati e non cambiano questa roadmap, che resta il piano vero.",
+      en: "A trial of PMBOK 7 techniques on this project: charter, work breakdown and critical path. Names, budget, dates and durations are made up and do not change this roadmap, which remains the real plan."
+    },
     demo: { it: "Demo dell'interfaccia", en: "Interface demo" },
     lead: {
       it: "Questa è la guida di quello che facciamo, una fase alla volta. Ogni fase ha un obiettivo, un elenco di attività e una condizione precisa per dire che è finita: si passa alla fase dopo solo quando quella condizione è vera. Il principio che regge tutto: <strong>nessuna strategia tocca soldi veri prima di essere stata provata sui dati storici e poi in simulazione</strong>.",
@@ -365,6 +369,12 @@ window.ROADMAP = {
     { it: "Regole di entrata e uscita delle strategie: si definiscono nella fase 10.", en: "Strategy entry and exit rules: defined in phase 10." },
     { it: "Come si calcola la percentuale sulle vincite: nella fase 14, dopo la verifica legale.", en: "How the cut on winnings is calculated: in phase 14, after the legal check." },
     { it: "Su quali token opera ogni strategia: dopo i test della fase 10.", en: "Which tokens each strategy trades: after the tests in phase 10." }
+  ],
+
+  lab: [
+    { href: "charter/", t: { it: "Project charter", en: "Project charter" }, d: { it: "Scopo, obiettivi, requisiti, milestone, rischi e stakeholder", en: "Purpose, objectives, requirements, milestones, risks and stakeholders" } },
+    { href: "wbs/", t: { it: "WBS", en: "WBS" }, d: { it: "Il lavoro scomposto in 9 deliverable e 42 pacchetti", en: "The work broken into 9 deliverables and 42 packages" } },
+    { href: "cpm/", t: { it: "Percorso critico (CPM)", en: "Critical path (CPM)" }, d: { it: "Dipendenze, Gantt e catena critica", en: "Dependencies, Gantt and critical chain" } }
   ],
 
   outside: [
