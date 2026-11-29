@@ -1,0 +1,70 @@
+"""Queries of the market data tables."""
+
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.types import MarketType, Symbol
+from app.engine.models import Candle, Funding
+from app.modules.market.models import CandleRecord, DataAnomaly, FundingRate, Market
+
+_PRICES = ("open", "high", "low", "close", "volume")
+
+
+class MarketRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_or_create_market(self, source: str, market_type: MarketType, symbol: Symbol) -> int:
+        stmt = (
+            insert(Market)
+            .values(source=source, market_type=market_type, symbol=str(symbol), base_asset=symbol.base)
+            .on_conflict_do_nothing(constraint="uq_markets_source_type_symbol")
+        )
+        await self._session.execute(stmt)
+        market_id = await self._session.scalar(
+            select(Market.id).where(Market.source == source, Market.market_type == market_type, Market.symbol == str(symbol))
+        )
+        assert market_id is not None
+        return market_id
+
+    async def last_candle_time(self, market_id: int, start: datetime, end: datetime) -> datetime | None:
+        return await self._session.scalar(
+            select(func.max(CandleRecord.open_time)).where(
+                CandleRecord.market_id == market_id, CandleRecord.open_time >= start, CandleRecord.open_time < end
+            )
+        )
+
+    async def candles_between(self, market_id: int, start: datetime, end: datetime) -> dict[datetime, CandleRecord]:
+        rows = await self._session.scalars(
+            select(CandleRecord).where(CandleRecord.market_id == market_id, CandleRecord.open_time >= start, CandleRecord.open_time < end)
+        )
+        return {row.open_time: row for row in rows}
+
+    async def upsert_candles(self, market_id: int, candles: list[Candle]) -> None:
+        if not candles:
+            return
+        stmt = insert(CandleRecord)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["market_id", "open_time"], set_={name: stmt.excluded[name] for name in (*_PRICES, "approximated")}
+        )
+        rows = [{"market_id": market_id, "open_time": c.open_time, **{name: getattr(c, name) for name in _PRICES}} for c in candles]
+        await self._session.execute(stmt, rows)
+
+    async def upsert_funding(self, market_id: int, funding: list[Funding]) -> None:
+        if not funding:
+            return
+        stmt = insert(FundingRate)
+        stmt = stmt.on_conflict_do_update(index_elements=["market_id", "funding_time"], set_={"rate": stmt.excluded.rate})
+        await self._session.execute(stmt, [{"market_id": market_id, "funding_time": f.time, "rate": f.rate} for f in funding])
+
+    def add_anomalies(self, anomalies: list[DataAnomaly]) -> None:
+        self._session.add_all(anomalies)
+
+
+def price_values(item: Candle | CandleRecord) -> dict[str, Decimal]:
+    """Prices and volume of a candle. Compared as Decimal, so 100.5 and 100.50 are equal."""
+    return {name: getattr(item, name) for name in _PRICES}
