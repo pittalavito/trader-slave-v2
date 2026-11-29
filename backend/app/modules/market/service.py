@@ -11,7 +11,7 @@ from app.core.observability import observed
 from app.core.types import MarketType, Symbol
 from app.engine.models import Candle
 from app.modules.market.models import AnomalyKind, CandleRecord, DataAnomaly
-from app.modules.market.repository import MarketRepository, price_values
+from app.modules.market.repository import MarketRepository, price_values, refresh_timeframes
 
 
 class MarketImporter:
@@ -20,7 +20,7 @@ class MarketImporter:
     Closed months come from the archive, the current month from the API. Every month
     is saved in its own transaction, so an interrupted import restarts from the last
     month stored. A candle the source changed since we stored it is overwritten and
-    recorded as a "corrected" anomaly.
+    recorded as a "corrected" anomaly. At the end the derived timeframes are refreshed.
     """
 
     def __init__(
@@ -51,6 +51,7 @@ class MarketImporter:
                 market_id, symbol, market_type, max(month, start), min(month_end, end), closed=month_end <= now
             )
             month = month_end
+        await refresh_timeframes(self._session_factory, start, end)
         return written
 
     async def _import_month(

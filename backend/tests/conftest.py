@@ -21,6 +21,7 @@ from app.core.clock import SimulatedClock
 from app.core.config import Settings
 from app.core.container import Container, build_container
 from app.main import create_app
+from app.modules.market.repository import TIMEFRAME_VIEWS
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://trader:trader@127.0.0.1:5432/trader_test")
 START = datetime(2026, 1, 1, tzinfo=UTC)
@@ -66,6 +67,8 @@ async def container(settings: Settings, clock: SimulatedClock) -> AsyncIterator[
         await conn.execute(
             text("TRUNCATE users, engine_commands, markets, candles, funding_rates, data_anomalies, market_caps RESTART IDENTITY")
         )
+        # Continuous aggregates keep their materialized rows: empty them too.
+        await conn.execute(text("TRUNCATE " + ", ".join(TIMEFRAME_VIEWS.values())))
     yield c
     await c.close()
 
