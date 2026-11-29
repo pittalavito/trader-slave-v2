@@ -252,6 +252,78 @@
     'Durata': 'Duration',
     'gen': 'Jan', 'mar': 'Mar', 'mag': 'May', 'lug': 'Jul', 'set': 'Sep', 'ott': 'Oct', 'nov': 'Nov',
 
+    // Motore: conferma della pausa
+    'Pausa: nessuna strategia apre nuove operazioni finché non lo riprendi, e scegli cosa fare con le posizioni aperte. Riavvia: spegne e riaccende il motore, le strategie ripartono da sole. Entrambi chiedono conferma.':
+      'Pause: no strategy opens new trades until you resume it, and you choose what to do with open positions. Restart: turns the engine off and on, strategies restart by themselves. Both ask for confirmation.',
+    'Mettere in pausa il motore?': 'Pause the engine?',
+    'Nessuna strategia apre nuove operazioni finché non lo riprendi. Cosa fare con le 6 posizioni aperte?': 'No strategy opens new trades until you resume it. What should happen to the 6 open positions?',
+    'Il motore continua a gestire le uscite: si chiudono con le loro regole': 'The engine keeps managing exits: they close with their own rules',
+    'Lasciarle aperte senza toccarle: restano sul conto finché il motore non riparte': 'Leave them untouched: they stay on the account until the engine restarts',
+    'Conferma pausa': 'Confirm pause',
+    'Tutti gli utenti con posizioni aperte ricevono un avviso su Telegram.': 'All users with open positions get a Telegram alert.',
+    'in pausa': 'paused',
+    'Riprendi': 'Resume',
+    'Motore in pausa: le uscite delle posizioni aperte restano gestite.': 'Engine paused: exits of open positions are still managed.',
+    'Motore in pausa: posizioni chiuse al prezzo di mercato.': 'Engine paused: positions closed at market price.',
+    'Motore in pausa: posizioni lasciate aperte senza toccarle.': 'Engine paused: positions left untouched.',
+
+    // Registro eventi
+    "Tutto quello che succede nell'app: sistema, azioni delle persone, operazioni di trading": 'Everything that happens in the app: system, people\'s actions, trades',
+    'Esporta CSV': 'Export CSV',
+    'Tutti': 'All', 'Sistema': 'System', 'Persone': 'People', 'Trading': 'Trading', 'Persona': 'Person',
+    'Cerca nel testo': 'Search the text',
+    'Tutti i livelli': 'All levels', 'Info': 'Info',
+    'Tutti gli utenti': 'All users', 'Tutti i portafogli': 'All portfolios',
+    'Ultimi 7 giorni': 'Last 7 days', 'Oggi': 'Today', 'Ultimi 30 giorni': 'Last 30 days', 'Scegli date…': 'Pick dates…',
+    'Ora': 'Time', 'Tipo': 'Type', 'Livello': 'Level', 'Chi / dove': 'Who / where', 'Cosa è successo': 'What happened',
+    'Oggi, 29 novembre': 'Today, 29 November', 'Ieri, 28 novembre': 'Yesterday, 28 November',
+    'info': 'info', 'avviso': 'warning', 'errore': 'error',
+    'Futures principale (Vito)': 'Main futures (Vito)', 'Test leva 2x (Marco)': '2x leverage test (Marco)', 'DEX (Giulia)': 'DEX (Giulia)',
+    'Motore': 'Engine',
+    'Chiusa BTC long 2x a 77.123:': 'Closed BTC long 2x at 77,123:',
+    'Kraken ha rifiutato la chiave API, strategia B lento fermata': 'Kraken rejected the API key, strategy B slow stopped',
+    'Lanciato backtest B · SOL · medio · 2x': 'Launched backtest B · SOL · medium · 2x',
+    'Aperta SOL/USDC spot, 120 €': 'Opened SOL/USDC spot, €120',
+    'Strategia B veloce ha toccato il limite di perdita giornaliera (−3 %)': 'Strategy B fast hit the daily loss limit (−3%)',
+    'Fermato portafoglio "Prove" di Giulia, posizioni lasciate aperte': 'Stopped Giulia\'s "Tests" portfolio, positions left open',
+    'Cambiato ruolo di Luca: utente → osservatore': 'Changed Luca\'s role: user → observer',
+    'Accesso da nuovo dispositivo': 'Login from a new device',
+    'Riavviato da Vito, ripartito in 6 secondi': 'Restarted by Vito, back up in 6 seconds',
+    'Modificati i limiti di B: leva massima 3x': 'Changed B limits: max leverage 3x',
+    'Carica altri': 'Load more',
+    'Nella versione vera scarica gli eventi filtrati in CSV.': 'The real version downloads the filtered events as CSV.',
+    'Nella demo ci sono solo gli eventi di oggi e di ieri.': 'The demo only has today\'s and yesterday\'s events.',
+
+    // Impostazioni
+    "Regole che valgono per tutta l'app": 'Rules that apply to the whole app',
+    'Salva': 'Save', 'Generale': 'General',
+    "Modalità dell'app": 'App mode', 'Solo paper trading': 'Paper trading only', 'Soldi veri permessi': 'Real money allowed',
+    'Fuso orario': 'Time zone', 'Valuta di riferimento': 'Reference currency',
+    'Nuovi utenti': 'New users', "Solo su invito dell'admin": 'Admin invitation only', 'Registrazione libera con approvazione': 'Open sign-up with approval',
+    'Finché la modalità è "solo paper trading", nessun portafoglio può usare soldi veri.': 'While the mode is "paper trading only", no portfolio can use real money.',
+    'Limiti di rischio globali': 'Global risk limits',
+    "Leva massima in tutta l'app": 'Max leverage across the app',
+    'Perdita massima al giorno per portafoglio': 'Max daily loss per portfolio',
+    'Capitale massimo per portafoglio': 'Max capital per portfolio',
+    'Posizioni aperte massime per portafoglio': 'Max open positions per portfolio',
+    'Valgono sopra i limiti delle singole strategie: vince sempre il più stretto.': 'They apply on top of each strategy\'s limits: the strictest always wins.',
+    'Bot': 'Bot', 'collegato': 'connected', "Chat dell'admin": 'Admin chat', 'Invia prova': 'Send test',
+    "Avvisa l'admin quando:": 'Alert the admin when:',
+    'Il motore si ferma o va in pausa': 'The engine stops or pauses',
+    'Una connessione cade per più di 1 minuto': 'A connection drops for more than 1 minute',
+    'Un portafoglio tocca il limite di perdita': 'A portfolio hits its loss limit',
+    'Una chiave API viene rifiutata': 'An API key is rejected',
+    'Ogni operazione aperta o chiusa': 'Every trade opened or closed',
+    'Sicurezza': 'Security',
+    'Verifica in due passaggi per gli admin': 'Two-step verification for admins',
+    'Verifica in due passaggi per gli utenti': 'Two-step verification for users',
+    'Obbligatoria': 'Required', 'Facoltativa': 'Optional',
+    'Uscita automatica dopo': 'Automatic sign-out after', '30 minuti': '30 minutes', '8 ore': '8 hours', '7 giorni': '7 days',
+    'Conferma con password per azioni critiche': 'Password confirmation for critical actions',
+    'Azioni critiche: fermare portafogli, mettere in pausa o riavviare il motore, eliminare utenti, passare ai soldi veri.': 'Critical actions: stopping portfolios, pausing or restarting the engine, deleting users, switching to real money.',
+    'Impostazioni salvate (solo nella demo).': 'Settings saved (demo only).',
+    'Messaggio di prova inviato su Telegram.': 'Test message sent on Telegram.',
+
     // Barra e messaggi della demo
     'Demo cliccabile': 'Clickable demo',
     'dati finti, nessun ordine vero': 'fake data, no real orders',
@@ -521,17 +593,61 @@
   if (page === 'motore') {
     var pill = document.getElementById('engine-pill');
     var state = document.getElementById('engine-state');
-    var openQ = document.getElementById('pause-open');
+    var pbox = document.getElementById('pause-confirm');
+    var pauseBtn = buttons('Metti in pausa')[0];
+    var paused = false;
     on('Metti in pausa', function (b) {
-      var pausing = itOf(b) === 'Metti in pausa';
-      pill.className = 'pill ' + (pausing ? 'warn' : 'ok');
-      setText(state, pausing ? 'in pausa' : 'attivo');
-      setText(b, pausing ? 'Riprendi' : 'Metti in pausa');
-      openQ.hidden = !pausing;
-      toast(pausing ? 'Motore in pausa: nessuna nuova operazione.' : 'Motore ripreso.');
+      if (paused) {
+        paused = false;
+        pill.className = 'pill ok';
+        setText(state, 'attivo');
+        setText(b, 'Metti in pausa');
+        toast('Motore ripreso.');
+        return;
+      }
+      pbox.hidden = false;
+      pbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    on('Annulla', function () { pbox.hidden = true; });
+    on('Conferma pausa', function () {
+      var r = pbox.querySelectorAll('input[type=radio]');
+      var choice = r[1].checked ? 1 : r[2].checked ? 2 : 0;
+      pbox.hidden = true;
+      paused = true;
+      pill.className = 'pill warn';
+      setText(state, 'in pausa');
+      if (pauseBtn) setText(pauseBtn, 'Riprendi');
+      toast(['Motore in pausa: le uscite delle posizioni aperte restano gestite.',
+        'Motore in pausa: posizioni chiuse al prezzo di mercato.',
+        'Motore in pausa: posizioni lasciate aperte senza toccarle.'][choice]);
     });
     on('Riavvia', function () { toast('Nella versione vera chiede conferma, poi spegne e riaccende il motore.'); });
     on('Prova', function () { toast('Connessione provata: risponde.'); });
+  }
+
+  if (page === 'registro') {
+    var tabs = document.querySelectorAll('.tab');
+    var map = { 'Tutti': '', 'Sistema': 'Sistema', 'Persone': 'Persona', 'Trading': 'Trading' };
+    tabs.forEach(function (t) {
+      t.style.cursor = 'pointer';
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.remove('on'); });
+        t.classList.add('on');
+        var want = map[itOf(t).replace(/[\d.]+$/, '').trim()] || '';
+        document.querySelectorAll('tbody tr').forEach(function (tr) {
+          if (tr.classList.contains('day')) return;
+          var ty = tr.querySelector('.type');
+          tr.hidden = !!want && ty && itOf(ty) !== want;
+        });
+      });
+    });
+    on('Esporta CSV', function () { toast('Nella versione vera scarica gli eventi filtrati in CSV.'); });
+    on('Carica altri', function () { toast('Nella demo ci sono solo gli eventi di oggi e di ieri.'); });
+  }
+
+  if (page === 'impostazioni') {
+    on('Salva', function () { toast('Impostazioni salvate (solo nella demo).'); });
+    on('Invia prova', function () { toast('Messaggio di prova inviato su Telegram.'); });
   }
 
   var itTitle = document.title;
