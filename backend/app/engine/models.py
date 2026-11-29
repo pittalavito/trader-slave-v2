@@ -26,6 +26,7 @@ class Candle:
     low: Decimal
     close: Decimal
     volume: Decimal
+    approximated: bool = False  # filled in a gap of the history, not real trades
 
 
 @dataclass(frozen=True, slots=True)

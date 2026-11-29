@@ -1,0 +1,92 @@
+"""Reading the stored market data: candles in blocks for the backtest, funding, and the data summary."""
+
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.core.errors import NotFoundError
+from app.core.types import MarketType, Symbol, Timeframe
+from app.engine.models import Candle, Funding
+from app.modules.market.models import FundingRate, Market
+from app.modules.market.repository import TIMEFRAME_VIEWS
+
+_SUMMARY = text("""
+    SELECT m.id, m.source, m.market_type, m.symbol, c.first_time, c.last_time, coalesce(c.candles, 0) AS candles,
+           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind = 'gap' AND a.status = 'to_review') AS gaps,
+           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind <> 'gap' AND a.status = 'to_review') AS suspicious
+    FROM markets m
+    LEFT JOIN LATERAL (SELECT min(open_time) AS first_time, max(open_time) AS last_time, count(*) AS candles
+                       FROM candles WHERE market_id = m.id) c ON true
+    ORDER BY m.source, m.symbol, m.market_type
+""")
+
+
+@dataclass(frozen=True, slots=True)
+class MarketSummary:
+    market_id: int
+    source: str
+    market_type: MarketType
+    symbol: str
+    first_time: datetime | None
+    last_time: datetime | None
+    candles: int
+    gaps_to_review: int  # gaps still waiting for a decision
+    suspicious_to_review: int  # suspicious or corrected candles still waiting for a decision
+
+
+class MarketDataReader:
+    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+        self._session_factory = session_factory
+
+    async def candles(
+        self,
+        source: str,
+        market_type: MarketType,
+        symbol: Symbol,
+        timeframe: Timeframe,
+        start: datetime,
+        end: datetime,
+        block: timedelta = timedelta(days=30),
+    ) -> AsyncIterator[list[Candle]]:
+        """Candles of [start, end) in time order, one block at a time, so 5 years never sit in memory at once."""
+        table = "candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe]
+        query = text(
+            f"SELECT open_time, open, high, low, close, volume, approximated FROM {table} "
+            "WHERE market_id = :market_id AND open_time >= :start AND open_time < :end ORDER BY open_time"
+        )
+        market_id = await self._market_id(source, market_type, symbol)
+        while start < end:
+            block_end = min(start + block, end)
+            async with self._session_factory() as session:
+                rows = await session.execute(query, {"market_id": market_id, "start": start, "end": block_end})
+                candles = [Candle(symbol, *row) for row in rows]
+            if candles:
+                yield candles
+            start = block_end
+
+    async def funding(self, source: str, symbol: Symbol, start: datetime, end: datetime) -> list[Funding]:
+        market_id = await self._market_id(source, MarketType.PERPETUAL, symbol)
+        async with self._session_factory() as session:
+            rows = await session.scalars(
+                select(FundingRate)
+                .where(FundingRate.market_id == market_id, FundingRate.funding_time >= start, FundingRate.funding_time < end)
+                .order_by(FundingRate.funding_time)
+            )
+            return [Funding(symbol, row.funding_time, row.rate) for row in rows]
+
+    async def summary(self) -> list[MarketSummary]:
+        async with self._session_factory() as session:
+            rows = await session.execute(_SUMMARY)
+            return [MarketSummary(row[0], row[1], MarketType(row[2]), *row[3:]) for row in rows]
+
+    async def _market_id(self, source: str, market_type: MarketType, symbol: Symbol) -> int:
+        async with self._session_factory() as session:
+            market_id = await session.scalar(
+                select(Market.id).where(Market.source == source, Market.market_type == market_type, Market.symbol == str(symbol))
+            )
+        if market_id is None:
+            raise NotFoundError("Market not found", details={"source": source, "market_type": market_type, "symbol": str(symbol)})
+        return market_id
