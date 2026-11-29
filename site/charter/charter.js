@@ -11,8 +11,13 @@ window.CHARTER = {
   updated: { it: "Versione 0.9 · 28 novembre 2026", en: "Version 0.9 · 28 November 2026" },
 
   ui: {
+    lab: {
+      it: "Questa pagina è una prova delle tecniche di project management (PMBOK 7) applicate a Trader Slave, per vedere come funzionano su un progetto vero. Nomi, budget, date e durate sono inventati e non sono impegni. Il piano che seguiamo davvero è la <a href=\"../\">roadmap</a>.",
+      en: "This page is a trial of project management techniques (PMBOK 7) applied to Trader Slave, to see how they work on a real project. Names, budget, dates and durations are made up and are not commitments. The plan we actually follow is the <a href=\"../\">roadmap</a>."
+    },
+    labTag: { it: "Esperimento", en: "Experiment" },
     title: { it: "Trader Slave · Project charter", en: "Trader Slave · Project charter" },
-    kicker: { it: "Project charter", en: "Project charter" },
+    kicker: { it: "Esperimento · Project charter", en: "Experiment · Project charter" },
     name: { it: "Trader Slave", en: "Trader Slave" },
     tagline: {
       it: "L'app che esegue al posto tuo le regole di trading che decidi tu, sulle criptovalute, senza mai custodire i tuoi soldi.",
@@ -22,8 +27,8 @@ window.CHARTER = {
     demo: { it: "Apri la demo", en: "Open the demo" },
     fict: { it: "Dati di fantasia", en: "Made-up data" },
     fictLegend: {
-      it: "nomi, date, budget e target inventati per la demo, da sostituire con quelli veri",
-      en: "names, dates, budget and targets made up for the demo, to be replaced with the real ones"
+      it: "nomi, date, budget e target inventati per l'esperimento",
+      en: "names, dates, budget and targets made up for the experiment"
     },
     open: { it: "Da definire", en: "To be defined" },
     contents: { it: "Indice", en: "Contents" },

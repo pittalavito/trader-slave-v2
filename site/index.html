@@ -172,6 +172,14 @@
   @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
   ul.plain { padding-left: 1.2rem; margin: 0; }
   ul.plain li { margin: 4px 0; }
+  .labbox { border: 1.5px dashed var(--guess); background: var(--guess-bg); border-radius: 14px; padding: 4px 18px 16px; }
+  .labbox > p { color: var(--guess); margin: 12px 0; }
+  .labgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .labcard { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--text); }
+  .labcard:hover { border-color: var(--accent); }
+  .labcard b { display: block; }
+  .labcard span { color: var(--muted); font-size: .88rem; }
+  @media (max-width: 640px) { .labgrid { grid-template-columns: 1fr; } }
   footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 </head>
@@ -184,7 +192,6 @@
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     <span data-t="code"></span><span class="arrow" aria-hidden="true">&rarr;</span>
   </a>
-  <a class="side-link" href="charter/" data-t="charter"></a>
   <a class="side-link" href="demo/panoramica.html" data-t="demo"></a>
   </div>
   <div class="lang" role="group" aria-label="Lingua / Language">
@@ -214,6 +221,12 @@
 
 <h2 data-t="outside"></h2>
 <ul class="plain" id="outside"></ul>
+
+<h2 data-t="lab"></h2>
+<div class="labbox">
+  <p data-t="labLead"></p>
+  <div class="labgrid" id="labgrid"></div>
+</div>
 
 <footer data-t="footer"></footer>
 
@@ -275,6 +288,7 @@
     });
 
     document.getElementById('deferred').innerHTML = R.deferred.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('');
+    document.getElementById('labgrid').innerHTML = R.lab.map(function (x) { return '<a class="labcard" href="' + x.href + '"><b>' + t(x.t) + '</b><span>' + t(x.d) + '</span></a>'; }).join('');
     document.getElementById('outside').innerHTML = R.outside.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('');
     draw();
   }
