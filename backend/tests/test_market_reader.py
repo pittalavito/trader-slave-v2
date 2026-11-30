@@ -55,6 +55,16 @@ async def test_derived_timeframe_is_read_from_its_view(container: Container) -> 
     assert hours[0].approximated is True
 
 
+async def test_candle_not_finished_at_the_end_of_the_period_is_left_out(container: Container) -> None:
+    await _store(container, 90)
+    reader = MarketDataReader(container.session_factory)
+
+    # Until 01:30: the 01:00-02:00 hour is not finished yet.
+    [hours] = [b async for b in reader.candles(MARKET, Timeframe.H1, Period(T0, T0 + timedelta(minutes=90)))]
+
+    assert [c.open_time for c in hours] == [T0]
+
+
 async def test_funding_and_summary(container: Container) -> None:
     market_id = await _store(container, 3)
     reader = MarketDataReader(container.session_factory)

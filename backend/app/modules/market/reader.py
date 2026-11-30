@@ -51,7 +51,9 @@ class MarketDataReader:
     async def candles(
         self, market: MarketRef, timeframe: Timeframe, period: Period, block: timedelta = DEFAULT_BLOCK
     ) -> AsyncIterator[list[Candle]]:
-        """Candles of the period in time order, one block at a time, so 5 years never sit in memory at once.
+        """Complete candles of the period in time order, one block at a time, so 5 years never sit in memory at once.
+
+        A candle is returned only if it also ends within the period, so a strategy never sees one still open.
 
         Raises:
             NotFoundError: The market is not stored.
@@ -59,12 +61,19 @@ class MarketDataReader:
         # Lightweight table description: SQLAlchemy quotes the name, no SQL is built from strings.
         source_table = table("candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe], *(column(name) for name in _COLUMNS))
         market_id = await self._market_id(market)
+        # Only complete candles: with end 10:30 the 1h candle 10:00-11:00 is left out.
+        last_open_time = period.end - timedelta(seconds=timeframe.seconds)
         start = period.start
         while start < period.end:
             block_end = min(start + block, period.end)
             query = (
                 select(*(source_table.c[name] for name in _CANDLE_FIELDS))
-                .where(source_table.c.market_id == market_id, source_table.c.open_time >= start, source_table.c.open_time < block_end)
+                .where(
+                    source_table.c.market_id == market_id,
+                    source_table.c.open_time >= start,
+                    source_table.c.open_time < block_end,
+                    source_table.c.open_time <= last_open_time,
+                )
                 .order_by(source_table.c.open_time)
             )
             async with self._session_factory() as session:
