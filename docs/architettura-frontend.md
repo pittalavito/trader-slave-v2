@@ -1,6 +1,6 @@
 # Architettura del frontend
 
-Stato: **librerie decise insieme a Vito** il 29 novembre 2026, un punto alla volta. Struttura delle cartelle e scheletro si fanno quando la fase "Architettura frontend" della [roadmap](https://pittalavito.github.io/trader-slave-v2/) riparte.
+Stato: **librerie decise** il 29 novembre 2026, un punto alla volta. Struttura delle cartelle e scheletro si fanno quando la fase "Architettura frontend" della [roadmap](https://pittalavito.github.io/trader-slave-v2/) riparte.
 
 Questo documento fissa le librerie del frontend React. La base c'è già nella cartella `frontend/`: **React 19**, **TypeScript** e **Vite**.
 

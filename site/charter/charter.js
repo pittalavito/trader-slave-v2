@@ -43,7 +43,7 @@ window.CHARTER = {
   meta: [
     { k: { it: "Sponsor", en: "Sponsor" }, v: { it: "Elena Marchetti", en: "Elena Marchetti" }, fict: true },
     { k: { it: "Project manager", en: "Project manager" }, v: { it: "Davide Rinaldi", en: "Davide Rinaldi" }, fict: true },
-    { k: { it: "Product owner", en: "Product owner" }, v: { it: "Vito, fondatore", en: "Vito, founder" } },
+    { k: { it: "Product owner", en: "Product owner" }, v: { it: "Fondatore", en: "Founder" } },
     { k: { it: "Budget approvato", en: "Approved budget" }, v: { it: "38.000 € in 16 mesi", en: "€38,000 over 16 months" }, fict: true },
     { k: { it: "Periodo", en: "Timeline" }, v: { it: "dicembre 2026 – marzo 2028", en: "December 2026 – March 2028" }, fict: true },
     { k: { it: "Stato del documento", en: "Document status" }, v: { it: "In approvazione", en: "Awaiting approval" } }
@@ -238,7 +238,7 @@ window.CHARTER = {
           rows: [
             [{ it: "Elena Marchetti <span class=\"badge b-fict\">fittizio</span>", en: "Elena Marchetti <span class=\"badge b-fict\">made up</span>" }, { it: "Sponsor: finanzia, approva charter e cambi importanti, decide il via ai soldi veri", en: "Sponsor: funds, approves the charter and major changes, decides the go for real money" }, { it: "Valore del prodotto, rischio sotto controllo", en: "Product value, risk under control" }, { it: "Revisione a ogni milestone", en: "Review at every milestone" }],
             [{ it: "Davide Rinaldi <span class=\"badge b-fict\">fittizio</span>", en: "Davide Rinaldi <span class=\"badge b-fict\">made up</span>" }, { it: "Project manager: pianifica, coordina, gestisce rischi e budget", en: "Project manager: plans, coordinates, manages risks and budget" }, { it: "Decisioni rapide, ambito stabile", en: "Quick decisions, stable scope" }, { it: "Ogni giorno", en: "Daily" }],
-            [{ it: "Vito", en: "Vito" }, { it: "Fondatore e product owner: decide strategie, priorità e architettura", en: "Founder and product owner: decides strategies, priorities and architecture" }, { it: "Un'app che esegue fedelmente le sue regole", en: "An app that faithfully runs his rules" }, { it: "Decide insieme, una scelta alla volta", en: "Decides together, one choice at a time" }],
+            [{ it: "Fondatore", en: "Founder" }, { it: "Product owner: decide strategie, priorità e architettura", en: "Founder and product owner: decides strategies, priorities and architecture" }, { it: "Un'app che esegue fedelmente le sue regole", en: "An app that faithfully runs his rules" }, { it: "Decide insieme, una scelta alla volta", en: "Decides together, one choice at a time" }],
             [{ it: "Utenti di fiducia", en: "Trusted users" }, { it: "Primi utenti e tester", en: "First users and testers" }, { it: "Semplicità, avvisi chiari, nessuna sorpresa", en: "Simplicity, clear alerts, no surprises" }, { it: "Prove della dashboard e della simulazione", en: "Dashboard and simulation trials" }],
             [{ it: "Osservatori", en: "Observers" }, { it: "Soci o commercialisti in sola lettura", en: "Partners or accountants, read-only" }, { it: "Risultati e operazioni leggibili", en: "Readable results and trades" }, { it: "Accesso su invito", en: "Access by invitation" }],
             [{ it: "Futuri clienti paganti", en: "Future paying customers" }, { it: "Mercato di riferimento", en: "Target market" }, { it: "Fiducia: i soldi restano sui loro conti", en: "Trust: the money stays on their accounts" }, { it: "Dalla fase di apertura", en: "From the opening phase" }],
@@ -321,7 +321,7 @@ window.CHARTER = {
         { signs: [
           { who: "Elena Marchetti", role: { it: "Sponsor", en: "Sponsor" } },
           { who: "Davide Rinaldi", role: { it: "Project manager", en: "Project manager" } },
-          { who: "Vito", role: { it: "Product owner", en: "Product owner" } }
+          { who: "Fondatore", role: { it: "Product owner", en: "Product owner" } }
         ] }
       ]
     }

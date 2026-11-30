@@ -1,6 +1,6 @@
 # Architettura del backend
 
-Stato: **decisa insieme a Vito** il 26 novembre 2026. Le righe segnate *proposta* non sono ancora state discusse.
+Stato: **decisa** il 26 novembre 2026. Le righe segnate *proposta* non sono ancora state discusse.
 
 Questo documento fissa struttura e librerie del backend. Ogni fase della [roadmap](https://pittalavito.github.io/trader-slave-v2/) aggiunge pezzi dentro questa struttura, senza cambiarla.
 
@@ -75,7 +75,7 @@ Ogni modulo in `modules/` ha la stessa forma: `models.py` (tabelle), `schemas.py
 
 ## Regole di programmazione e core
 
-Decise insieme a Vito il 26 novembre 2026. `app/core/` contiene solo ciò che serve a tutti i moduli e non dipende da nessun modulo.
+Decise il 26 novembre 2026. `app/core/` contiene solo ciò che serve a tutti i moduli e non dipende da nessun modulo.
 
 ### Modelli tipizzati ✅
 - **Ai bordi Pydantic in modalità strict**: dati che entrano o escono dall'API, configurazione, risposte di Kraken e degli altri servizi. Un dato sbagliato si ferma lì.
