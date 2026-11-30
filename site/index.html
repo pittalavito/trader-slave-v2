@@ -7,184 +7,170 @@
 <meta name="description" content="Roadmap di sviluppo di Trader Slave / Trader Slave development roadmap.">
 <style>
   :root {
-    --bg: #f7f7f5;
-    --card: #ffffff;
-    --text: #1d1d1b;
-    --muted: #63635e;
-    --line: #e2e1dc;
-    --accent: #2457c5;
-    --done: #1f7a4d;
-    --done-bg: #e3f3ea;
-    --doing: #a35c00;
-    --doing-bg: #fdf0dc;
-    --todo: #63635e;
-    --todo-bg: #efeeea;
-    --guess-bg: #f3f0fa;
-    --guess: #5b3fa3;
-    --paused: #6b5fa0;
-    --paused-bg: #eeebf7;
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #63635e; --line: #e2e1dc; --accent: #2457c5;
+    --done: #1f7a4d; --done-bg: #e3f3ea; --doing: #a35c00; --doing-bg: #fdf0dc;
+    --todo: #63635e; --todo-bg: #efeeea; --guess: #5b3fa3; --guess-bg: #f3f0fa; --paused: #6b5fa0; --paused-bg: #eeebf7;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151514;
-      --card: #1f1f1d;
-      --text: #ecebe6;
-      --muted: #a3a29b;
-      --line: #34332f;
-      --accent: #7ea2ff;
-      --done: #6fd39d;
-      --done-bg: #1c3328;
-      --doing: #f2b55c;
-      --doing-bg: #3a2c16;
-      --todo: #a3a29b;
-      --todo-bg: #2a2a27;
-      --guess-bg: #2a2438;
-      --guess: #c4b2f2;
-      --paused: #b6a9e6;
-      --paused-bg: #29253a;
+      --bg: #151514; --card: #1f1f1d; --text: #ecebe6; --muted: #a3a29b; --line: #34332f; --accent: #7ea2ff;
+      --done: #6fd39d; --done-bg: #1c3328; --doing: #f2b55c; --doing-bg: #3a2c16;
+      --todo: #a3a29b; --todo-bg: #2a2a27; --guess: #c4b2f2; --guess-bg: #2a2438; --paused: #b6a9e6; --paused-bg: #29253a;
     }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 16px 80px; }
-  header h1 { margin: 0 0 4px; font-size: 2rem; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--muted); }
-  h2 { font-size: 1.3rem; margin: 48px 0 12px; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 16px 96px; }
   a { color: var(--accent); }
-  .lead { margin: 20px 0 0; }
+  h2 { font-size: 1.35rem; margin: 0 0 4px; scroll-margin-top: 70px; }
+  section { margin-top: 44px; scroll-margin-top: 70px; }
+  .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 20px 0 0; font-size: 0.9rem; color: var(--muted); }
-  .badge {
-    display: inline-block; padding: 1px 10px; border-radius: 999px;
-    font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+  /* Barra in alto */
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .top-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+  .pill.dark { background: var(--text); color: var(--bg); }
+  .pill.light { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  .pill:hover { opacity: .88; }
+  .pill svg { width: 17px; height: 17px; fill: currentColor; }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .lang button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  header { margin-top: 24px; }
+  header h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.1rem); letter-spacing: -0.01em; line-height: 1.2; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .lead { margin: 16px 0 0; }
+
+  /* Numeri e barra di avanzamento */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .stat b { display: block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.85rem; }
+  .bar { display: flex; gap: 3px; margin-top: 14px; }
+  .bar a { flex: 1; height: 12px; border-radius: 3px; background: var(--todo-bg); position: relative; overflow: hidden; }
+  .bar a i { position: absolute; inset: 0 auto 0 0; background: var(--done); }
+  .bar a.doing i, .bar a.next i { background: var(--doing); }
+  .bar a.paused { background: var(--paused-bg); }
+  .bar a.paused i { background: var(--paused); }
+  .bar-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
+
+  /* Navigazione fissa */
+  .jump {
+    position: sticky; top: 0; z-index: 20; margin: 22px -16px 0; padding: 8px 16px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
   }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+  .jump a.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
   .b-done { background: var(--done-bg); color: var(--done); }
-  .b-doing { background: var(--doing-bg); color: var(--doing); }
+  .b-doing, .b-next { background: var(--doing-bg); color: var(--doing); }
   .b-todo { background: var(--todo-bg); color: var(--todo); }
+  .b-paused { background: var(--paused-bg); color: var(--paused); }
   .b-guess { background: var(--guess-bg); color: var(--guess); }
+  .count { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mini { display: block; height: 5px; border-radius: 3px; background: var(--todo-bg); overflow: hidden; }
+  .mini i { display: block; height: 100%; background: var(--done); }
 
-  /* Panoramica */
-  ol.overview { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-  ol.overview li {
-    display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: center; gap: 10px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
-  }
-  ol.overview .n { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-  ol.overview a { color: inherit; text-decoration: none; }
-  ol.overview a:hover { text-decoration: underline; }
+  /* Adesso */
+  .now-grid { display: grid; gap: 12px; }
+  .now-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--doing); border-radius: 12px; padding: 14px 16px; }
+  .now-card.next { border-left-style: dashed; }
+  .now-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .now-head h3 { margin: 0; font-size: 1.05rem; }
+  .now-head h3 span { color: var(--muted); font-weight: 700; margin-right: 6px; }
+  .now-card .mini { margin: 8px 0 10px; }
+  .now-card h4 { margin: 0 0 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .now-card .more { display: inline-block; margin-top: 8px; font-size: 0.9rem; font-weight: 600; }
 
-  /* Strada a serpentina */
-  .hint { margin: 0 0 8px; color: var(--muted); font-size: 0.92rem; }
-  .road { position: relative; padding: 8px 0 24px; }
-  .road-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .road-line path { fill: none; stroke-linecap: round; }
-  .road-line .track { stroke: var(--line); stroke-width: 18; }
-  .road-line .fill-done { stroke: var(--done); stroke-width: 18; }
-  .road-line .fill-doing { stroke: var(--doing); stroke-width: 18; opacity: .55; }
-  .road-line .lane { stroke: var(--bg); stroke-width: 2; stroke-dasharray: 8 10; }
-
-  .stop { position: relative; margin: 0; padding: 44px 0; }
-  .stop > summary {
-    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px;
-    width: max-content; max-width: 62%; position: relative; z-index: 1;
-  }
-  .stop > summary::-webkit-details-marker { display: none; }
-  .stop:nth-of-type(odd) > summary { margin-left: 4%; }
-  .stop:nth-of-type(even) > summary { margin-left: auto; margin-right: 4%; flex-direction: row-reverse; text-align: right; }
+  /* Percorso: linea verticale */
+  .path { list-style: none; margin: 0; padding: 0; }
+  .phase { position: relative; padding: 0 0 12px 58px; scroll-margin-top: 70px; }
+  .phase::before { content: ""; position: absolute; left: 20px; top: 0; bottom: 0; width: 4px; background: var(--line); }
+  .phase.done::before { background: var(--done); }
+  .phase.doing::before { background: linear-gradient(var(--doing), var(--line)); }
+  .phase:first-child::before { top: 22px; }
+  .phase:last-child::before { bottom: auto; height: 22px; }
+  .phase > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 46px; }
+  .phase > summary::-webkit-details-marker { display: none; }
   .dot {
-    flex: none; width: 52px; height: 52px; border-radius: 50%;
-    display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
-    background: var(--card); border: 3px solid var(--line); color: var(--muted);
-    transition: transform .15s ease;
+    position: absolute; left: 0; top: 1px; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+    background: var(--card); border: 3px solid var(--line); color: var(--muted); z-index: 1;
   }
-  .stop > summary:hover .dot { transform: scale(1.08); }
-  .stop.done .dot { background: var(--done); border-color: var(--done); color: var(--card); }
-  .stop.doing .dot { border-color: var(--doing); color: var(--doing); background: var(--doing-bg); box-shadow: 0 0 0 6px var(--doing-bg); }
-  .label { display: flex; flex-direction: column; gap: 2px; background: var(--bg); padding: 2px 6px; border-radius: 6px; }
-  .title { font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
-  .meta { display: flex; gap: 8px; align-items: center; }
-  .stop:nth-of-type(even) .meta { justify-content: flex-end; }
-  .count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .stop[open] .dot { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .phase.done .dot { background: var(--done); border-color: var(--done); color: var(--card); }
+  .phase.doing .dot, .phase.next .dot { border-color: var(--doing); color: var(--doing); background: var(--doing-bg); }
+  .phase.doing .dot { box-shadow: 0 0 0 5px var(--doing-bg); }
+  .phase.paused .dot { border-style: dashed; border-color: var(--paused); color: var(--paused); background: var(--paused-bg); }
+  .phase[open] .dot { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ph-main { flex: 1; min-width: 0; }
+  .ph-title { font-weight: 700; line-height: 1.3; }
+  .ph-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .ph-meta .mini { flex: 1; max-width: 120px; }
+  .chev { flex: none; color: var(--muted); transition: transform .15s ease; }
+  .phase[open] .chev { transform: rotate(90deg); }
 
-  .card {
-    position: relative; z-index: 1; margin: 14px 0 0;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
-    box-shadow: 0 6px 20px rgba(0,0,0,.06);
-  }
-  .goal { margin: 0; }
-  .card h4 { margin: 16px 0 4px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .card { margin: 10px 0 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card p { margin: 0; }
+  .card h4 { margin: 14px 0 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   ul.tasks { list-style: none; padding: 0; margin: 0; }
-  ul.tasks li { position: relative; padding-left: 1.6rem; margin: 3px 0; }
-  ul.tasks li::before {
-    content: ""; position: absolute; left: 0; top: 0.35em;
-    width: 0.95em; height: 0.95em; border: 1.5px solid var(--muted); border-radius: 4px;
-  }
+  ul.tasks li { position: relative; padding-left: 1.6rem; margin: 4px 0; }
+  ul.tasks li::before { content: ""; position: absolute; left: 0; top: .35em; width: .95em; height: .95em; border: 1.5px solid var(--muted); border-radius: 4px; }
   ul.tasks li.done { color: var(--muted); }
   ul.tasks li.done::before { background: var(--done); border-color: var(--done); }
-  ul.tasks li.done::after {
-    content: ""; position: absolute; left: 0.32em; top: 0.48em;
-    width: 0.28em; height: 0.52em; border: solid var(--card); border-width: 0 2px 2px 0; transform: rotate(45deg);
-  }
+  ul.tasks li.done::after { content: ""; position: absolute; left: .32em; top: .48em; width: .28em; height: .52em; border: solid var(--card); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   ul.tasks li.doing::before { border-color: var(--doing); background: var(--doing-bg); }
-  .exit { margin: 0; }
-  .guess {
-    margin: 14px 0 0; padding: 8px 12px; border-radius: 8px;
-    background: var(--guess-bg); color: var(--guess); font-size: 0.92rem;
-  }
-  .b-next { background: var(--doing-bg); color: var(--doing); }
-  .b-paused { background: var(--paused-bg); color: var(--paused); }
-  .stop.next .dot { border-color: var(--doing); color: var(--doing); background: var(--doing-bg); box-shadow: 0 0 0 6px var(--doing-bg); }
-  .stop.paused .dot { border-style: dashed; border-color: var(--paused); color: var(--paused); background: var(--paused-bg); }
+  .guess { margin: 12px 0 0 !important; padding: 8px 12px; border-radius: 8px; background: var(--guess-bg); color: var(--guess); font-size: 0.92rem; }
+  .howto { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .howto > summary { cursor: pointer; font-weight: 600; }
+  .howto div { font-size: 0.92rem; }
+  .howto pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 8px; font-size: 0.8rem; line-height: 1.45; }
 
-  /* Barra in alto: link al codice e lingua */
-  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-  .code-link {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
-    background: var(--text); color: var(--bg); text-decoration: none; font-weight: 600; font-size: 0.92rem;
-  }
-  .code-link:hover { opacity: .88; }
-  .code-link svg { width: 18px; height: 18px; fill: currentColor; }
-  .code-link .arrow { transition: transform .15s ease; }
-  .code-link:hover .arrow { transform: translateX(3px); }
-  .top-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .side-link {
-    display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.92rem;
-  }
-  .side-link:hover { border-color: var(--accent); }
-  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
-  .lang button {
-    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 700;
-    padding: 6px 12px; cursor: pointer;
-  }
-  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-  @media (max-width: 600px) {
-    .stop > summary { max-width: 82%; }
-    .dot { width: 44px; height: 44px; font-size: 1rem; }
-    .title { font-size: 0.98rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+  /* Diario */
+  .log { list-style: none; margin: 0; padding: 0; }
+  .day { margin: 0 0 14px; }
+  .day > h3 { margin: 0 0 6px; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .day ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .day li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 8px; align-items: baseline; padding: 9px 14px; border-top: 1px solid var(--line); }
+  .day li:first-child { border-top: 0; }
+  .day li .pr { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+  .day li .tag { margin-left: 8px; font-size: 0.78rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .log-more { display: block; width: 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .log.short .day.extra { display: none; }
+
   ul.plain { padding-left: 1.2rem; margin: 0; }
   ul.plain li { margin: 4px 0; }
-  .howto { margin: 12px 0; border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 8px 12px; }
-  .howto > summary { cursor: pointer; font-weight: 600; }
-  .howto pre { overflow-x: auto; background: var(--bg, #f6f6f6); padding: 10px; border-radius: 8px; font-size: 0.82rem; line-height: 1.45; }
-  .howto div { font-size: 0.92rem; }
-  .labbox { border: 1.5px dashed var(--guess); background: var(--guess-bg); border-radius: 14px; padding: 4px 18px 16px; }
+  .labbox { border: 1.5px dashed var(--guess); background: var(--guess-bg); border-radius: 14px; padding: 4px 16px 16px; }
   .labbox > p { color: var(--guess); margin: 12px 0; }
-  .labgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .labgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .labcard { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--text); }
   .labcard:hover { border-color: var(--accent); }
   .labcard b { display: block; }
   .labcard span { color: var(--muted); font-size: .88rem; }
-  @media (max-width: 640px) { .labgrid { grid-template-columns: 1fr; } }
-  footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  .to-top {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1.3rem; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+
+  @media (min-width: 720px) {
+    .now-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .stats { gap: 6px; }
+    .stat { padding: 8px 10px; }
+    .stat b { font-size: 1.25rem; }
+    .stat span { font-size: 0.78rem; }
+    .labgrid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -192,11 +178,10 @@
 
 <div class="topbar">
   <div class="top-links">
-  <a class="code-link" id="code-link" href="https://github.com/pittalavito/trader-slave-v2">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-    <span data-t="code"></span><span class="arrow" aria-hidden="true">&rarr;</span>
-  </a>
-  <a class="side-link" href="demo/panoramica.html" data-t="demo"></a>
+    <a class="pill dark" id="code-link" href="https://github.com/pittalavito/trader-slave-v2">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span data-t="code"></span>
+    </a>
+    <a class="pill light" href="demo/panoramica.html" data-t="demo"></a>
   </div>
   <div class="lang" role="group" aria-label="Lingua / Language">
     <button type="button" data-lang="it">IT</button>
@@ -208,42 +193,66 @@
   <h1 data-t="title"></h1>
   <p id="updated"></p>
 </header>
-
 <p class="lead" data-t="lead"></p>
 
-<div class="legend" id="legend"></div>
+<div class="stats" id="stats"></div>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="bar-legend" id="legend"></div>
 
-<h2 data-t="overview"></h2>
-<ol class="overview" id="overview"></ol>
+<nav class="jump" id="jump" aria-label="Sezioni / Sections"></nav>
 
-<h2 data-t="phases"></h2>
-<p class="hint" data-t="hint"></p>
-<div class="road" id="road"><svg class="road-line" aria-hidden="true"></svg></div>
+<section id="adesso">
+  <h2 data-t="nowTitle"></h2>
+  <p class="sub" data-t="nowLead"></p>
+  <div class="now-grid" id="now"></div>
+</section>
 
-<h2 data-t="deferred"></h2>
-<ul class="plain" id="deferred"></ul>
+<section id="percorso">
+  <h2 data-t="pathTitle"></h2>
+  <p class="sub" data-t="pathLead"></p>
+  <div class="path" id="path"></div>
+</section>
 
-<h2 data-t="outside"></h2>
-<ul class="plain" id="outside"></ul>
+<section id="diario">
+  <h2 data-t="logTitle"></h2>
+  <p class="sub" data-t="logLead"></p>
+  <div class="log short" id="log"></div>
+  <button type="button" class="log-more" id="log-more" data-t="logMore"></button>
+</section>
 
-<h2 data-t="lab"></h2>
-<div class="labbox">
-  <p data-t="labLead"></p>
-  <div class="labgrid" id="labgrid"></div>
-</div>
+<section id="rimandate">
+  <h2 data-t="deferred"></h2>
+  <ul class="plain" id="deferred"></ul>
+</section>
+
+<section id="fuori">
+  <h2 data-t="outside"></h2>
+  <ul class="plain" id="outside"></ul>
+</section>
+
+<section id="laboratorio">
+  <h2 data-t="lab"></h2>
+  <div class="labbox">
+    <p data-t="labLead"></p>
+    <div class="labgrid" id="labgrid"></div>
+  </div>
+</section>
 
 <footer data-t="footer"></footer>
-
 </div>
+<button type="button" class="to-top" id="to-top" aria-label="Torna su / Back to top">&uarr;</button>
+
 <script src="roadmap.js"></script>
 <script>
 (function () {
   var R = window.ROADMAP;
-  var NS = 'http://www.w3.org/2000/svg';
-  var road = document.getElementById('road');
-  var svg = road.querySelector('.road-line');
   var lang = 'it';
   var openIds = {};
+  var phone = window.matchMedia('(max-width: 640px)');
+  var MONTHS = {
+    it: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  };
 
   function pick() {
     var q = new URLSearchParams(location.search).get('lang');
@@ -252,7 +261,13 @@
     return (navigator.language || 'it').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
   }
   function t(obj) { return obj ? (obj[lang] || obj.it) : ''; }
-  function badge(status) { return '<span class="badge b-' + status + '">' + t(R.ui.status[status]) + '</span>'; }
+  function st(p) { return p.status || 'todo'; }
+  function badge(s) { return '<span class="badge b-' + s + '">' + t(R.ui.status[s]) + '</span>'; }
+  function doneCount(p) { return p.tasks.filter(function (x) { return x.s === 'done'; }).length; }
+  function pct(p) { return p.tasks.length ? Math.round(doneCount(p) / p.tasks.length * 100) : 0; }
+  function mini(p) { return '<span class="mini"><i style="width:' + pct(p) + '%"></i></span>'; }
+  function day(iso) { var d = iso.split('-'); var m = MONTHS[lang][+d[1] - 1]; return lang === 'it' ? (+d[2]) + ' ' + m + ' ' + d[0] : m + ' ' + (+d[2]) + ', ' + d[0]; }
+  function taskLi(x) { return '<li' + (x.s && x.s !== 'todo' ? ' class="' + x.s + '"' : '') + '>' + t(x) + '</li>'; }
 
   function render() {
     document.documentElement.lang = lang;
@@ -262,75 +277,101 @@
     document.getElementById('code-link').href = R.repo;
     document.getElementById('updated').textContent = t(R.updated);
 
-    document.getElementById('legend').innerHTML =
-      ['done', 'doing', 'next', 'paused', 'todo'].map(function (s) { return '<span>' + badge(s) + '</span>'; }).join('') +
+    // Numeri in cima e barra con una tacca per fase.
+    var allTasks = 0, allDone = 0;
+    R.phases.forEach(function (p) { allTasks += p.tasks.length; allDone += doneCount(p); });
+    var phasesDone = R.phases.filter(function (p) { return st(p) === 'done'; }).length;
+    var history = R.history || [];
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><b>' + phasesDone + '/' + R.phases.length + '</b><span>' + t(R.ui.statPhases) + '</span></div>' +
+      '<div class="stat"><b>' + allDone + '/' + allTasks + '</b><span>' + t(R.ui.statTasks) + '</span></div>' +
+      '<div class="stat"><b>' + history.length + '</b><span>' + t(R.ui.statChanges) + '</span></div>';
+    document.getElementById('bar').innerHTML = R.phases.map(function (p, i) {
+      return '<a class="' + st(p) + '" href="#fase-' + i + '" title="' + i + ' · ' + t(p.title).replace(/"/g, '') + '"><i style="width:' + (st(p) === 'done' ? 100 : pct(p)) + '%"></i></a>';
+    }).join('');
+    document.getElementById('legend').innerHTML = ['done', 'doing', 'next', 'paused', 'todo'].map(badge).join('') +
       '<span><span class="badge b-guess">' + t(R.ui.guessLabel) + '</span> ' + t(R.ui.guessLegend) + '</span>';
 
-    document.getElementById('overview').innerHTML = R.phases.map(function (p, i) {
-      return '<li><span class="n">' + i + '</span><a href="#fase-' + i + '">' + t(p.title) + '</a>' + badge(p.status || 'todo') + '</li>';
+    var nav = R.ui.nav;
+    document.getElementById('jump').innerHTML = [['adesso', nav.now], ['percorso', nav.path], ['diario', nav.log], ['rimandate', nav.deferred], ['fuori', nav.outside], ['laboratorio', nav.lab]]
+      .map(function (x) { return '<a href="#' + x[0] + '" data-sec="' + x[0] + '">' + t(x[1]) + '</a>'; }).join('');
+
+    // Adesso: fasi in corso e la prossima, solo con le attività aperte.
+    document.getElementById('now').innerHTML = R.phases.map(function (p, i) {
+      var s = st(p);
+      if (s !== 'doing' && s !== 'next') return '';
+      var open = p.tasks.filter(function (x) { return x.s !== 'done'; });
+      return '<div class="now-card ' + s + '"><div class="now-head"><h3><span>' + i + '</span>' + t(p.title) + '</h3>' +
+        '<span>' + badge(s) + ' <span class="count">' + doneCount(p) + '/' + p.tasks.length + '</span></span></div>' + mini(p) +
+        (open.length ? '<h4>' + t(R.ui.left) + '</h4><ul class="tasks">' + open.slice(0, 3).map(taskLi).join('') + '</ul>' + (open.length > 3 ? '<p class="count">+ ' + (open.length - 3) + ' ' + t(R.ui.moreTasks) + '</p>' : '') : '<p class="sub">' + t(R.ui.allDone) + '</p>') +
+        '<a class="more" href="#fase-' + i + '">' + t(R.ui.openPhase) + ' &rarr;</a></div>';
     }).join('');
 
-    road.querySelectorAll('.stop').forEach(function (el) { el.remove(); });
+    // Percorso: tutte le fasi su una linea verticale.
+    var path = document.getElementById('path');
+    path.innerHTML = '';
     R.phases.forEach(function (p, i) {
-      var status = p.status || 'todo';
-      var done = p.tasks.filter(function (x) { return x.s === 'done'; }).length;
+      var s = st(p);
       var d = document.createElement('details');
-      d.className = 'stop ' + status;
+      d.className = 'phase ' + s;
       d.id = 'fase-' + i;
       if (openIds[d.id]) d.open = true;
       d.innerHTML =
-        '<summary><span class="dot">' + i + '</span><span class="label"><span class="title">' + t(p.title) + '</span>' +
-        '<span class="meta">' + badge(status) + '<span class="count">' + done + '/' + p.tasks.length + '</span></span></span></summary>' +
-        '<div class="card"><p class="goal">' + t(p.goal) + '</p>' +
-        '<h4>' + t(R.ui.tasks) + '</h4><ul class="tasks">' +
-        p.tasks.map(function (x) { return '<li' + (x.s && x.s !== 'todo' ? ' class="' + x.s + '"' : '') + '>' + t(x) + '</li>'; }).join('') +
-        '</ul><h4>' + t(R.ui.exit) + '</h4><p class="exit">' + t(p.exit) + '</p>' +
+        '<summary><span class="dot">' + i + '</span><span class="ph-main"><span class="ph-title">' + t(p.title) + '</span>' +
+        '<span class="ph-meta">' + badge(s) + '<span class="count">' + doneCount(p) + '/' + p.tasks.length + '</span>' + mini(p) + '</span></span>' +
+        '<span class="chev" aria-hidden="true">&#8250;</span></summary>' +
+        '<div class="card"><p>' + t(p.goal) + '</p><h4>' + t(R.ui.tasks) + '</h4><ul class="tasks">' + p.tasks.map(taskLi).join('') + '</ul>' +
+        '<h4>' + t(R.ui.exit) + '</h4><p>' + t(p.exit) + '</p>' +
         (p.howto ? '<details class="howto"><summary>' + t(R.ui.howto) + '</summary><div>' + t(p.howto) + '</div></details>' : '') +
-        (p.guess ? '<p class="guess"><strong>' + t(R.ui.guessLabel) + ':</strong> ' + t(p.guess) + '</p>' : '') +
-        '</div>';
-      d.addEventListener('toggle', function () { openIds[d.id] = d.open; draw(); });
-      road.appendChild(d);
+        (p.guess ? '<p class="guess"><strong>' + t(R.ui.guessLabel) + ':</strong> ' + t(p.guess) + '</p>' : '') + '</div>';
+      d.addEventListener('toggle', function () {
+        openIds[d.id] = d.open;
+        // Sul telefono resta aperta una fase sola.
+        if (d.open && phone.matches) {
+          path.querySelectorAll('.phase[open]').forEach(function (o) { if (o !== d) { o.open = false; openIds[o.id] = false; } });
+          d.scrollIntoView({ block: 'start' });
+        }
+      });
+      path.appendChild(d);
     });
+
+    // Diario raggruppato per giorno; all'inizio solo i primi giorni.
+    var days = [];
+    history.forEach(function (h) {
+      if (!days.length || days[days.length - 1].date !== h.date) days.push({ date: h.date, items: [] });
+      days[days.length - 1].items.push(h);
+    });
+    document.getElementById('log').innerHTML = days.map(function (dd, k) {
+      return '<div class="day' + (k >= 2 ? ' extra' : '') + '"><h3>' + day(dd.date) + '</h3><ul>' + dd.items.map(function (h) {
+        var tag = h.phase === null || h.phase === undefined
+          ? '<a class="tag" href="#laboratorio">' + t(R.ui.labTag) + '</a>'
+          : '<a class="tag" href="#fase-' + h.phase + '">' + t(R.ui.phaseShort) + ' ' + h.phase + '</a>';
+        return '<li><a class="pr" href="' + R.repo + '/pull/' + h.pr + '">#' + h.pr + '</a><span>' + t(h) + tag + '</span></li>';
+      }).join('') + '</ul></div>';
+    }).join('');
+    document.getElementById('log-more').hidden = days.length <= 2 || !document.getElementById('log').classList.contains('short');
 
     document.getElementById('deferred').innerHTML = R.deferred.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('');
-    document.getElementById('labgrid').innerHTML = R.lab.map(function (x) { return '<a class="labcard" href="' + x.href + '"><b>' + t(x.t) + '</b><span>' + t(x.d) + '</span></a>'; }).join('');
     document.getElementById('outside').innerHTML = R.outside.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('');
-    draw();
-  }
-
-  function draw() {
-    var stops = Array.prototype.slice.call(road.querySelectorAll('.stop'));
-    var box = road.getBoundingClientRect();
-    var pts = stops.map(function (st) {
-      var r = st.querySelector('.dot').getBoundingClientRect();
-      var s = ['done', 'doing', 'next', 'paused'].filter(function (c) { return st.classList.contains(c); })[0] || 'todo';
-      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top, s: s };
-    });
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var layers = { track: [], fill: [], lane: [] };
-    for (var i = 0; i < pts.length - 1; i++) {
-      var a = pts[i], b = pts[i + 1], k = (b.y - a.y) * 0.9;
-      // Curva a S con tangenti verticali: la strada scende da una tappa e gira verso la successiva.
-      var d = 'M' + a.x + ' ' + a.y + ' C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y - k) + ' ' + b.x + ' ' + b.y;
-      layers.track.push([d, 'track']);
-      // Verde dopo una tappa finita, arancione verso la tappa in corso o prossima.
-      if (a.s === 'done') layers.fill.push([d, 'fill-done']);
-      else if (a.s === 'doing') layers.fill.push([d, 'fill-doing']);
-      layers.lane.push([d, 'lane']);
-    }
-    ['track', 'fill', 'lane'].forEach(function (name) {
-      layers[name].forEach(function (seg) {
-        var path = document.createElementNS(NS, 'path');
-        path.setAttribute('d', seg[0]);
-        path.setAttribute('class', seg[1]);
-        svg.appendChild(path);
-      });
-    });
+    document.getElementById('labgrid').innerHTML = R.lab.map(function (x) { return '<a class="labcard" href="' + x.href + '"><b>' + t(x.t) + '</b><span>' + t(x.d) + '</span></a>'; }).join('');
+    spy();
   }
 
   function openHash() {
     var el = location.hash && document.getElementById(location.hash.slice(1));
-    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView({ block: 'start' }); }
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ block: 'start' });
+  }
+
+  // Evidenzia nella barra la sezione che si sta guardando.
+  function spy() {
+    var ids = ['adesso', 'percorso', 'diario', 'rimandate', 'fuori', 'laboratorio'], cur = '';
+    ids.forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 120) cur = id; });
+    document.querySelectorAll('.jump a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-sec') === cur); });
+    var on = document.querySelector('.jump a.on');
+    if (on) { var nav = document.getElementById('jump'); var l = on.offsetLeft - 16; if (l < nav.scrollLeft || l + on.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = l; }
+    document.getElementById('to-top').classList.toggle('show', window.scrollY > 600);
   }
 
   document.querySelectorAll('.lang button').forEach(function (b) {
@@ -340,9 +381,13 @@
       render();
     });
   });
-  window.addEventListener('resize', draw);
+  document.getElementById('log-more').addEventListener('click', function () {
+    document.getElementById('log').classList.remove('short');
+    this.hidden = true;
+  });
+  document.getElementById('to-top').addEventListener('click', function () { window.scrollTo({ top: 0 }); });
+  window.addEventListener('scroll', spy, { passive: true });
   window.addEventListener('hashchange', openHash);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   lang = pick();
   render();
