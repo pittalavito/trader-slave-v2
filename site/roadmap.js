@@ -9,6 +9,7 @@
 //   "todo"   da fare (si può omettere nelle attività)
 // "howto" (facoltativo) contiene le istruzioni pratiche, in un riquadro apribile.
 // "guess" contiene le ipotesi da confermare. Il testo può contenere HTML semplice.
+// "history" è il diario: quando si unisce una PR, aggiungi una riga in cima.
 
 window.ROADMAP = {
   updated: { it: "Ultimo aggiornamento: 29 novembre 2026", en: "Last updated: 29 November 2026" },
@@ -37,8 +38,32 @@ window.ROADMAP = {
     guessLegend: { it: "proposta da confermare", en: "proposal to be confirmed" },
     guessLabel: { it: "Ipotesi", en: "Assumption" },
     overview: { it: "Panoramica", en: "Overview" },
+    nav: {
+      now: { it: "Adesso", en: "Now" },
+      path: { it: "Percorso", en: "Path" },
+      log: { it: "Diario", en: "Log" },
+      deferred: { it: "Rimandate", en: "Deferred" },
+      outside: { it: "Fuori", en: "Out of scope" },
+      lab: { it: "Laboratorio", en: "Lab" }
+    },
+    statPhases: { it: "fasi finite", en: "phases done" },
+    statTasks: { it: "attività fatte", en: "tasks done" },
+    statChanges: { it: "modifiche unite", en: "changes merged" },
+    nowTitle: { it: "Adesso", en: "Now" },
+    nowLead: { it: "Le fasi in corso e la prossima, con quello che resta da fare.", en: "The phases in progress and the next one, with what is left to do." },
+    left: { it: "Da fare", en: "Left to do" },
+    moreTasks: { it: "altre attività nella fase", en: "more tasks in the phase" },
+    allDone: { it: "Tutte le attività sono fatte: manca solo la condizione di uscita.", en: "All tasks are done: only the exit condition is left." },
+    openPhase: { it: "Apri la fase", en: "Open the phase" },
+    pathTitle: { it: "Il percorso", en: "The path" },
+    pathLead: { it: "Tutte le fasi in ordine. Tocca una fase per vedere obiettivo, attività e condizione di uscita.", en: "All phases in order. Tap a phase to see its goal, tasks and exit condition." },
+    logTitle: { it: "Diario", en: "Log" },
+    logLead: { it: "Ogni modifica unita al codice, dalla più recente. È la storia di come è cresciuto il progetto.", en: "Every change merged into the code, newest first. It is the story of how the project grew." },
+    logMore: { it: "Mostra tutto il diario", en: "Show the whole log" },
+    phaseShort: { it: "Fase", en: "Phase" },
+    labTag: { it: "Laboratorio", en: "Lab" },
     phases: { it: "Le fasi", en: "The phases" },
-    hint: { it: "Clicca su una tappa per vedere attività e condizione di uscita.", en: "Click a stop to see its tasks and exit condition." },
+    hint: { it: "Tocca una tappa per vedere attività e condizione di uscita.", en: "Tap a stop to see its tasks and exit condition." },
     tasks: { it: "Attività", en: "Tasks" },
     exit: { it: "Finita quando", en: "Done when" },
     deferred: { it: "Decisioni rimandate", en: "Deferred decisions" },
@@ -386,6 +411,36 @@ window.ROADMAP = {
         en: "An external user signs up, connects their accounts, pays the subscription and uses the app without our help."
       }
     }
+  ],
+
+  // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
+  history: [
+    { date: "2026-11-30", pr: 26, phase: 5, it: "Login dalla UI: pagina di accesso e area protetta", en: "Login from the UI: sign-in page and protected area" },
+    { date: "2026-11-30", pr: 25, phase: 5, it: "API di login: comando create-user, accesso, uscita e \"chi sono\" con cookie protetto", en: "Login API: create-user command, login, logout and \"who am I\" with a protected cookie" },
+    { date: "2026-11-29", pr: 24, phase: 2, it: "Architettura frontend: librerie scelte con Vito", en: "Frontend architecture: libraries chosen with Vito" },
+    { date: "2026-11-29", pr: 23, phase: 3, it: "Istruzioni per il primo scaricamento dei dati", en: "Instructions for the first data download" },
+    { date: "2026-11-29", pr: 22, phase: 3, it: "Roadmap: avanzamento della fase dati di mercato", en: "Roadmap: progress of the market data phase" },
+    { date: "2026-11-29", pr: 21, phase: 3, it: "Dati di mercato, passo 8: lettura, riepilogo e comandi da terminale", en: "Market data, step 8: reading, summary and terminal commands" },
+    { date: "2026-11-29", pr: 20, phase: 3, it: "Dati di mercato, passo 7: controllo qualità", en: "Market data, step 7: quality checks" },
+    { date: "2026-11-29", pr: 19, phase: 3, it: "Dati di mercato, passo 6: timeframe da 3 minuti a 1 giorno dal database", en: "Market data, step 6: 3-minute to 1-day timeframes from the database" },
+    { date: "2026-11-29", pr: 18, phase: 3, it: "Dati di mercato, passo 5: importazione mese per mese", en: "Market data, step 5: month-by-month import" },
+    { date: "2026-11-29", pr: 17, phase: 3, it: "Dati di mercato, passo 4: client Binance via ccxt", en: "Market data, step 4: Binance client via ccxt" },
+    { date: "2026-11-29", pr: 16, phase: 3, it: "Dati di mercato, passo 3: client dell'archivio Binance", en: "Market data, step 3: Binance archive client" },
+    { date: "2026-11-29", pr: 15, phase: 3, it: "Dati di mercato, passo 2: tipi e interfaccia delle fonti", en: "Market data, step 2: types and source interface" },
+    { date: "2026-11-29", pr: 14, phase: 3, it: "Dati di mercato, passo 1: tabelle", en: "Market data, step 1: tables" },
+    { date: "2026-11-29", pr: 13, phase: null, it: "WBS e percorso critico", en: "WBS and critical path" },
+    { date: "2026-11-29", pr: 12, phase: 2, it: "Demo admin completa e bozze registrate nella roadmap", en: "Complete admin demo and mockups recorded on the roadmap" },
+    { date: "2026-11-29", pr: 11, phase: 2, it: "Nota sul frontend su GitHub Pages con dati finti", en: "Note on the frontend on GitHub Pages with fake data" },
+    { date: "2026-11-28", pr: 10, phase: null, it: "Project charter e demo cliccabile", en: "Project charter and clickable demo" },
+    { date: "2026-11-27", pr: 9, phase: 1, it: "Nomi leggibili per i container Docker", en: "Readable names for the Docker containers" },
+    { date: "2026-11-27", pr: 8, phase: 1, it: "Backend funzionante anche su Windows", en: "Backend working on Windows too" },
+    { date: "2026-11-26", pr: 7, phase: 1, it: "Codice in inglese, Alembic spiegato, osservabilità più chiara", en: "Code in English, Alembic explained, clearer observability" },
+    { date: "2026-11-26", pr: 6, phase: 1, it: "Punto aperto: verifica del refactoring", en: "Open item: refactoring review" },
+    { date: "2026-11-26", pr: 5, phase: 1, it: "Scheletro del backend secondo l'architettura decisa", en: "Backend skeleton following the agreed architecture" },
+    { date: "2026-11-26", pr: 4, phase: 1, it: "Architettura del backend e nuove fasi nella roadmap", en: "Backend architecture and new roadmap phases" },
+    { date: "2026-11-26", pr: 3, phase: 0, it: "Roadmap a serpentina, italiano e inglese, server in pausa", en: "Snake roadmap, Italian and English, server on hold" },
+    { date: "2026-11-26", pr: 2, phase: 0, it: "Roadmap di sviluppo su GitHub Pages", en: "Development roadmap on GitHub Pages" },
+    { date: "2026-11-26", pr: 1, phase: 0, it: "Scheletro dell'app: backend Python, frontend React, deploy", en: "App skeleton: Python backend, React frontend, deploy" }
   ],
 
   deferred: [
