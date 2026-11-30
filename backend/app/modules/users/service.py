@@ -1,0 +1,52 @@
+"""Users: creation and login checks. Used by the API and by the terminal commands."""
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.core.errors import AuthenticationError, DomainError, ValidationError
+from app.core.observability import observed
+from app.core.security import PasswordHasher, Role
+from app.core.types import UserId
+from app.modules.users.models import User
+
+MIN_PASSWORD_LENGTH = 12
+
+
+class UserService:
+    def __init__(self, session_factory: async_sessionmaker[AsyncSession], passwords: PasswordHasher) -> None:
+        self._session_factory = session_factory
+        self._passwords = passwords
+
+    @observed(name="users.create", fields=["email", "role"])
+    async def create(self, email: str, password: str, role: Role) -> User:
+        email = _normalize(email)
+        if "@" not in email:
+            raise ValidationError("Email is not valid", code="invalid_email")
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise ValidationError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters", code="password_too_short")
+        async with self._session_factory.begin() as session:
+            if await session.scalar(select(User.id).where(User.email == email)) is not None:
+                raise DomainError("A user with this email already exists", code="email_taken")
+            user = User(email=email, password_hash=self._passwords.hash(password), role=role)
+            session.add(user)
+        return user
+
+    @observed(name="users.authenticate", fields=["email"])
+    async def authenticate(self, email: str, password: str) -> User:
+        """Returns the user if email and password match an active account. Same error for every failure."""
+        async with self._session_factory() as session:
+            user = await session.scalar(select(User).where(User.email == _normalize(email)))
+        if user is None or not self._passwords.verify(password, user.password_hash) or not user.is_active:
+            raise AuthenticationError("Wrong email or password", code="wrong_credentials")
+        return user
+
+    async def get_active(self, user_id: UserId) -> User:
+        async with self._session_factory() as session:
+            user = await session.get(User, user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError("User not found or disabled", code="user_disabled")
+        return user
+
+
+def _normalize(email: str) -> str:
+    return email.strip().lower()

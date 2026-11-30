@@ -170,13 +170,17 @@ window.ROADMAP = {
       }
     },
     {
+      status: "doing",
       title: { it: "Utenti, portafogli e ruoli", en: "Users, portfolios and roles" },
       goal: {
         it: "Più utenti, ognuno con i suoi portafogli, completamente separati tra loro.",
         en: "Several users, each with their own portfolios, fully separated from each other."
       },
       tasks: [
-        { it: "Accesso con credenziali e tre ruoli: amministratore, utente, osservatore in sola lettura", en: "Login and three roles: administrator, user, read-only observer" },
+        { s: "done", it: "Scelte del login con Vito: token in un cookie protetto (httpOnly) valido 8 ore, primo utente creato con un comando da terminale", en: "Login choices with Vito: token in a protected (httpOnly) cookie valid for 8 hours, first user created with a terminal command" },
+        { s: "doing", it: "Accesso con email e password e tre ruoli (amministratore, utente, osservatore in sola lettura): comando <code>create-user</code>, API di login, uscita, \"chi sono\" e controllo del ruolo", en: "Login with email and password and three roles (administrator, user, read-only observer): <code>create-user</code> command, login, logout, \"who am I\" API and role check" },
+        { it: "Login dalla UI: pagina di accesso, area protetta che mostra chi sei e il ruolo, pulsante per uscire", en: "Login from the UI: sign-in page, protected area showing who you are and your role, sign-out button" },
+        { it: "Pagina admin per creare, sospendere ed eliminare utenti (per ora si creano dal terminale)", en: "Admin page to create, suspend and delete users (for now they are created from the terminal)" },
         { it: "Portafogli simulati: nome, capitale, una o più strategie con la loro quota di capitale", en: "Simulated portfolios: name, capital, one or more strategies with their share of capital" },
         { it: "Limiti di rischio per portafoglio: perdita massima giornaliera, leva, posizioni aperte", en: "Risk limits per portfolio: max daily loss, leverage, open positions" },
         { it: "Invito di un osservatore su un portafoglio", en: "Invite an observer to a portfolio" },
@@ -297,6 +301,8 @@ window.ROADMAP = {
         { it: "Spostare le chiavi API e dei wallet dal database cifrato a una cassaforte dedicata (per esempio Vault o un KMS)", en: "Move API and wallet keys from the encrypted database to a dedicated vault (for example Vault or a KMS)" },
         { it: "Rotazione periodica delle chiavi e della chiave di cifratura", en: "Periodic rotation of keys and of the encryption key" },
         { it: "Verifica in due passaggi (2FA) per il login", en: "Two-factor authentication (2FA) for login" },
+        { it: "Rinnovo automatico della sessione (token corto più token di rinnovo) al posto del token unico da 8 ore, e revoca delle sessioni", en: "Automatic session renewal (short token plus refresh token) instead of the single 8-hour token, and session revocation" },
+        { it: "Rivedere la protezione CSRF del cookie di accesso (oggi SameSite=Strict)", en: "Review CSRF protection of the access cookie (today SameSite=Strict)" },
         { it: "Limiti alle richieste e blocco dopo troppi tentativi di accesso", en: "Rate limits and lockout after too many login attempts" },
         { it: "Registro di chi fa cosa (accessi, modifiche, comandi al motore)", en: "Audit log of who does what (logins, changes, engine commands)" },
         { it: "Backup cifrati e prova di ripristino", en: "Encrypted backups and a restore test" },

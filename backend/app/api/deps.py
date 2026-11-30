@@ -1,12 +1,19 @@
 """FastAPI dependencies: they take components from the container. Used in endpoints only."""
 
 from collections.abc import AsyncIterator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
+from app.core.errors import AuthenticationError, PermissionDeniedError
+from app.core.security import Role
+from app.modules.users.models import User
+from app.modules.users.service import UserService
+
+# httpOnly cookie that carries the access token: the browser sends it, page scripts cannot read it.
+ACCESS_COOKIE = "access_token"
 
 
 def get_container(request: Request) -> Container:
@@ -23,3 +30,32 @@ async def get_session(container: ContainerDep) -> AsyncIterator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+def get_users(container: ContainerDep) -> UserService:
+    return UserService(container.session_factory, container.passwords)
+
+
+UsersDep = Annotated[UserService, Depends(get_users)]
+
+
+async def get_current_user(request: Request, container: ContainerDep, users: UsersDep) -> User:
+    token = request.cookies.get(ACCESS_COOKIE)
+    if not token:
+        raise AuthenticationError("Not logged in", code="not_authenticated")
+    payload = container.tokens.decode(token)
+    return await users.get_active(payload.user_id)
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_role(*roles: Role) -> Any:
+    """Dependency that lets through only the given roles, e.g. `dependencies=[require_role(Role.ADMIN)]`."""
+
+    async def check(user: CurrentUser) -> User:
+        if user.role not in roles:
+            raise PermissionDeniedError("Your role cannot do this", code="role_not_allowed", details={"allowed": [r.value for r in roles]})
+        return user
+
+    return Depends(check)

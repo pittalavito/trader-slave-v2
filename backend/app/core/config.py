@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # Signing key of access tokens. Must always be changed in production.
     jwt_secret: SecretStr = SecretStr(_DEFAULT_JWT_SECRET)
-    jwt_expire_minutes: int = 60
+    jwt_expire_minutes: int = 480  # one working day; automatic renewal comes with the security phase
 
     # Fernet key that encrypts API and wallet keys in the database.
     # Generate it with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
