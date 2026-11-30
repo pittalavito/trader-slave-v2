@@ -7,7 +7,7 @@ from sqlalchemy import text
 from app.cli import parse_args
 from app.core.container import Container
 from app.core.errors import NotFoundError
-from app.core.types import MarketType, Symbol, Timeframe
+from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import AnomalyKind, DataAnomaly
 from app.modules.market.reader import MarketDataReader
@@ -15,6 +15,7 @@ from app.modules.market.repository import MarketRepository, refresh_timeframes
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
+MARKET = MarketRef("binance", MarketType.PERPETUAL, BTC)
 
 
 async def _store(container: Container, minutes: int) -> int:
@@ -34,12 +35,7 @@ async def test_candles_come_in_blocks_in_time_order(container: Container) -> Non
     await _store(container, 90)
     reader = MarketDataReader(container.session_factory)
 
-    blocks = [
-        b
-        async for b in reader.candles(
-            "binance", MarketType.PERPETUAL, BTC, Timeframe.M1, T0, T0 + timedelta(hours=2), timedelta(minutes=40)
-        )
-    ]
+    blocks = [b async for b in reader.candles(MARKET, Timeframe.M1, Period(T0, T0 + timedelta(hours=2)), timedelta(minutes=40))]
 
     assert [len(b) for b in blocks] == [40, 40, 10]
     assert blocks[0][0].approximated is True
@@ -50,7 +46,7 @@ async def test_derived_timeframe_is_read_from_its_view(container: Container) -> 
     await _store(container, 90)
     reader = MarketDataReader(container.session_factory)
 
-    [hours] = [b async for b in reader.candles("binance", MarketType.PERPETUAL, BTC, Timeframe.H1, T0, T0 + timedelta(days=1))]
+    [hours] = [b async for b in reader.candles(MARKET, Timeframe.H1, Period(T0, T0 + timedelta(days=1)))]
 
     assert [(c.open_time, c.open, c.close, c.volume) for c in hours] == [
         (T0, Decimal(0), Decimal(59), Decimal(60)),

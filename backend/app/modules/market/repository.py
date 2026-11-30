@@ -59,7 +59,7 @@ class MarketRepository:
         stmt = stmt.on_conflict_do_update(
             index_elements=["market_id", "open_time"], set_={name: stmt.excluded[name] for name in (*_PRICES, "approximated")}
         )
-        rows = [{"market_id": market_id, "open_time": c.open_time, **{name: getattr(c, name) for name in _PRICES}} for c in candles]
+        rows = [{"market_id": market_id, "open_time": candle.open_time, **price_values(candle)} for candle in candles]
         await self._session.execute(stmt, rows)
 
     async def upsert_funding(self, market_id: int, funding: list[Funding]) -> None:
@@ -73,9 +73,9 @@ class MarketRepository:
         self._session.add_all(anomalies)
 
 
-def price_values(item: Candle | CandleRecord) -> dict[str, Decimal]:
+def price_values(candle: Candle | CandleRecord) -> dict[str, Decimal]:
     """Prices and volume of a candle. Compared as Decimal, so 100.5 and 100.50 are equal."""
-    return {name: getattr(item, name) for name in _PRICES}
+    return {name: getattr(candle, name) for name in _PRICES}
 
 
 async def refresh_timeframes(session_factory: async_sessionmaker[AsyncSession], start: datetime, end: datetime) -> None:

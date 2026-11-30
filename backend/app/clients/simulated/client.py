@@ -26,15 +26,18 @@ class SimulatedClient:
     async def fetch_candles(self, symbol: Symbol, timeframe: Timeframe, since: datetime | None = None, limit: int = 500) -> list[Candle]:
         # Only candles that already "happened" according to the clock: no peeking into the future.
         now = self._clock.now()
-        visible = [c for c in self._candles[(symbol, timeframe)] if c.open_time <= now and (since is None or c.open_time >= since)]
-        return visible[-limit:]
+        visible_candles = [candle for candle in self._candles[(symbol, timeframe)] if _is_visible(candle, now, since)]
+        return visible_candles[-limit:]
 
     def _last_price(self, symbol: Symbol) -> Candle:
         now = self._clock.now()
-        candidates = [c for (s, _), cs in self._candles.items() if s == symbol for c in cs if c.open_time <= now]
+        candidates: list[Candle] = []
+        for (candle_symbol, _), candles in self._candles.items():
+            if candle_symbol == symbol:
+                candidates.extend(candle for candle in candles if candle.open_time <= now)
         if not candidates:
             raise DomainError("No price available for the symbol", details={"symbol": str(symbol)})
-        return max(candidates, key=lambda c: c.open_time)
+        return max(candidates, key=lambda candle: candle.open_time)
 
     async def open_position(self, order: OrderRequest) -> Position:
         price = self._last_price(order.symbol).close
@@ -44,3 +47,7 @@ class SimulatedClient:
 
     async def close_position(self, position: Position) -> None:
         self.open_positions.remove(position)
+
+
+def _is_visible(candle: Candle, now: datetime, since: datetime | None) -> bool:
+    return candle.open_time <= now and (since is None or candle.open_time >= since)

@@ -21,6 +21,12 @@ class UserService:
 
     @observed(name="users.create", fields=["email", "role"])
     async def create(self, email: str, password: str, role: Role) -> User:
+        """Creates an active user; the email is stored trimmed and lowercase, the password as an argon2 hash.
+
+        Raises:
+            ValidationError: Email without "@", or password shorter or longer than allowed.
+            DomainError: Another user already has this email (code "email_taken").
+        """
         email = _normalize(email)
         if "@" not in email:
             raise ValidationError("Email is not valid", code="invalid_email")
@@ -42,7 +48,12 @@ class UserService:
 
     @observed(name="users.authenticate", fields=["email"])
     async def authenticate(self, email: str, password: str) -> User:
-        """Returns the user if email and password match an active account. Same error for every failure."""
+        """Returns the user if email and password match an active account.
+
+        Raises:
+            AuthenticationError: Unknown email, wrong password or disabled account; the same error for all three,
+                so the response does not tell which emails exist.
+        """
         async with self._session_factory() as session:
             user = await session.scalar(select(User).where(User.email == _normalize(email)))
         if user is None or not self._passwords.verify(password, user.password_hash) or not user.is_active:
@@ -50,6 +61,11 @@ class UserService:
         return user
 
     async def get_active(self, user_id: UserId) -> User:
+        """Returns the user of a valid token.
+
+        Raises:
+            AuthenticationError: The user no longer exists or was disabled after the login.
+        """
         async with self._session_factory() as session:
             user = await session.get(User, user_id)
         if user is None or not user.is_active:

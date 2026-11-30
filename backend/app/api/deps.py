@@ -55,7 +55,9 @@ def require_role(*roles: Role) -> Any:
 
     async def check(user: CurrentUser) -> User:
         if user.role not in roles:
-            raise PermissionDeniedError("Your role cannot do this", code="role_not_allowed", details={"allowed": [r.value for r in roles]})
+            raise PermissionDeniedError(
+                "Your role cannot do this", code="role_not_allowed", details={"allowed": [role.value for role in roles]}
+            )
         return user
 
     return Depends(check)

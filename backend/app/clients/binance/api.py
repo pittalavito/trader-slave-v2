@@ -14,7 +14,8 @@ from app.core.observability import observed
 from app.core.types import MarketType, Symbol
 from app.engine.models import Candle, Funding
 
-PAGE = 1000
+PAGE = 1000  # most rows Binance returns per call
+ONE_MINUTE_MS = 60_000
 
 
 class BinanceApi:
@@ -38,7 +39,7 @@ class BinanceApi:
             candles += [_to_candle(symbol, row) for row in rows]
             if not rows or len(page) < PAGE:  # a short page is the last one
                 break
-            since = rows[-1][0] + 60_000
+            since = rows[-1][0] + ONE_MINUTE_MS
         return candles
 
     @observed(name="binance_api.fetch_funding", fields=["symbol", "start", "end"])
@@ -48,11 +49,11 @@ class BinanceApi:
         since, end_ms = _ms(start), _ms(end)
         while since < end_ms:
             page = await _call(exchange.fetch_funding_rate_history(_ccxt_symbol(symbol, MarketType.PERPETUAL), since=since, limit=PAGE))
-            items = [item for item in page if since <= item["timestamp"] < end_ms]
-            funding += [Funding(symbol, _time(item["timestamp"]), Decimal(str(item["fundingRate"]))) for item in items]
-            if not items or len(page) < PAGE:
+            entries = [entry for entry in page if since <= entry["timestamp"] < end_ms]
+            funding += [Funding(symbol, _time(entry["timestamp"]), Decimal(str(entry["fundingRate"]))) for entry in entries]
+            if not entries or len(page) < PAGE:
                 break
-            since = items[-1]["timestamp"] + 1
+            since = entries[-1]["timestamp"] + 1
         return funding
 
     async def close(self) -> None:
@@ -68,9 +69,17 @@ async def _call(request: Any) -> Any:
 
 
 def _to_candle(symbol: Symbol, row: list[Any]) -> Candle:
-    ts, o, h, low, c, v = row[:6]
+    timestamp_ms, open_price, high, low, close, volume = row[:6]
     # str() before Decimal: avoids carrying float rounding errors over.
-    return Candle(symbol, _time(ts), Decimal(str(o)), Decimal(str(h)), Decimal(str(low)), Decimal(str(c)), Decimal(str(v or 0)))
+    return Candle(
+        symbol,
+        _time(timestamp_ms),
+        open=Decimal(str(open_price)),
+        high=Decimal(str(high)),
+        low=Decimal(str(low)),
+        close=Decimal(str(close)),
+        volume=Decimal(str(volume or 0)),
+    )
 
 
 def _ccxt_symbol(symbol: Symbol, market_type: MarketType) -> str:

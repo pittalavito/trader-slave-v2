@@ -8,10 +8,13 @@ from sqlalchemy import column, select, table, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import NotFoundError
-from app.core.types import MarketType, Symbol, Timeframe
+from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import FundingRate, Market
 from app.modules.market.repository import TIMEFRAME_VIEWS
+
+# Candles read per query: one month of 1-minute candles is about 43,000 rows.
+DEFAULT_BLOCK = timedelta(days=30)
 
 # Columns of the candles table and of its timeframe views, in the order of the Candle fields (after the symbol).
 _CANDLE_FIELDS = ("open_time", "open", "high", "low", "close", "volume", "approximated")
@@ -46,21 +49,19 @@ class MarketDataReader:
         self._session_factory = session_factory
 
     async def candles(
-        self,
-        source: str,
-        market_type: MarketType,
-        symbol: Symbol,
-        timeframe: Timeframe,
-        start: datetime,
-        end: datetime,
-        block: timedelta = timedelta(days=30),
+        self, market: MarketRef, timeframe: Timeframe, period: Period, block: timedelta = DEFAULT_BLOCK
     ) -> AsyncIterator[list[Candle]]:
-        """Candles of [start, end) in time order, one block at a time, so 5 years never sit in memory at once."""
+        """Candles of the period in time order, one block at a time, so 5 years never sit in memory at once.
+
+        Raises:
+            NotFoundError: The market is not stored.
+        """
         # Lightweight table description: SQLAlchemy quotes the name, no SQL is built from strings.
         source_table = table("candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe], *(column(name) for name in _COLUMNS))
-        market_id = await self._market_id(source, market_type, symbol)
-        while start < end:
-            block_end = min(start + block, end)
+        market_id = await self._market_id(market)
+        start = period.start
+        while start < period.end:
+            block_end = min(start + block, period.end)
             query = (
                 select(*(source_table.c[name] for name in _CANDLE_FIELDS))
                 .where(source_table.c.market_id == market_id, source_table.c.open_time >= start, source_table.c.open_time < block_end)
@@ -68,13 +69,13 @@ class MarketDataReader:
             )
             async with self._session_factory() as session:
                 rows = await session.execute(query)
-                candles = [Candle(symbol, *row) for row in rows]
+                candles = [Candle(market.symbol, *row) for row in rows]
             if candles:
                 yield candles
             start = block_end
 
     async def funding(self, source: str, symbol: Symbol, start: datetime, end: datetime) -> list[Funding]:
-        market_id = await self._market_id(source, MarketType.PERPETUAL, symbol)
+        market_id = await self._market_id(MarketRef(source, MarketType.PERPETUAL, symbol))
         async with self._session_factory() as session:
             rows = await session.scalars(
                 select(FundingRate)
@@ -88,11 +89,14 @@ class MarketDataReader:
             rows = await session.execute(_SUMMARY)
             return [MarketSummary(row[0], row[1], MarketType(row[2]), *row[3:]) for row in rows]
 
-    async def _market_id(self, source: str, market_type: MarketType, symbol: Symbol) -> int:
+    async def _market_id(self, market: MarketRef) -> int:
         async with self._session_factory() as session:
             market_id = await session.scalar(
-                select(Market.id).where(Market.source == source, Market.market_type == market_type, Market.symbol == str(symbol))
+                select(Market.id).where(
+                    Market.source == market.source, Market.market_type == market.market_type, Market.symbol == str(market.symbol)
+                )
             )
         if market_id is None:
-            raise NotFoundError("Market not found", details={"source": source, "market_type": market_type, "symbol": str(symbol)})
+            details = {"source": market.source, "market_type": market.market_type, "symbol": str(market.symbol)}
+            raise NotFoundError("Market not found", details=details)
         return market_id

@@ -28,9 +28,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
 
     @app.middleware("http")
     async def correlation_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        with correlation_scope(request.headers.get("x-request-id"), path=request.url.path) as cid:
+        with correlation_scope(request.headers.get("x-request-id"), path=request.url.path) as request_id:
             response = await call_next(request)
-        response.headers["x-request-id"] = cid
+        response.headers["x-request-id"] = request_id
         return response
 
     app.include_router(health_router)

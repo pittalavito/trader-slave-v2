@@ -25,6 +25,7 @@ from app.core.types import CommandId
 from app.db.base import Base, TimestampMixin
 
 CHANNEL = "engine_commands"
+MAX_ERROR_LENGTH = 2000  # size of the engine_commands.error column
 log = get_logger(__name__)
 
 
@@ -58,12 +59,18 @@ class EngineCommand(TimestampMixin, Base):
         index=True,
     )
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    error: Mapped[str | None] = mapped_column(String(2000))
+    error: Mapped[str | None] = mapped_column(String(MAX_ERROR_LENGTH))
 
 
 @observed(name="engine.send_command", fields=["kind"])
 async def send_command(session: AsyncSession, kind: CommandKind, payload: dict[str, Any] | None = None) -> CommandId:
-    """Stores a command and wakes the engine up. Call it inside an API transaction."""
+    """Stores a command and wakes the engine up.
+
+    Call it inside an API transaction: the engine sees the command only after the commit.
+
+    Returns:
+        The id of the stored command.
+    """
     command = EngineCommand(kind=kind, payload=payload or {})
     session.add(command)
     await session.flush()
@@ -110,10 +117,10 @@ class CommandListener:
                     try:
                         await self._handler(command)
                         command.status = CommandStatus.DONE
-                    except Exception as exc:
+                    except Exception as exc:  # a broken command must not stop the engine: it is marked failed
                         log.error("engine.command_failed", command_id=command.id, exc_info=exc)
                         command.status = CommandStatus.FAILED
-                        command.error = str(exc)[:2000]
+                        command.error = str(exc)[:MAX_ERROR_LENGTH]
                     command.processed_at = self._clock.now()
                 processed += 1
 

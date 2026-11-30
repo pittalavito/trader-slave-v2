@@ -64,7 +64,11 @@ class QualityChecker:
 
     @observed(name="market.check_quality", fields=["market_id", "start", "end"])
     async def check(self, market_id: int, start: datetime, end: datetime) -> int:
-        """Records the gaps and suspicious candles of [start, end); returns how many new anomalies were found."""
+        """Records the gaps and suspicious candles of [start, end), skipping the ones already recorded.
+
+        Returns:
+            How many new anomalies were found.
+        """
         params = {"market_id": market_id, "start": start, "end": end}
         async with self._session_factory.begin() as session:
             gaps = await session.execute(_FIND_GAPS, params)
@@ -73,7 +77,15 @@ class QualityChecker:
 
     @observed(name="market.decide_anomaly", fields=["anomaly_id", "status"])
     async def decide(self, anomaly_id: int, status: AnomalyStatus, note: str) -> None:
-        """Filled (gaps only): flat approximated candles are added. Kept: nothing changes in the candles."""
+        """Records the decision on an anomaly.
+
+        Filled (gaps only): flat approximated candles at the previous close are added and the derived
+        timeframes are refreshed. Kept: nothing changes in the candles.
+
+        Raises:
+            NotFoundError: The anomaly does not exist.
+            DomainError: Filling something that is not a gap, or a gap without the candle before it.
+        """
         async with self._session_factory.begin() as session:
             anomaly = await session.get(DataAnomaly, anomaly_id)
             if anomaly is None:
