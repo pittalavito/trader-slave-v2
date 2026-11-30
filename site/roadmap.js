@@ -12,7 +12,7 @@
 // "history" è il diario: quando si unisce una PR, aggiungi una riga in cima.
 
 window.ROADMAP = {
-  updated: { it: "Ultimo aggiornamento: 29 novembre 2026", en: "Last updated: 29 November 2026" },
+  updated: { it: "Ultimo aggiornamento: 30 novembre 2026", en: "Last updated: 30 November 2026" },
   repo: "https://github.com/pittalavito/trader-slave-v2",
 
   ui: {
@@ -415,6 +415,7 @@ window.ROADMAP = {
 
   // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
   history: [
+    { date: "2026-11-30", pr: 27, phase: 0, it: "Roadmap nuova: leggibile da telefono, linea retta e diario", en: "New roadmap: phone-friendly, straight line and log" },
     { date: "2026-11-30", pr: 26, phase: 5, it: "Login dalla UI: pagina di accesso e area protetta", en: "Login from the UI: sign-in page and protected area" },
     { date: "2026-11-30", pr: 25, phase: 5, it: "API di login: comando create-user, accesso, uscita e \"chi sono\" con cookie protetto", en: "Login API: create-user command, login, logout and \"who am I\" with a protected cookie" },
     { date: "2026-11-29", pr: 24, phase: 2, it: "Architettura frontend: librerie scelte con Vito", en: "Frontend architecture: libraries chosen with Vito" },
