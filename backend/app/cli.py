@@ -1,6 +1,6 @@
 """Commands from the terminal. Thin shell over the services: the API calls the same ones.
 
-uv run python -m app.cli create-user --email vito@example.com --role admin   # asks for the password
+uv run python -m app.cli create-user --email admin@example.com --role admin   # asks for the password
 
 uv run python -m app.cli import --since 2021-12-01                 # SOL, BTC, ETH, spot and perpetual
 uv run python -m app.cli import --symbol BTC/USDT --type perpetual --since 2021-12-01

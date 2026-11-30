@@ -9,7 +9,7 @@
 
   var EN = {
     // Menu e struttura
-    'Amministratore · Vito': 'Administrator · Vito',
+    'Amministratore · Andrea': 'Administrator · Andrea',
     'Panoramica': 'Overview',
     'Utenti': 'Users',
     'Strategie': 'Strategies',
@@ -173,7 +173,7 @@
     'aperta 2 h fa': 'opened 2 h ago',
     'chiusa adesso': 'closed now',
     'Ferma tutto il portafoglio': 'Stop the whole portfolio',
-    'Fermare "Futures principale" di Vito?': 'Stop Vito\'s "Main futures"?',
+    'Fermare "Futures principale" di Andrea?': 'Stop Andrea\'s "Main futures"?',
     'Le strategie smettono di aprire nuove operazioni. Cosa fare con le 2 posizioni aperte?': 'Strategies stop opening new trades. What should happen to the 2 open positions?',
     'Fermare tutti i 6 portafogli attivi?': 'Stop all 6 active portfolios?',
     'Le strategie di tutti gli utenti smettono di aprire nuove operazioni. Cosa fare con le 6 posizioni aperte?': "All users' strategies stop opening new trades. What should happen to the 6 open positions?",
@@ -200,10 +200,10 @@
     'Cosa fare con le 6 posizioni aperte mentre il motore è in pausa? Per ora restano aperte con i loro stop sul conto. La regola va decisa prima della simulazione 24 ore su 24.':
       'What should happen to the 6 open positions while the engine is paused? For now they stay open with their stops on the account. The rule must be decided before the 24/7 simulation.',
     'Ultimi eventi del motore': 'Latest engine events',
-    'Avviato dopo un riavvio di Vito': 'Started after a restart by Vito',
+    'Avviato dopo un riavvio di Andrea': 'Started after a restart by Andrea',
     '3 g fa': '3 d ago',
-    'Pausa ripresa da Vito': 'Resumed by Vito',
-    'Messo in pausa da Vito': 'Paused by Vito',
+    'Pausa ripresa da Andrea': 'Resumed by Andrea',
+    'Messo in pausa da Andrea': 'Paused by Andrea',
     'Riconnesso a Solana dopo 40 s': 'Reconnected to Solana after 40 s',
     'Connessioni': 'Connections',
     'Servizio': 'Service',
@@ -278,7 +278,7 @@
     'Ora': 'Time', 'Tipo': 'Type', 'Livello': 'Level', 'Chi / dove': 'Who / where', 'Cosa è successo': 'What happened',
     'Oggi, 29 novembre': 'Today, 29 November', 'Ieri, 28 novembre': 'Yesterday, 28 November',
     'info': 'info', 'avviso': 'warning', 'errore': 'error',
-    'Futures principale (Vito)': 'Main futures (Vito)', 'Test leva 2x (Marco)': '2x leverage test (Marco)', 'DEX (Giulia)': 'DEX (Giulia)',
+    'Futures principale (Andrea)': 'Main futures (Andrea)', 'Test leva 2x (Marco)': '2x leverage test (Marco)', 'DEX (Giulia)': 'DEX (Giulia)',
     'Motore': 'Engine',
     'Chiusa BTC long 2x a 77.123:': 'Closed BTC long 2x at 77,123:',
     'Kraken ha rifiutato la chiave API, strategia B lento fermata': 'Kraken rejected the API key, strategy B slow stopped',
@@ -288,7 +288,7 @@
     'Fermato portafoglio "Prove" di Giulia, posizioni lasciate aperte': 'Stopped Giulia\'s "Tests" portfolio, positions left open',
     'Cambiato ruolo di Luca: utente → osservatore': 'Changed Luca\'s role: user → observer',
     'Accesso da nuovo dispositivo': 'Login from a new device',
-    'Riavviato da Vito, ripartito in 6 secondi': 'Restarted by Vito, back up in 6 seconds',
+    'Riavviato da Andrea, ripartito in 6 secondi': 'Restarted by Andrea, back up in 6 seconds',
     'Modificati i limiti di B: leva massima 3x': 'Changed B limits: max leverage 3x',
     'Carica altri': 'Load more',
     'Nella versione vera scarica gli eventi filtrati in CSV.': 'The real version downloads the filtered events as CSV.',
@@ -566,7 +566,7 @@
     });
     function openBox(isAll) {
       all = isAll;
-      setText(title, isAll ? 'Fermare tutti i 6 portafogli attivi?' : 'Fermare "Futures principale" di Vito?');
+      setText(title, isAll ? 'Fermare tutti i 6 portafogli attivi?' : 'Fermare "Futures principale" di Andrea?');
       setText(text, isAll ? 'Le strategie di tutti gli utenti smettono di aprire nuove operazioni. Cosa fare con le 6 posizioni aperte?'
         : 'Le strategie smettono di aprire nuove operazioni. Cosa fare con le 2 posizioni aperte?');
       box.hidden = false;

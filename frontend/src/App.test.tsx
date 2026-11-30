@@ -37,26 +37,26 @@ function renderApp() {
 }
 
 const notLoggedIn = { status: 401, body: { error: { code: "not_authenticated", message: "", details: {} } } };
-const vito = { id: 1, email: "vito@example.com", role: "admin" };
+const admin = { id: 1, email: "admin@example.com", role: "admin" };
 
 afterEach(() => vi.unstubAllGlobals());
 
 test("without a session the app shows the login page, and a right password opens the home", async () => {
   let loggedIn = false;
   fakeApi({
-    "GET /api/auth/me": () => (loggedIn ? { status: 200, body: vito } : notLoggedIn),
+    "GET /api/auth/me": () => (loggedIn ? { status: 200, body: admin } : notLoggedIn),
     "POST /api/auth/login": () => {
       loggedIn = true;
-      return { status: 200, body: vito };
+      return { status: 200, body: admin };
     },
   });
   renderApp();
 
-  await userEvent.type(await screen.findByLabelText(/Email/), "vito@example.com");
+  await userEvent.type(await screen.findByLabelText(/Email/), "admin@example.com");
   await userEvent.type(screen.getByLabelText(/Password/), "password-lunga-di-prova");
   await userEvent.click(screen.getByRole("button", { name: "Entra" }));
 
-  expect(await screen.findByText("Ciao vito@example.com")).toBeInTheDocument();
+  expect(await screen.findByText("Ciao admin@example.com")).toBeInTheDocument();
   expect(screen.getByText("Ruolo: amministratore")).toBeInTheDocument();
 });
 
@@ -67,7 +67,7 @@ test("a wrong password shows an error and stays on the login page", async () => 
   });
   renderApp();
 
-  await userEvent.type(await screen.findByLabelText(/Email/), "vito@example.com");
+  await userEvent.type(await screen.findByLabelText(/Email/), "admin@example.com");
   await userEvent.type(screen.getByLabelText(/Password/), "sbagliata");
   await userEvent.click(screen.getByRole("button", { name: "Entra" }));
 
@@ -77,7 +77,7 @@ test("a wrong password shows an error and stays on the login page", async () => 
 test("sign out goes back to the login page", async () => {
   let loggedIn = true;
   fakeApi({
-    "GET /api/auth/me": () => (loggedIn ? { status: 200, body: vito } : notLoggedIn),
+    "GET /api/auth/me": () => (loggedIn ? { status: 200, body: admin } : notLoggedIn),
     "POST /api/auth/logout": () => {
       loggedIn = false;
       return { status: 204 };

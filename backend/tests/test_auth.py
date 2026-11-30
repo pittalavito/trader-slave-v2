@@ -15,26 +15,26 @@ from app.modules.users.service import UserService
 PASSWORD = "password-lunga-di-prova"
 
 
-async def _create(container: Container, email: str = "vito@example.com", role: Role = Role.ADMIN) -> User:
+async def _create(container: Container, email: str = "admin@example.com", role: Role = Role.ADMIN) -> User:
     return await UserService(container.session_factory, container.passwords).create(email, PASSWORD, role)
 
 
-async def _login(client: AsyncClient, email: str = "vito@example.com", password: str = PASSWORD) -> int:
+async def _login(client: AsyncClient, email: str = "admin@example.com", password: str = PASSWORD) -> int:
     response = await client.post("/auth/login", json={"email": email, "password": password})
     return response.status_code
 
 
 async def test_login_sets_httponly_cookie_and_me_returns_the_user(container: Container, client: AsyncClient) -> None:
     user = await _create(container)
-    response = await client.post("/auth/login", json={"email": " Vito@Example.com ", "password": PASSWORD})
+    response = await client.post("/auth/login", json={"email": " Admin@Example.com ", "password": PASSWORD})
     assert response.status_code == 200
-    assert response.json() == {"id": user.id, "email": "vito@example.com", "role": "admin"}
+    assert response.json() == {"id": user.id, "email": "admin@example.com", "role": "admin"}
     assert ACCESS_COOKIE not in response.text  # the token is never in the body
     cookie = response.headers["set-cookie"]
     assert "HttpOnly" in cookie and "SameSite=strict" in cookie and "Max-Age=28800" in cookie
 
     me = await client.get("/auth/me")
-    assert me.json() == {"id": user.id, "email": "vito@example.com", "role": "admin"}
+    assert me.json() == {"id": user.id, "email": "admin@example.com", "role": "admin"}
 
 
 async def test_wrong_password_unknown_email_and_disabled_user_get_the_same_error(container: Container, client: AsyncClient) -> None:
@@ -43,7 +43,7 @@ async def test_wrong_password_unknown_email_and_disabled_user_get_the_same_error
     assert await _login(client, email="nessuno@example.com") == 401
     async with container.session_factory.begin() as session:
         (await session.get(User, user.id)).is_active = False  # type: ignore[union-attr]
-    response = await client.post("/auth/login", json={"email": "vito@example.com", "password": PASSWORD})
+    response = await client.post("/auth/login", json={"email": "admin@example.com", "password": PASSWORD})
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "wrong_credentials"
 
