@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import cast
 
 import pytest
 from sqlalchemy import select, text
@@ -11,6 +12,7 @@ from app.engine.models import Candle
 from app.modules.market.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly
 from app.modules.market.quality import QualityChecker
 from app.modules.market.repository import MarketRepository
+from app.modules.market.schemas import GapDetails, SuspiciousDetails
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -44,7 +46,7 @@ async def test_gap_is_found_once(container: Container) -> None:
     [gap] = await _anomalies(container)
     assert (gap.kind, gap.status) == (AnomalyKind.GAP, AnomalyStatus.TO_REVIEW)
     assert (gap.start_time, gap.end_time) == (T0 + timedelta(minutes=2), T0 + timedelta(minutes=4))
-    assert gap.details["missing_minutes"] == 3
+    assert cast(GapDetails, gap.details) == {"missing_minutes": 3}
 
 
 async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -> None:
@@ -56,6 +58,8 @@ async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -
     anomalies = await _anomalies(container)
     assert [a.kind for a in anomalies] == [AnomalyKind.SUSPICIOUS] * 3
     assert [a.start_time for a in anomalies] == [T0 + timedelta(minutes=m) for m in (1, 2, 3)]
+    spike = cast(SuspiciousDetails, anomalies[0].details)
+    assert (spike["close"], spike["previous_close"]) == ("150", "100")  # text: the exact Decimal value is kept
 
 
 async def test_filled_gap_gets_flat_approximated_candles(container: Container) -> None:

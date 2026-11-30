@@ -96,7 +96,10 @@ export interface components {
          * @enum {string}
          */
         Role: "admin" | "user" | "observer";
-        /** UserOut */
+        /**
+         * UserOut
+         * @description A user as the frontend sees it: never the password hash.
+         */
         UserOut: {
             /** Id */
             id: number;

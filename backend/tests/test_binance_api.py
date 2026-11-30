@@ -24,13 +24,13 @@ class FakeExchange:
         self.funding = funding or []
         self.calls: list[str] = []
 
-    async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int, limit: int) -> list[list[Any]]:
+    async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int | None = None, limit: int | None = None) -> list[list[Any]]:
         self.calls.append(symbol)
-        return [r for r in self.rows if r[0] >= since][:limit]
+        return [r for r in self.rows if r[0] >= (since or 0)][:limit]
 
-    async def fetch_funding_rate_history(self, symbol: str, since: int, limit: int) -> list[dict[str, Any]]:
+    async def fetch_funding_rate_history(self, symbol: str, since: int | None = None, limit: int | None = None) -> list[dict[str, Any]]:
         self.calls.append(symbol)
-        return [f for f in self.funding if f["timestamp"] >= since][:limit]
+        return [f for f in self.funding if f["timestamp"] >= (since or 0)][:limit]
 
     async def close(self) -> None:
         pass
@@ -68,11 +68,26 @@ async def test_funding_rates() -> None:
 
 async def test_exchange_error_becomes_external_service_error() -> None:
     class Broken(FakeExchange):
-        async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int, limit: int) -> list[list[Any]]:
+        async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int | None = None, limit: int | None = None) -> list[list[Any]]:
             raise ccxt.NetworkError("down")
 
     with pytest.raises(ExternalServiceError):
         await BinanceApi(spot=Broken()).fetch_candles(BTC, MarketType.SPOT, START, START + timedelta(days=1))
+
+
+@pytest.mark.parametrize("row", [[START_MS, 1, 1, 1], [START_MS, "abc", 1, 1, 1, 1], [START_MS, 1, 1, 1, None, 1]])
+async def test_candles_in_an_unexpected_format_are_an_external_error(row: list[Any]) -> None:
+    with pytest.raises(ExternalServiceError) as error:
+        await BinanceApi(spot=FakeExchange([row])).fetch_candles(BTC, MarketType.SPOT, START, START + timedelta(days=1))
+    assert error.value.code == "binance_bad_response"
+
+
+async def test_funding_without_rate_is_an_external_error() -> None:
+    fake = FakeExchange(funding=[{"timestamp": START_MS, "info": {}}])
+
+    with pytest.raises(ExternalServiceError) as error:
+        await BinanceApi(perpetual=fake).fetch_funding(BTC, START, START + timedelta(hours=16))
+    assert error.value.code == "binance_bad_response"
 
 
 def test_api_is_a_historical_data_source() -> None:

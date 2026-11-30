@@ -12,6 +12,7 @@ from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
 from app.modules.market.models import AnomalyKind, CandleRecord, DataAnomaly
 from app.modules.market.repository import MarketRepository, price_values, refresh_timeframes
+from app.modules.market.schemas import CorrectedDetails, PriceTexts
 
 
 class MarketImporter:
@@ -103,15 +104,22 @@ def _corrections(market_id: int, stored: dict[datetime, CandleRecord], candles: 
                     kind=AnomalyKind.CORRECTED,
                     start_time=candle.open_time,
                     end_time=candle.open_time,
-                    details={"old": _as_text(old), "new": _as_text(candle)},
+                    details=CorrectedDetails(old=_as_text(old), new=_as_text(candle)),
                     note="The source returned different values for a stored candle",
                 )
             )
     return anomalies
 
 
-def _as_text(candle: Candle | CandleRecord) -> dict[str, str]:
-    return {name: str(value) for name, value in price_values(candle).items()}
+def _as_text(candle: Candle | CandleRecord) -> PriceTexts:
+    prices = price_values(candle)
+    return PriceTexts(
+        open=str(prices["open"]),
+        high=str(prices["high"]),
+        low=str(prices["low"]),
+        close=str(prices["close"]),
+        volume=str(prices["volume"]),
+    )
 
 
 def _month_start(moment: datetime) -> datetime:

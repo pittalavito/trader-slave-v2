@@ -1,7 +1,6 @@
 """Queries of the market data tables."""
 
 from datetime import datetime, timedelta
-from decimal import Decimal
 
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -11,6 +10,7 @@ from app.core.errors import DomainError
 from app.core.types import MarketType, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import CandleRecord, DataAnomaly, FundingRate, Market
+from app.modules.market.schemas import PriceValues
 
 _PRICES = ("open", "high", "low", "close", "volume")
 # Continuous aggregates of migration 0003, one per derived timeframe.
@@ -73,9 +73,9 @@ class MarketRepository:
         self._session.add_all(anomalies)
 
 
-def price_values(candle: Candle | CandleRecord) -> dict[str, Decimal]:
+def price_values(candle: Candle | CandleRecord) -> PriceValues:
     """Prices and volume of a candle. Compared as Decimal, so 100.5 and 100.50 are equal."""
-    return {name: getattr(candle, name) for name in _PRICES}
+    return PriceValues(open=candle.open, high=candle.high, low=candle.low, close=candle.close, volume=candle.volume)
 
 
 async def refresh_timeframes(session_factory: async_sessionmaker[AsyncSession], start: datetime, end: datetime) -> None:

@@ -4,12 +4,11 @@ For now only candle reads, needed from the "Market data" phase.
 Orders arrive in the "Real money: strategy B on Kraken" phase.
 """
 
-from datetime import UTC, datetime
-from decimal import Decimal
-from typing import Any
+from datetime import datetime
 
 import ccxt.async_support as ccxt
 
+from app.clients.exchange import OhlcvExchange, parse_candles
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
 from app.core.types import Symbol, Timeframe
@@ -17,9 +16,9 @@ from app.engine.models import Candle
 
 
 class KrakenFuturesClient:
-    def __init__(self, exchange: Any | None = None) -> None:
+    def __init__(self, exchange: OhlcvExchange | None = None) -> None:
         # The exchange can be injected (a fake one in tests).
-        self._exchange = exchange or ccxt.krakenfutures({"enableRateLimit": True})
+        self._exchange: OhlcvExchange = exchange or ccxt.krakenfutures({"enableRateLimit": True})
 
     @staticmethod
     def market_symbol(symbol: Symbol) -> str:
@@ -33,21 +32,7 @@ class KrakenFuturesClient:
             rows = await self._exchange.fetch_ohlcv(self.market_symbol(symbol), timeframe.value, since=since_ms, limit=limit)
         except ccxt.BaseError as exc:
             raise ExternalServiceError("Kraken did not return the candles", code="kraken_error", details={"reason": str(exc)}) from exc
-        return [_to_candle(symbol, row) for row in rows]
+        return [row.to_candle(symbol) for row in parse_candles(rows, "kraken")]
 
     async def close(self) -> None:
         await self._exchange.close()
-
-
-def _to_candle(symbol: Symbol, row: list[Any]) -> Candle:
-    timestamp_ms, open_price, high, low, close, volume = row[:6]
-    # str() before Decimal: avoids carrying float rounding errors over.
-    return Candle(
-        symbol=symbol,
-        open_time=datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC),
-        open=Decimal(str(open_price)),
-        high=Decimal(str(high)),
-        low=Decimal(str(low)),
-        close=Decimal(str(close)),
-        volume=Decimal(str(volume or 0)),
-    )

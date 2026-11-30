@@ -8,7 +8,6 @@ Market caps belong to the coin (base asset), not to a market.
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
@@ -16,6 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.types import MarketType
 from app.db.base import Base, TimestampMixin
+from app.modules.market.schemas import AnomalyDetails
 
 
 class AnomalyKind(StrEnum):
@@ -81,7 +81,7 @@ class DataAnomaly(TimestampMixin, Base):
     )
     start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    details: Mapped[AnomalyDetails] = mapped_column(JSONB, default=dict, server_default="{}")
     note: Mapped[str | None] = mapped_column(String(2000))
 
 
