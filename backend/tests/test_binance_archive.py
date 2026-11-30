@@ -90,3 +90,16 @@ async def test_funding_rates() -> None:
 def test_archive_is_a_historical_data_source() -> None:
     source: HistoricalDataSource = BinanceArchive(httpx.AsyncClient())
     assert source.source == "binance"
+
+
+@pytest.mark.parametrize("bad_row", ["{ms},1,2,abc,1.5,3", "{ms},1,2,0.5", "{ms},1,2,0.5,NaN,3"])
+async def test_broken_row_names_file_and_line(bad_row: str) -> None:
+    path = "spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-01.zip"
+    csv_text = f"{JAN_MS},1,2,0.5,1.5,3\n" + bad_row.format(ms=JAN_MS + 60_000) + "\n"
+    archive, _ = _archive({path: _zip(csv_text)})
+
+    with pytest.raises(ExternalServiceError) as error:
+        await archive.fetch_candles(BTC, MarketType.SPOT, JAN, FEB)
+
+    assert error.value.code == "binance_bad_row"
+    assert (error.value.details["path"], error.value.details["line"]) == (path, 2)

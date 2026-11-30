@@ -22,7 +22,7 @@ class FakeExchange:
         self.error = error
         self.calls: list[tuple[str, str]] = []
 
-    async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int | None, limit: int) -> list[list[Any]]:
+    async def fetch_ohlcv(self, symbol: str, timeframe: str, since: int | None = None, limit: int | None = None) -> list[list[Any]]:
         self.calls.append((symbol, timeframe))
         if self.error:
             raise self.error

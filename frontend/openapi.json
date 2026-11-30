@@ -118,10 +118,14 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 320,
+            "minLength": 3,
             "title": "Email"
           },
           "password": {
             "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
             "title": "Password"
           }
         },
@@ -161,7 +165,8 @@
           "email",
           "role"
         ],
-        "title": "UserOut"
+        "title": "UserOut",
+        "description": "A user as the frontend sees it: never the password hash."
       },
       "ValidationError": {
         "properties": {

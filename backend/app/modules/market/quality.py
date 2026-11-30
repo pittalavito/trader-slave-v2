@@ -15,12 +15,12 @@ from app.core.observability import observed
 from app.modules.market.models import AnomalyKind, AnomalyStatus, DataAnomaly
 from app.modules.market.repository import refresh_timeframes
 
-# Missing minutes between two consecutive stored candles. The window also takes the last candle before
+# Missing minutes between two consecutive stored candles (details: `GapDetails`). The window also takes the last candle before
 # `start`, so a gap that crosses the start of the period is found too. A gap already recorded is not added again.
 _FIND_GAPS = text("""
     INSERT INTO data_anomalies (market_id, kind, start_time, end_time, details, note)
     SELECT :market_id, 'gap', prev_time + INTERVAL '1 minute', open_time - INTERVAL '1 minute',
-           jsonb_build_object('missing_minutes', EXTRACT(EPOCH FROM open_time - prev_time) / 60 - 1), 'Missing candles'
+           jsonb_build_object('missing_minutes', (EXTRACT(EPOCH FROM open_time - prev_time) / 60 - 1)::int), 'Missing candles'
     FROM (SELECT open_time, lag(open_time) OVER (ORDER BY open_time) AS prev_time
           FROM candles
           WHERE market_id = :market_id AND open_time < :end
@@ -32,10 +32,12 @@ _FIND_GAPS = text("""
 """)
 
 # Big move from the previous close, very wide candle, or price moving with zero volume.
+# Prices go to JSON as text (see `SuspiciousDetails`), so their exact value is kept.
 _FIND_SUSPICIOUS = text("""
     INSERT INTO data_anomalies (market_id, kind, start_time, end_time, details, note)
     SELECT :market_id, 'suspicious', open_time, open_time,
-           jsonb_build_object('open', open, 'high', high, 'low', low, 'close', close, 'volume', volume, 'previous_close', prev_close),
+           jsonb_build_object('open', open::text, 'high', high::text, 'low', low::text, 'close', close::text, 'volume', volume::text,
+                              'previous_close', prev_close::text),
            'Suspicious candle'
     FROM (SELECT *, lag(close) OVER (ORDER BY open_time) AS prev_close
           FROM candles WHERE market_id = :market_id AND open_time >= :start AND open_time < :end) AS t

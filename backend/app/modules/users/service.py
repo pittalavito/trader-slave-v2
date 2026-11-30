@@ -9,9 +9,7 @@ from app.core.observability import observed
 from app.core.security import PasswordHasher, Role
 from app.core.types import UserId
 from app.modules.users.models import User
-
-MIN_PASSWORD_LENGTH = 12
-MAX_PASSWORD_LENGTH = 256
+from app.modules.users.schemas import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 
 
 class UserService:
