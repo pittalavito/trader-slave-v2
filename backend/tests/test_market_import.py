@@ -75,6 +75,19 @@ async def test_second_run_restarts_from_the_last_stored_month(container: Contain
     assert api.calls == [datetime(2026, 3, 1, tzinfo=UTC)]
 
 
+async def test_older_start_imports_the_missing_months(container: Container) -> None:
+    feb = datetime(2026, 2, 1, tzinfo=UTC)
+    await _importer(container, FakeSource(), FakeSource()).import_history(BTC, MarketType.SPOT, feb)
+    archive, api = FakeSource(), FakeSource()
+
+    # The history is extended backwards: January is missing, so the whole period is imported again.
+    await _importer(container, archive, api).import_history(BTC, MarketType.SPOT, JAN)
+
+    assert archive.calls == [JAN, feb]
+    assert api.calls == [datetime(2026, 3, 1, tzinfo=UTC)]
+    assert await _count(container, CandleRecord) == 3
+
+
 async def test_changed_candle_is_overwritten_and_recorded(container: Container) -> None:
     end = datetime(2026, 2, 1, tzinfo=UTC)
     await _importer(container, FakeSource(close="100.5"), FakeSource()).import_history(BTC, MarketType.SPOT, JAN, end)

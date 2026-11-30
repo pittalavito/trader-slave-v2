@@ -43,6 +43,8 @@ _TRACER_NAME = "trader_slave"
 
 Logger = structlog.stdlib.BoundLogger
 
+_console_exporter_added = False
+
 
 # --- Setup -----------------------------------------------------------------------------------------
 
@@ -67,10 +69,15 @@ def configure_observability(*, level: str = "INFO", json_logs: bool = True, otel
         cache_logger_on_first_use=False,
     )
 
-    provider = TracerProvider()
-    if otel_console:
+    # OpenTelemetry accepts the global provider only once: it is created on the first call and reused afterwards.
+    global _console_exporter_added
+    provider = trace.get_tracer_provider()
+    if not isinstance(provider, TracerProvider):
+        provider = TracerProvider()
+        trace.set_tracer_provider(provider)
+    if otel_console and not _console_exporter_added:
         provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
-    trace.set_tracer_provider(provider)
+        _console_exporter_added = True
 
 
 def get_logger(name: str | None = None) -> Logger:

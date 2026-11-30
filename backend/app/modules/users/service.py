@@ -1,6 +1,7 @@
 """Users: creation and login checks. Used by the API and by the terminal commands."""
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import AuthenticationError, DomainError, ValidationError
@@ -10,6 +11,7 @@ from app.core.types import UserId
 from app.modules.users.models import User
 
 MIN_PASSWORD_LENGTH = 12
+MAX_PASSWORD_LENGTH = 256
 
 
 class UserService:
@@ -24,11 +26,18 @@ class UserService:
             raise ValidationError("Email is not valid", code="invalid_email")
         if len(password) < MIN_PASSWORD_LENGTH:
             raise ValidationError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters", code="password_too_short")
-        async with self._session_factory.begin() as session:
-            if await session.scalar(select(User.id).where(User.email == email)) is not None:
-                raise DomainError("A user with this email already exists", code="email_taken")
-            user = User(email=email, password_hash=self._passwords.hash(password), role=role)
-            session.add(user)
+        if len(password) > MAX_PASSWORD_LENGTH:
+            raise ValidationError(f"Password must be at most {MAX_PASSWORD_LENGTH} characters", code="password_too_long")
+        email_taken = DomainError("A user with this email already exists", code="email_taken")
+        try:
+            async with self._session_factory.begin() as session:
+                if await session.scalar(select(User.id).where(User.email == email)) is not None:
+                    raise email_taken
+                user = User(email=email, password_hash=self._passwords.hash(password), role=role)
+                session.add(user)
+        except IntegrityError as exc:
+            # Two creations with the same email at the same time: the unique constraint stops the second one.
+            raise email_taken from exc
         return user
 
     @observed(name="users.authenticate", fields=["email"])

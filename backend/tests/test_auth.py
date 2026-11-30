@@ -1,3 +1,4 @@
+import asyncio
 from datetime import timedelta
 
 import pytest
@@ -86,7 +87,11 @@ async def test_require_role_lets_through_only_the_given_roles(app: FastAPI, cont
 
 @pytest.mark.parametrize(
     ("email", "password", "code"),
-    [("senza-chiocciola", PASSWORD, "invalid_email"), ("a@example.com", "corta", "password_too_short")],
+    [
+        ("senza-chiocciola", PASSWORD, "invalid_email"),
+        ("a@example.com", "corta", "password_too_short"),
+        ("a@example.com", "x" * 257, "password_too_long"),
+    ],
 )
 async def test_create_user_checks_email_and_password(container: Container, email: str, password: str, code: str) -> None:
     with pytest.raises(AppError) as error:
@@ -99,3 +104,16 @@ async def test_create_user_refuses_duplicate_email(container: Container) -> None
     with pytest.raises(AppError) as error:
         await _create(container, " A@example.com")
     assert error.value.code == "email_taken"
+
+
+async def test_two_creations_with_the_same_email_give_one_user(container: Container) -> None:
+    results = await asyncio.gather(_create(container, "a@example.com"), _create(container, "a@example.com"), return_exceptions=True)
+
+    assert sum(isinstance(r, User) for r in results) == 1
+    [error] = [r for r in results if isinstance(r, AppError)]
+    assert error.code == "email_taken"
+
+
+async def test_login_refuses_a_huge_password_before_hashing_it(container: Container, client: AsyncClient) -> None:
+    await _create(container)
+    assert await _login(client, password="x" * 10_000) == 422

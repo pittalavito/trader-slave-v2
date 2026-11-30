@@ -7,6 +7,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.errors import DomainError
 from app.core.types import MarketType, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import CandleRecord, DataAnomaly, FundingRate, Market
@@ -30,15 +31,20 @@ class MarketRepository:
         market_id = await self._session.scalar(
             select(Market.id).where(Market.source == source, Market.market_type == market_type, Market.symbol == str(symbol))
         )
-        assert market_id is not None
+        if market_id is None:  # cannot happen after the insert above, unless the row was deleted in between
+            raise DomainError("Market could not be created", code="market_upsert_failed", details={"symbol": str(symbol)})
         return market_id
 
-    async def last_candle_time(self, market_id: int, start: datetime, end: datetime) -> datetime | None:
-        return await self._session.scalar(
-            select(func.max(CandleRecord.open_time)).where(
-                CandleRecord.market_id == market_id, CandleRecord.open_time >= start, CandleRecord.open_time < end
+    async def candle_bounds(self, market_id: int, start: datetime, end: datetime) -> tuple[datetime | None, datetime | None]:
+        """Open time of the first and of the last stored candle in [start, end); (None, None) if there is none."""
+        row = (
+            await self._session.execute(
+                select(func.min(CandleRecord.open_time), func.max(CandleRecord.open_time)).where(
+                    CandleRecord.market_id == market_id, CandleRecord.open_time >= start, CandleRecord.open_time < end
+                )
             )
-        )
+        ).one()
+        return row[0], row[1]
 
     async def candles_between(self, market_id: int, start: datetime, end: datetime) -> dict[datetime, CandleRecord]:
         rows = await self._session.scalars(
