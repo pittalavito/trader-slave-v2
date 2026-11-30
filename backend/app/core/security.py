@@ -56,6 +56,11 @@ class TokenService:
         return jwt.encode(claims, self._secret, algorithm=_JWT_ALGORITHM)
 
     def decode(self, token: str) -> TokenPayload:
+        """Checks signature and expiry of a token and returns its content.
+
+        Raises:
+            AuthenticationError: Code "invalid_token" (bad signature or content) or "token_expired".
+        """
         try:
             claims = jwt.decode(
                 token,
@@ -91,6 +96,11 @@ class SecretBox:
         return self._require().encrypt(plaintext.encode()).decode()
 
     def decrypt(self, ciphertext: str) -> str:
+        """Returns the secret in clear text.
+
+        Raises:
+            DomainError: SECRETS_KEY is missing, or the secret was encrypted with another key.
+        """
         try:
             return self._require().decrypt(ciphertext.encode()).decode()
         except InvalidToken as exc:

@@ -39,7 +39,7 @@ async def login(body: LoginRequest, response: Response, container: ContainerDep,
         container.tokens.create(UserId(user.id), user.role),
         max_age=settings.jwt_expire_minutes * 60,
         httponly=True,
-        secure=settings.is_production,  # HTTPS only on the server; plain http works in local development
+        secure=settings.cookie_secure,
         samesite="strict",  # not sent by requests coming from other sites (basic CSRF protection)
         path="/",
     )

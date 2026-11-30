@@ -22,6 +22,8 @@ from app.engine.models import Candle, Funding
 
 BASE_URL = "https://data.binance.vision/data"
 _PATHS = {MarketType.SPOT: "spot", MarketType.PERPETUAL: "futures/um"}
+# Timestamps above this are microseconds: in milliseconds it would be the year 5138.
+_MICROSECONDS_THRESHOLD = 10**14
 
 
 class BinanceArchive:
@@ -51,20 +53,20 @@ class BinanceArchive:
             rows = await self._monthly_rows(f"futures/um/monthly/fundingRate/{pair}/{pair}-fundingRate-{year}-{month:02d}.zip")
             for row in rows:
                 # Columns: calc_time, funding_interval_hours, last_funding_rate.
-                item = Funding(symbol, _time(row[0]), Decimal(row[2]))
-                if start <= item.time < end:
-                    funding.append(item)
+                rate = Funding(symbol, _time(row[0]), Decimal(row[2]))
+                if start <= rate.time < end:
+                    funding.append(rate)
         return funding
 
     async def _monthly_rows(self, path: str) -> list[list[str]]:
         """CSV rows of one monthly file, header excluded. Empty if the month is not published."""
-        data = await self._get(path)
-        if data is None:
+        zip_bytes = await self._get(path)
+        if zip_bytes is None:
             return []
         checksum = await self._get(path + ".CHECKSUM")
-        if checksum is None or checksum.split()[0].decode() != hashlib.sha256(data).hexdigest():
+        if checksum is None or checksum.split()[0].decode() != hashlib.sha256(zip_bytes).hexdigest():
             raise ExternalServiceError("Binance archive file failed the checksum", code="binance_checksum", details={"path": path})
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
             text = archive.read(archive.namelist()[0]).decode()
         # Futures files start with a header row, older spot files do not.
         return [row for row in csv.reader(io.StringIO(text)) if row and row[0].isdigit()]
@@ -96,5 +98,6 @@ def _months(start: datetime, end: datetime) -> Iterator[tuple[int, int]]:
 
 def _time(value: str) -> datetime:
     # Milliseconds, except spot files from 2025 on, which use microseconds.
-    ts = int(value)
-    return datetime.fromtimestamp(ts / 1_000_000 if ts > 10**14 else ts / 1000, tz=UTC)
+    timestamp = int(value)
+    is_microseconds = timestamp > _MICROSECONDS_THRESHOLD
+    return datetime.fromtimestamp(timestamp / 1_000_000 if is_microseconds else timestamp / 1000, tz=UTC)

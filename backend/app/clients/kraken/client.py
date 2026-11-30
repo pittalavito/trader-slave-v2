@@ -40,14 +40,14 @@ class KrakenFuturesClient:
 
 
 def _to_candle(symbol: Symbol, row: list[Any]) -> Candle:
-    ts, o, h, low, c, v = row[:6]
+    timestamp_ms, open_price, high, low, close, volume = row[:6]
     # str() before Decimal: avoids carrying float rounding errors over.
     return Candle(
         symbol=symbol,
-        open_time=datetime.fromtimestamp(ts / 1000, tz=UTC),
-        open=Decimal(str(o)),
-        high=Decimal(str(h)),
+        open_time=datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC),
+        open=Decimal(str(open_price)),
+        high=Decimal(str(high)),
         low=Decimal(str(low)),
-        close=Decimal(str(c)),
-        volume=Decimal(str(v or 0)),
+        close=Decimal(str(close)),
+        volume=Decimal(str(volume or 0)),
     )

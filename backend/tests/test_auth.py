@@ -32,7 +32,7 @@ async def test_login_sets_httponly_cookie_and_me_returns_the_user(container: Con
     assert response.json() == {"id": user.id, "email": "admin@example.com", "role": "admin"}
     assert ACCESS_COOKIE not in response.text  # the token is never in the body
     cookie = response.headers["set-cookie"]
-    assert "HttpOnly" in cookie and "SameSite=strict" in cookie and "Max-Age=28800" in cookie
+    assert "HttpOnly" in cookie and "Secure" in cookie and "SameSite=strict" in cookie and "Max-Age=28800" in cookie
 
     me = await client.get("/auth/me")
     assert me.json() == {"id": user.id, "email": "admin@example.com", "role": "admin"}

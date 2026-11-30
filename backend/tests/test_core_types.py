@@ -57,3 +57,18 @@ def test_production_refuses_default_jwt_secret() -> None:
 
     with pytest.raises(PydanticValidationError):
         Settings(app_env="production", _env_file=None)
+
+
+def test_production_needs_the_secrets_key() -> None:
+    from pydantic import ValidationError as PydanticValidationError
+
+    from app.core.config import Settings
+
+    with pytest.raises(PydanticValidationError, match="SECRETS_KEY"):
+        Settings(app_env="production", jwt_secret="x" * 40, secrets_key=None, _env_file=None)
+
+
+def test_login_cookie_is_secure_by_default() -> None:
+    from app.core.config import Settings
+
+    assert Settings(_env_file=None).cookie_secure is True

@@ -8,6 +8,7 @@ timeframe that does not exist.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import NewType
@@ -97,6 +98,27 @@ class MarketType(StrEnum):
 
     SPOT = "spot"
     PERPETUAL = "perpetual"
+
+
+@dataclass(frozen=True, slots=True)
+class MarketRef:
+    """One market: source + market type + symbol, e.g. binance, perpetual, BTC/USDT."""
+
+    source: str
+    market_type: MarketType
+    symbol: Symbol
+
+
+@dataclass(frozen=True, slots=True)
+class Period:
+    """A half-open time range: from `start` included to `end` excluded."""
+
+    start: datetime
+    end: datetime
+
+    def __post_init__(self) -> None:
+        if self.end < self.start:
+            raise ValidationError("A period cannot end before it starts", code="invalid_period")
 
 
 class TimeframeBlock(StrEnum):

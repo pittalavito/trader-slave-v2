@@ -38,17 +38,17 @@ class Engine:
     @observed(name="engine.run_cycle")
     async def run_cycle(self) -> None:
         """One cycle: first close what should be closed, then consider opening."""
-        cfg = self.config
-        with correlation_scope(portfolio_id=cfg.portfolio_id, symbol=str(cfg.symbol), strategy=self.signal.name):
-            market = await self.market_data.get(cfg.symbol, cfg.timeframe)
-            state = await self.portfolio.get(cfg.portfolio_id)
+        config = self.config
+        with correlation_scope(portfolio_id=config.portfolio_id, symbol=str(config.symbol), strategy=self.signal.name):
+            market = await self.market_data.get(config.symbol, config.timeframe)
+            state = await self.portfolio.get(config.portfolio_id)
 
             for position in state.open_positions:
-                if position.symbol == cfg.symbol and await self.signal.should_close(position, market):
+                if position.symbol == config.symbol and await self.signal.should_close(position, market):
                     await self.execution.close(position, market)
-                    await self.portfolio.record_close(cfg.portfolio_id, position, market)
+                    await self.portfolio.record_close(config.portfolio_id, position, market)
 
-            state = await self.portfolio.get(cfg.portfolio_id)
+            state = await self.portfolio.get(config.portfolio_id)
             if not (await self.risk.assess(state, market)).can_open:
                 return
 
@@ -61,4 +61,4 @@ class Engine:
                 return
 
             position = await self.execution.open(order, market)
-            await self.portfolio.record_open(cfg.portfolio_id, position)
+            await self.portfolio.record_open(config.portfolio_id, position)

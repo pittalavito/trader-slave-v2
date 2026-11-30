@@ -82,5 +82,6 @@ def app(settings: Settings, container: Container) -> FastAPI:
 
 @pytest.fixture
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+    # https: the login cookie is Secure, and the client would not send it back over plain http.
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as c:
         yield c
