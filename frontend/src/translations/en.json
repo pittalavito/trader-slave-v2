@@ -1,0 +1,19 @@
+{
+  "appName": "Trader Slave",
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "wrongCredentials": "Wrong email or password",
+    "unexpected": "Something went wrong, try again"
+  },
+  "home": {
+    "welcome": "Hi {{email}}",
+    "role": "Role: {{role}}",
+    "empty": "Portfolios, strategies and backtests will appear here."
+  },
+  "roles": { "admin": "administrator", "user": "user", "observer": "observer" },
+  "logout": "Sign out",
+  "language": "Italiano"
+}
