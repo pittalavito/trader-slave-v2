@@ -1,19 +1,23 @@
 """Login and logout. The access token travels in an httpOnly cookie, never in the response body."""
 
 from fastapi import APIRouter, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import ACCESS_COOKIE, ContainerDep, CurrentUser, UsersDep
 from app.core.security import Role
 from app.core.types import UserId
 from app.modules.users.models import User
+from app.modules.users.service import MAX_PASSWORD_LENGTH
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
-    email: str
-    password: str
+    model_config = ConfigDict(strict=True)
+
+    # Upper limits: argon2 on a huge password would keep the CPU busy (an easy way to slow the server down).
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=MAX_PASSWORD_LENGTH)
 
 
 class UserOut(BaseModel):

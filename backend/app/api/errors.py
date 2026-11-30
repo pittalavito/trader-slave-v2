@@ -9,8 +9,9 @@ from app.core.observability import get_logger
 log = get_logger(__name__)
 
 
-async def _app_error_handler(_: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, AppError)
+async def _app_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, AppError):  # registered for AppError only, but the signature accepts any exception
+        return await _unexpected_error_handler(request, exc)
     return JSONResponse(status_code=exc.status_code, content={"error": exc.to_dict()})
 
 

@@ -86,3 +86,27 @@ async def test_only_gaps_can_be_filled(container: Container) -> None:
 
     [spike] = await _anomalies(container)
     assert spike.status == AnomalyStatus.KEPT
+
+
+async def test_gap_crossing_the_start_of_the_period_is_found(container: Container) -> None:
+    checker, market_id = await _setup(container, [_candle(0), _candle(10)])
+
+    # The period starts in the middle of the gap: the candle before it still counts.
+    assert await checker.check(market_id, T0 + timedelta(minutes=5), DAY) == 1
+
+    [gap] = await _anomalies(container)
+    assert (gap.start_time, gap.end_time) == (T0 + timedelta(minutes=1), T0 + timedelta(minutes=9))
+
+
+async def test_gap_without_a_candle_before_cannot_be_filled(container: Container) -> None:
+    checker, market_id = await _setup(container, [_candle(0), _candle(4)])
+    await checker.check(market_id, T0, DAY)
+    [gap] = await _anomalies(container)
+    async with container.session_factory.begin() as session:
+        await session.execute(text("DELETE FROM candles WHERE market_id = :m AND open_time = :t"), {"m": market_id, "t": T0})
+
+    with pytest.raises(DomainError):
+        await checker.decide(gap.id, AnomalyStatus.FILLED, "Exchange maintenance")
+
+    [gap] = await _anomalies(container)
+    assert gap.status == AnomalyStatus.TO_REVIEW

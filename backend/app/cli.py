@@ -69,17 +69,23 @@ async def run(args: argparse.Namespace) -> None:
 
 async def _import(args: argparse.Namespace, container: Container, quality: QualityChecker) -> None:
     start = datetime.fromisoformat(args.since).replace(tzinfo=UTC)
+    imported: set[tuple[str, MarketType]] = set()
     async with httpx.AsyncClient(timeout=60) as http:
         api = BinanceApi()
         importer = MarketImporter(container.session_factory, BinanceArchive(http), api, container.clock)
         try:
-            for symbol in args.symbol or DEFAULT_SYMBOLS:
+            for value in args.symbol or DEFAULT_SYMBOLS:
+                symbol = Symbol.parse(value)
                 for market_type in [MarketType(args.type)] if args.type else list(MarketType):
-                    written = await importer.import_history(Symbol.parse(symbol), market_type, start)
+                    written = await importer.import_history(symbol, market_type, start)
+                    imported.add((str(symbol), market_type))
                     print(f"{symbol} {market_type.value}: {written} candles written")
         finally:
             await api.close()
+    # Quality checks only on the markets just imported.
     for row in await MarketDataReader(container.session_factory).summary():
+        if row.source != api.source or (row.symbol, row.market_type) not in imported:
+            continue
         found = await quality.check(row.market_id, start, container.clock.now())
         print(f"{row.symbol} {row.market_type.value}: {found} new anomalies")
 

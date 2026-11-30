@@ -41,9 +41,14 @@ class MarketImporter:
         async with self._session_factory.begin() as session:
             repo = MarketRepository(session)
             market_id = await repo.get_or_create_market(self._archive.source, market_type, symbol)
-            last = await repo.last_candle_time(market_id, start, end)
-        # Restart from the month of the last stored candle in the period: it may be incomplete.
-        month = _month_start(last or start)
+            first, last = await repo.candle_bounds(market_id, start, end)
+        # Resume from the month of the last stored candle (it may be incomplete), but only if the stored data
+        # already starts in the first month of the period: otherwise older months are missing and the period
+        # is imported from the start. Months already stored are simply overwritten.
+        if first is not None and last is not None and _month_start(first) <= _month_start(start):
+            month = _month_start(last)
+        else:
+            month = _month_start(start)
         written = 0
         while month < end:
             month_end = _next_month(month)

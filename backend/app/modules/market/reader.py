@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import select, text
+from sqlalchemy import column, select, table, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import NotFoundError
@@ -12,6 +12,10 @@ from app.core.types import MarketType, Symbol, Timeframe
 from app.engine.models import Candle, Funding
 from app.modules.market.models import FundingRate, Market
 from app.modules.market.repository import TIMEFRAME_VIEWS
+
+# Columns of the candles table and of its timeframe views, in the order of the Candle fields (after the symbol).
+_CANDLE_FIELDS = ("open_time", "open", "high", "low", "close", "volume", "approximated")
+_COLUMNS = ("market_id", *_CANDLE_FIELDS)
 
 _SUMMARY = text("""
     SELECT m.id, m.source, m.market_type, m.symbol, c.first_time, c.last_time, coalesce(c.candles, 0) AS candles,
@@ -52,16 +56,18 @@ class MarketDataReader:
         block: timedelta = timedelta(days=30),
     ) -> AsyncIterator[list[Candle]]:
         """Candles of [start, end) in time order, one block at a time, so 5 years never sit in memory at once."""
-        table = "candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe]
-        query = text(
-            f"SELECT open_time, open, high, low, close, volume, approximated FROM {table} "
-            "WHERE market_id = :market_id AND open_time >= :start AND open_time < :end ORDER BY open_time"
-        )
+        # Lightweight table description: SQLAlchemy quotes the name, no SQL is built from strings.
+        source_table = table("candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe], *(column(name) for name in _COLUMNS))
         market_id = await self._market_id(source, market_type, symbol)
         while start < end:
             block_end = min(start + block, end)
+            query = (
+                select(*(source_table.c[name] for name in _CANDLE_FIELDS))
+                .where(source_table.c.market_id == market_id, source_table.c.open_time >= start, source_table.c.open_time < block_end)
+                .order_by(source_table.c.open_time)
+            )
             async with self._session_factory() as session:
-                rows = await session.execute(query, {"market_id": market_id, "start": start, "end": block_end})
+                rows = await session.execute(query)
                 candles = [Candle(symbol, *row) for row in rows]
             if candles:
                 yield candles

@@ -15,13 +15,17 @@ from app.core.observability import observed
 from app.modules.market.models import AnomalyKind, AnomalyStatus, DataAnomaly
 from app.modules.market.repository import refresh_timeframes
 
-# Missing minutes between two consecutive stored candles. A gap already recorded is not added again.
+# Missing minutes between two consecutive stored candles. The window also takes the last candle before
+# `start`, so a gap that crosses the start of the period is found too. A gap already recorded is not added again.
 _FIND_GAPS = text("""
     INSERT INTO data_anomalies (market_id, kind, start_time, end_time, details, note)
     SELECT :market_id, 'gap', prev_time + INTERVAL '1 minute', open_time - INTERVAL '1 minute',
            jsonb_build_object('missing_minutes', EXTRACT(EPOCH FROM open_time - prev_time) / 60 - 1), 'Missing candles'
     FROM (SELECT open_time, lag(open_time) OVER (ORDER BY open_time) AS prev_time
-          FROM candles WHERE market_id = :market_id AND open_time >= :start AND open_time < :end) AS t
+          FROM candles
+          WHERE market_id = :market_id AND open_time < :end
+            AND open_time >= coalesce((SELECT max(open_time) FROM candles WHERE market_id = :market_id AND open_time < :start), :start)
+         ) AS t
     WHERE open_time - prev_time > INTERVAL '1 minute'
       AND NOT EXISTS (SELECT 1 FROM data_anomalies a
                       WHERE a.market_id = :market_id AND a.kind = 'gap' AND a.start_time = t.prev_time + INTERVAL '1 minute')
@@ -77,7 +81,13 @@ class QualityChecker:
             if status is AnomalyStatus.FILLED:
                 if anomaly.kind is not AnomalyKind.GAP:
                     raise DomainError("Only gaps can be filled", code="anomaly_not_fillable", details={"anomaly_id": anomaly_id})
-                await session.execute(_FILL_GAP, {"market_id": anomaly.market_id, "start": anomaly.start_time, "end": anomaly.end_time})
+                gap = {"market_id": anomaly.market_id, "start": anomaly.start_time, "end": anomaly.end_time}
+                filled = await session.execute(_FILL_GAP, gap)
+                if filled.rowcount == 0:  # type: ignore[attr-defined]
+                    # The candle before the gap gives the price of the flat candles: without it nothing can be filled.
+                    raise DomainError(
+                        "No candle before the gap to fill it from", code="gap_not_fillable", details={"anomaly_id": anomaly_id}
+                    )
             anomaly.status = status
             anomaly.note = note
             start, end = anomaly.start_time, anomaly.end_time
