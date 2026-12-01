@@ -1,7 +1,7 @@
 name: Deploy
 
 # A ogni push su main aggiorna l'app sul server.
-# Serve configurare i secret VPS_HOST, VPS_USER e VPS_SSH_KEY (vedi docs/server.md).
+# Serve configurare i secret VPS_HOST, VPS_USER e VPS_SSH_KEY (vedi docs/server/server.md).
 # Finché non sono configurati il workflow si limita a dirlo e finisce senza errori.
 
 on:

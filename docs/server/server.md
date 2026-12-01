@@ -1,5 +1,7 @@
 # Mettere l'app su un server
 
+> **Da rivedere.** Questa guida descrive il primo deploy, con `git pull` e build sul server. Verrà riscritta quando si decide il deploy sulla VPS: la proposta (immagini Docker costruite da GitHub Actions) è nella fase "Server online" della [roadmap](https://pittalavito.github.io/trader-slave-v2/).
+
 Questa guida porta l'app su un piccolo server virtuale (VPS) in Europa. Si fa una volta sola; dopo, ogni merge su `main` aggiorna il server da solo.
 
 ## 1. Comprare il server

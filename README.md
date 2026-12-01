@@ -1,79 +1,68 @@
-# trader-slave-v2
+# Trader Slave
 
-**Roadmap:** https://pittalavito.github.io/trader-slave-v2/
+Trader Slave esegue in automatico strategie di trading su criptovalute. La strategia decide quando entrare e uscire; l'app applica sempre le stesse regole di rischio, esegue gli ordini e tiene i conti dei portafogli.
 
-Trader Slave esegue in automatico strategie di trading su criptovalute: la strategia decide quando entrare, l'app applica sempre le stesse regole di rischio, esegue gli ordini e tiene i conti dei portafogli. È pensata per più utenti, ognuno con più portafogli.
+**Roadmap e avanzamento:** https://pittalavito.github.io/trader-slave-v2/
 
-## Struttura
+## Cosa fa
+
+- **Più strategie**, anche sullo stesso portafoglio, ognuna con la sua parte di capitale e su più token.
+- **Più utenti e più portafogli.** Ogni portafoglio ha il suo conto: un wallet Solana dedicato oppure un conto Kraken. L'app non custodisce fondi: opera sui conti dell'utente.
+- **Tre ruoli**: amministratore, utente e osservatore in sola lettura.
+- **Backtest sullo stesso motore** che gira con i soldi veri, con commissioni e costi di ogni exchange.
+- **Notifiche su Telegram.**
+
+Per ora solo criptovalute. Le prime due strategie previste sono spot su un exchange decentralizzato dal wallet Solana e futures perpetui su Kraken, long e short con leva bassa.
+
+## Come funziona
+
+Il motore lavora sulle candele chiuse e divide ogni decisione in sei livelli:
+
+1. **dati di mercato**: candele e altri dati, dallo storico o in tempo reale;
+2. **segnale**: la strategia dice se entrare o uscire;
+3. **rischio**: limiti del portafoglio e della singola operazione;
+4. **dimensionamento**: quanto capitale usare;
+5. **esecuzione**: l'ordine, simulato o reale;
+6. **portafoglio**: posizioni, saldi e risultati.
+
+Ogni strategia implementa solo il livello del segnale; gli altri sono comuni a tutte. Backtest, simulazione e soldi veri usano lo stesso codice: cambiano solo la sorgente dei dati e l'esecuzione.
+
+## Stato
+
+Il progetto è in sviluppo e non opera ancora con soldi veri. Le fasi, cosa è fatto e cosa manca sono nella [roadmap](https://pittalavito.github.io/trader-slave-v2/).
+
+## Tecnologie
+
+| Parte | Tecnologie |
+| --- | --- |
+| Backend | Python 3.12, FastAPI, SQLAlchemy, Alembic |
+| Database | PostgreSQL con TimescaleDB |
+| Frontend | React 19, TypeScript, Vite, Mantine, TanStack Router e Query |
+| Exchange | ccxt (Kraken, Binance per lo storico) |
+| Esecuzione | Docker Compose, Caddy per HTTPS |
+
+## Cartelle
 
 | Cartella | Cosa contiene |
 | --- | --- |
-| `backend/` | API in Python (FastAPI) e motore dei bot |
-| `frontend/` | Interfaccia web in React (Vite + TypeScript) |
+| `backend/` | API, motore dei bot e processo dei lavori lunghi |
+| `frontend/` | Interfaccia web |
 | `deploy/` | Caddy: serve il frontend, fa da proxy verso l'API e gestisce HTTPS |
-| `docs/` | [Architettura del backend](docs/architettura-backend.md) e guide, come [mettere l'app su un server](docs/server.md) |
-| `site/` | La [roadmap di sviluppo](https://pittalavito.github.io/trader-slave-v2/), pubblicata su GitHub Pages |
+| `docs/` | Documentazione per lo sviluppo |
+| `site/` | La roadmap, pubblicata su GitHub Pages |
 
-Struttura, librerie e regole del backend sono in [docs/architettura-backend.md](docs/architettura-backend.md). Il motore è diviso in sei livelli (`backend/app/engine/layers.py`): 
-- dati di mercato,
-- segnale,
-- rischio,
-- dimensionamento,
-- esecuzione
-- portafoglio.
+## Documentazione
 
-Ogni strategia implementa solo il livello del segnale; gli altri sono comuni a tutte.
-In produzione girano cinque servizi Docker: `db` (PostgreSQL), `api`, `worker` (il motore, sempre acceso), `jobs` (i lavori lunghi, come il caricamento dei dati di mercato) e `web` (Caddy con il frontend).
+**Sviluppo**
 
-## Sviluppo in locale
+- [Avviare l'app sul PC locale](docs/sviluppo/avvio-locale.md): Windows, Linux e Mac, da zero.
+- [Regole di codice](docs/sviluppo/regole-codice.md): stile, struttura dei moduli e controlli prima di una PR.
 
-Backend (serve [uv](https://docs.astral.sh/uv/) e Docker per il database):
+**Architettura**
 
-```bash
-docker compose up -d db          # PostgreSQL con TimescaleDB
-cd backend
-uv sync                          # installa le dipendenze bloccate in uv.lock
-export DATABASE_URL=postgresql+psycopg://trader:<POSTGRES_PASSWORD>@127.0.0.1:5432/trader
-uv run alembic upgrade head      # crea le tabelle
-uv run uvicorn app.main:app --reload
-```
+- [Backend](docs/architettura/backend.md): principi, librerie, cartelle, code ed eventi.
+- [Frontend](docs/architettura/frontend.md): principi e librerie.
 
-Controlli prima di una PR (gli stessi della CI):
+**Server**
 
-```bash
-uv run ruff check . && uv run ruff format --check .
-uv run mypy
-uv run pytest                    # usa TEST_DATABASE_URL, di default il database di test in locale
-```
-
-Il database di test si crea una volta con `docker compose exec db createdb -U trader trader_test`; se la password non è `trader`, imposta `TEST_DATABASE_URL`.
-
-Per i caricamenti dei dati di mercato avviati dalla pagina admin serve anche il processo dei lavori, in un altro terminale (stesso `DATABASE_URL`):
-
-```bash
-cd backend
-uv run python -m app.jobs_worker # esegue i caricamenti uno alla volta e salva l'avanzamento
-```
-
-Sul PC locale il cookie di accesso funziona su `http://127.0.0.1` e `http://localhost`. Il primo amministratore si crea con `uv run python -m app.cli create-user --email admin@example.com --role admin`; poi la pagina "Dati di mercato" è nel menu in alto.
-
-Frontend, in un altro terminale (le chiamate a `/api` vanno al backend locale):
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Tutto insieme con Docker, come sul server:
-
-```bash
-cp .env.example .env
-docker compose up --build
-```
-
-L'app risponde su http://localhost.
-
-## Deploy
-
-Vedi [docs/server.md](docs/server.md). Una volta configurato il server, ogni push su `main` lo aggiorna in automatico.
+- [Mettere l'app su un server](docs/server/server.md) (da rivedere quando si decide il deploy sulla VPS).
