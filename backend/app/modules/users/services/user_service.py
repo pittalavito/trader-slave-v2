@@ -1,6 +1,5 @@
 """Users: creation and login checks. Used by the API and by the terminal commands."""
 
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -8,7 +7,8 @@ from app.core.errors import AuthenticationError, DomainError, ValidationError
 from app.core.observability import observed
 from app.core.security import PasswordHasher, Role
 from app.core.types import UserId
-from app.modules.users.models import User
+from app.modules.users.repositories.models.tables import User
+from app.modules.users.repositories.user_repository import UserRepository
 from app.modules.users.schemas import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 
 
@@ -26,19 +26,15 @@ class UserService:
             DomainError: Another user already has this email (code "email_taken").
         """
         email = _normalize(email)
-        if "@" not in email:
-            raise ValidationError("Email is not valid", code="invalid_email")
-        if len(password) < MIN_PASSWORD_LENGTH:
-            raise ValidationError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters", code="password_too_short")
-        if len(password) > MAX_PASSWORD_LENGTH:
-            raise ValidationError(f"Password must be at most {MAX_PASSWORD_LENGTH} characters", code="password_too_long")
+        _check_new_credentials(email, password)
         email_taken = DomainError("A user with this email already exists", code="email_taken")
         try:
             async with self._session_factory.begin() as session:
-                if await session.scalar(select(User.id).where(User.email == email)) is not None:
+                users = UserRepository(session)
+                if await users.is_email_taken(email):
                     raise email_taken
                 user = User(email=email, password_hash=self._passwords.hash(password), role=role)
-                session.add(user)
+                users.add(user)
         except IntegrityError as exc:
             # Two creations with the same email at the same time: the unique constraint stops the second one.
             raise email_taken from exc
@@ -53,7 +49,7 @@ class UserService:
                 so the response does not tell which emails exist.
         """
         async with self._session_factory() as session:
-            user = await session.scalar(select(User).where(User.email == _normalize(email)))
+            user = await UserRepository(session).find_by_email(_normalize(email))
         if user is None or not self._passwords.verify(password, user.password_hash) or not user.is_active:
             raise AuthenticationError("Wrong email or password", code="wrong_credentials")
         return user
@@ -65,10 +61,19 @@ class UserService:
             AuthenticationError: The user no longer exists or was disabled after the login.
         """
         async with self._session_factory() as session:
-            user = await session.get(User, user_id)
+            user = await UserRepository(session).get(user_id)
         if user is None or not user.is_active:
             raise AuthenticationError("User not found or disabled", code="user_disabled")
         return user
+
+
+def _check_new_credentials(email: str, password: str) -> None:
+    if "@" not in email:
+        raise ValidationError("Email is not valid", code="invalid_email")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValidationError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters", code="password_too_short")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise ValidationError(f"Password must be at most {MAX_PASSWORD_LENGTH} characters", code="password_too_long")
 
 
 def _normalize(email: str) -> str:

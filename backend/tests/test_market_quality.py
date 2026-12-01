@@ -7,16 +7,25 @@ from sqlalchemy import select, text
 
 from app.core.container import Container
 from app.core.errors import DomainError
-from app.core.types import MarketType, Symbol
+from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
-from app.modules.market.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly
-from app.modules.market.quality import QualityChecker
-from app.modules.market.repository import MarketRepository
-from app.modules.market.schemas import GapDetails, SuspiciousDetails
+from app.modules.market.repositories.candle_repository import CandleRepository
+from app.modules.market.repositories.market_repository import MarketRepository
+from app.modules.market.repositories.models.query_params import QualityThresholds
+from app.modules.market.repositories.models.tables import (
+    AnomalyKind,
+    AnomalyStatus,
+    CandleRecord,
+    DataAnomaly,
+    GapDetails,
+    SuspiciousDetails,
+)
+from app.modules.market.services.quality_service import QualityChecker
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
-DAY = T0 + timedelta(days=1)
+DAY = Period(T0, T0 + timedelta(days=1))
+THRESHOLDS = QualityThresholds(max_move=Decimal("0.1"), max_range=Decimal("0.1"))
 
 
 def _candle(minute: int, close: str = "100", volume: str = "1") -> Candle:
@@ -26,10 +35,9 @@ def _candle(minute: int, close: str = "100", volume: str = "1") -> Candle:
 
 async def _setup(container: Container, candles: list[Candle]) -> tuple[QualityChecker, int]:
     async with container.session_factory.begin() as session:
-        repo = MarketRepository(session)
-        market_id = await repo.get_or_create_market("binance", MarketType.SPOT, BTC)
-        await repo.upsert_candles(market_id, candles)
-    return QualityChecker(container.session_factory, Decimal("0.1"), Decimal("0.1")), market_id
+        market_id = await MarketRepository(session).get_or_create(MarketRef("binance", MarketType.SPOT, BTC))
+        await CandleRepository(session).upsert(market_id, candles)
+    return QualityChecker(container.session_factory, THRESHOLDS), market_id
 
 
 async def _anomalies(container: Container) -> list[DataAnomaly]:
@@ -40,8 +48,8 @@ async def _anomalies(container: Container) -> list[DataAnomaly]:
 async def test_gap_is_found_once(container: Container) -> None:
     checker, market_id = await _setup(container, [_candle(0), _candle(1), _candle(5)])
 
-    assert await checker.check(market_id, T0, DAY) == 1
-    assert await checker.check(market_id, T0, DAY) == 0  # already recorded
+    assert await checker.check(market_id, DAY) == 1
+    assert await checker.check(market_id, DAY) == 0  # already recorded
 
     [gap] = await _anomalies(container)
     assert (gap.kind, gap.status) == (AnomalyKind.GAP, AnomalyStatus.TO_REVIEW)
@@ -53,7 +61,7 @@ async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -
     zero_volume_move = Candle(BTC, T0 + timedelta(minutes=3), Decimal(100), Decimal(101), Decimal(100), Decimal(100), Decimal(0))
     checker, market_id = await _setup(container, [_candle(0), _candle(1, close="150"), _candle(2), zero_volume_move])
 
-    assert await checker.check(market_id, T0, DAY) == 3
+    assert await checker.check(market_id, DAY) == 3
 
     anomalies = await _anomalies(container)
     assert [a.kind for a in anomalies] == [AnomalyKind.SUSPICIOUS] * 3
@@ -64,7 +72,7 @@ async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -
 
 async def test_filled_gap_gets_flat_approximated_candles(container: Container) -> None:
     checker, market_id = await _setup(container, [_candle(0, close="100"), _candle(4, close="104")])
-    await checker.check(market_id, T0, DAY)
+    await checker.check(market_id, DAY)
     [gap] = await _anomalies(container)
 
     await checker.decide(gap.id, AnomalyStatus.FILLED, "Exchange maintenance")
@@ -81,7 +89,7 @@ async def test_filled_gap_gets_flat_approximated_candles(container: Container) -
 
 async def test_only_gaps_can_be_filled(container: Container) -> None:
     checker, market_id = await _setup(container, [_candle(0), _candle(1, close="150")])
-    await checker.check(market_id, T0, DAY)
+    await checker.check(market_id, DAY)
     [spike] = await _anomalies(container)
 
     with pytest.raises(DomainError):
@@ -96,7 +104,7 @@ async def test_gap_crossing_the_start_of_the_period_is_found(container: Containe
     checker, market_id = await _setup(container, [_candle(0), _candle(10)])
 
     # The period starts in the middle of the gap: the candle before it still counts.
-    assert await checker.check(market_id, T0 + timedelta(minutes=5), DAY) == 1
+    assert await checker.check(market_id, Period(T0 + timedelta(minutes=5), DAY.end)) == 1
 
     [gap] = await _anomalies(container)
     assert (gap.start_time, gap.end_time) == (T0 + timedelta(minutes=1), T0 + timedelta(minutes=9))
@@ -104,7 +112,7 @@ async def test_gap_crossing_the_start_of_the_period_is_found(container: Containe
 
 async def test_gap_without_a_candle_before_cannot_be_filled(container: Container) -> None:
     checker, market_id = await _setup(container, [_candle(0), _candle(4)])
-    await checker.check(market_id, T0, DAY)
+    await checker.check(market_id, DAY)
     [gap] = await _anomalies(container)
     async with container.session_factory.begin() as session:
         await session.execute(text("DELETE FROM candles WHERE market_id = :m AND open_time = :t"), {"m": market_id, "t": T0})

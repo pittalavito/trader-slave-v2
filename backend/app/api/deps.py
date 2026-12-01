@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.container import Container
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import Role
-from app.modules.users.models import User
-from app.modules.users.service import UserService
+from app.modules.users.repositories.models.tables import User
+from app.modules.users.services.user_service import UserService
 
 # httpOnly cookie that carries the access token: the browser sends it, page scripts cannot read it.
 ACCESS_COOKIE = "access_token"

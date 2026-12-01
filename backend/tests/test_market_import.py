@@ -7,8 +7,8 @@ from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.types import MarketType, Symbol
 from app.engine.models import Candle, Funding
-from app.modules.market.models import AnomalyKind, CandleRecord, DataAnomaly, FundingRate
-from app.modules.market.service import MarketImporter
+from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, DataAnomaly, FundingRate
+from app.modules.market.services.import_service import MarketImporter
 
 BTC = Symbol("BTC", "USDT")
 JAN = datetime(2026, 1, 1, tzinfo=UTC)

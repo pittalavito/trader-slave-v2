@@ -10,8 +10,8 @@ from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.errors import AppError
 from app.core.security import Role
-from app.modules.users.models import User
-from app.modules.users.service import UserService
+from app.modules.users.repositories.models.tables import User
+from app.modules.users.services.user_service import UserService
 
 PASSWORD = "password-lunga-di-prova"
 
