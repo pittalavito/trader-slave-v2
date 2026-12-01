@@ -336,6 +336,10 @@ window.ROADMAP = {
         { it: "Registro di chi fa cosa (accessi, modifiche, comandi al motore)", en: "Audit log of who does what (logins, changes, engine commands)" },
         { it: "Backup cifrati e prova di ripristino", en: "Encrypted backups and a restore test" },
         { it: "Controllo automatico delle dipendenze con vulnerabilità note", en: "Automatic check for dependencies with known vulnerabilities" },
+        { it: "Login a tempo costante: oggi un'email inesistente risponde prima di una password sbagliata, e dal tempo si capisce quali account esistono", en: "Constant-time login: today an unknown email answers faster than a wrong password, so timing reveals which accounts exist" },
+        { it: "Il logout invalida davvero il token (per esempio una versione del token sull'utente), anche dopo un cambio password", en: "Logout really invalidates the token (for example a token version on the user), also after a password change" },
+        { it: "Uvicorn dietro Caddy: impostare forwarded-allow-ips, così l'API vede l'IP vero del client (serve al limite di tentativi)", en: "Uvicorn behind Caddy: set forwarded-allow-ips so the API sees the real client IP (needed by the login rate limit)" },
+        { it: "Accettare x-request-id solo se è un id corto, e togliere l'ambiente dalla risposta pubblica di /health", en: "Accept x-request-id only if it is a short id, and remove the environment from the public /health response" },
         { it: "Chiudere i punti di sicurezza annotati durante lo sviluppo", en: "Close the security items noted during development" }
       ],
       exit: {
@@ -415,6 +419,11 @@ window.ROADMAP = {
 
   // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
   history: [
+    { date: "2026-12-01", pr: 33, phase: 0, it: "Backend pulito: in ogni modulo repository (tutte le query) e service (solo logica) separati", en: "Clean backend: every module splits repositories (all queries) and services (logic only)" },
+    { date: "2026-11-30", pr: 32, phase: 0, it: "Review: tipi espliciti ai bordi (schemi utenti, anomalie, risposte di Binance e Kraken)", en: "Review: explicit types at the edges (user schemas, anomalies, Binance and Kraken responses)" },
+    { date: "2026-11-30", pr: 31, phase: 3, it: "Review: il motore vede solo candele chiuse, niente sguardi sul futuro nel backtest", en: "Review: the engine sees only closed candles, no look-ahead in backtests" },
+    { date: "2026-11-30", pr: 30, phase: 0, it: "Review: leggibilità del backend e cookie sicuro per predefinito", en: "Review: backend readability and secure cookie by default" },
+    { date: "2026-11-30", pr: 29, phase: 3, it: "Review: import che allunga lo storico, controllo dei buchi, limiti del login", en: "Review: import extending the history, gap checks, login limits" },
     { date: "2026-11-30", pr: 28, phase: 0, it: "Nessun nome personale nel repo", en: "No personal names in the repo" },
     { date: "2026-11-30", pr: 27, phase: 0, it: "Roadmap nuova: leggibile da telefono, linea retta e diario", en: "New roadmap: phone-friendly, straight line and log" },
     { date: "2026-11-30", pr: 26, phase: 5, it: "Login dalla UI: pagina di accesso e area protetta", en: "Login from the UI: sign-in page and protected area" },
