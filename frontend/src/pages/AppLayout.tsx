@@ -1,6 +1,6 @@
 import { AppShell, Button, Group, Text } from "@mantine/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Outlet, useNavigate } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { meQuery, useLogout } from "../auth/session";
 import { setLanguage } from "../i18n";
@@ -13,10 +13,29 @@ export function AppLayout() {
   const { data: user } = useSuspenseQuery(meQuery);
 
   return (
-    <AppShell header={{ height: 56 }} padding="md">
+    <AppShell header={{ height: { base: 96, sm: 56 } }} padding="md">
       <AppShell.Header px="md">
-        <Group h="100%" justify="space-between">
-          <Text fw={700}>{t("appName")}</Text>
+        <Group h="100%" justify="space-between" gap={0} py={{ base: 6, sm: 0 }}>
+          <Group gap="xs">
+            <Text fw={700} mr="sm">
+              {t("appName")}
+            </Text>
+            <Button
+              component={Link}
+              to="/"
+              variant="subtle"
+              size="xs"
+              activeOptions={{ exact: true }}
+              activeProps={{ "data-active": true }}
+            >
+              {t("nav.home")}
+            </Button>
+            {user?.role === "admin" && (
+              <Button component={Link} to="/market-data" variant="subtle" size="xs">
+                {t("nav.marketData")}
+              </Button>
+            )}
+          </Group>
           <Group gap="xs">
             <Text size="sm" c="dimmed" visibleFrom="sm">
               {user?.email}

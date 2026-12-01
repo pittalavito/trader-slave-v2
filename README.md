@@ -23,7 +23,7 @@ Struttura, librerie e regole del backend sono in [docs/architettura-backend.md](
 - portafoglio.
 
 Ogni strategia implementa solo il livello del segnale; gli altri sono comuni a tutte.
-In produzione girano quattro servizi Docker: `db` (PostgreSQL), `api`, `worker` (il motore, sempre acceso) e `web` (Caddy con il frontend).
+In produzione girano cinque servizi Docker: `db` (PostgreSQL), `api`, `worker` (il motore, sempre acceso), `jobs` (i lavori lunghi, come il caricamento dei dati di mercato) e `web` (Caddy con il frontend).
 
 ## Sviluppo in locale
 
@@ -47,6 +47,15 @@ uv run pytest                    # usa TEST_DATABASE_URL, di default il database
 ```
 
 Il database di test si crea una volta con `docker compose exec db createdb -U trader trader_test`; se la password non è `trader`, imposta `TEST_DATABASE_URL`.
+
+Per i caricamenti dei dati di mercato avviati dalla pagina admin serve anche il processo dei lavori, in un altro terminale (stesso `DATABASE_URL`):
+
+```bash
+cd backend
+uv run python -m app.jobs_worker # esegue i caricamenti uno alla volta e salva l'avanzamento
+```
+
+Sul PC locale il cookie di accesso funziona su `http://127.0.0.1` e `http://localhost`. Il primo amministratore si crea con `uv run python -m app.cli create-user --email admin@example.com --role admin`; poi la pagina "Dati di mercato" è nel menu in alto.
 
 Frontend, in un altro terminale (le chiamate a `/api` vanno al backend locale):
 

@@ -13,7 +13,72 @@
     "role": "Role: {{role}}",
     "empty": "Portfolios, strategies and backtests will appear here."
   },
-  "roles": { "admin": "administrator", "user": "user", "observer": "observer" },
+  "roles": {
+    "admin": "administrator",
+    "user": "user",
+    "observer": "observer"
+  },
   "logout": "Sign out",
-  "language": "Italiano"
+  "language": "Italiano",
+  "nav": {
+    "home": "Home",
+    "marketData": "Market data"
+  },
+  "market": {
+    "title": "Market data",
+    "intro": "Load the history of 1-minute candles from Binance. The import runs in the background, one month at a time: you can close the page and come back later.",
+    "since": "from {{date}}",
+    "types": {
+      "spot": "spot",
+      "perpetual": "perpetual"
+    },
+    "status": {
+      "pending": "queued",
+      "running": "running",
+      "done": "done",
+      "failed": "failed",
+      "stopped": "stopped"
+    },
+    "form": {
+      "title": "New import",
+      "coins": "Coins",
+      "types": "Markets",
+      "since": "Start date (UTC)",
+      "sinceHint": "Data is loaded from this date up to today. Months already stored are skipped.",
+      "submit": "Start import",
+      "future": "The start date cannot be in the future",
+      "error": "The import could not be started, try again"
+    },
+    "active": {
+      "stop": "Stop",
+      "stopping": "Stopping at the end of the month…",
+      "progress": "Progress",
+      "queued": "Waiting for the imports before this one",
+      "started": "Started {{time}}",
+      "retry": "Attempt {{attempt}} at {{time}} after an error: {{error}}",
+      "months": "{{done}} of {{total}} months ({{percent}}%)",
+      "candles_one": "{{value}} candle written",
+      "candles_other": "{{value}} candles written"
+    },
+    "summary": {
+      "title": "Stored data",
+      "empty": "No data stored: start the first import.",
+      "market": "Market",
+      "source": "Source",
+      "period": "Period",
+      "candles": "Candles",
+      "gaps": "Gaps to review",
+      "suspicious": "Suspicious to review"
+    },
+    "recent": {
+      "title": "Latest imports",
+      "empty": "No imports yet.",
+      "created": "Started",
+      "request": "What",
+      "status": "Status",
+      "candles": "Candles",
+      "anomalies": "Anomalies",
+      "finished": "Finished"
+    }
+  }
 }

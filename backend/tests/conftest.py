@@ -65,7 +65,7 @@ async def container(settings: Settings, clock: SimulatedClock) -> AsyncIterator[
     c = build_container(settings, clock=clock)
     async with c.db_engine.begin() as conn:
         await conn.execute(
-            text("TRUNCATE users, engine_commands, markets, candles, funding_rates, data_anomalies, market_caps RESTART IDENTITY")
+            text("TRUNCATE users, engine_commands, jobs, markets, candles, funding_rates, data_anomalies, market_caps RESTART IDENTITY")
         )
         # Continuous aggregates keep their materialized rows: empty them too.
         await conn.execute(text("TRUNCATE " + ", ".join(TIMEFRAME_VIEWS.values())))

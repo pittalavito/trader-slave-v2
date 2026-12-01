@@ -49,6 +49,21 @@ services:
       api:
         condition: service_started
 
+  # I lavori lunghi (caricamento dati di mercato, più avanti i backtest): uno alla volta, separati da API e motore.
+  jobs:
+    container_name: trader-slave-jobs
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.jobs_worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trader}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-trader}
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+
   web:
     container_name: trader-slave-web
     build:

@@ -4,6 +4,7 @@ import { meQuery } from "./auth/session";
 import { AppLayout } from "./pages/AppLayout";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MarketDataPage } from "./pages/MarketDataPage";
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet });
 
@@ -28,7 +29,18 @@ const protectedRoute = createRoute({
 
 const homeRoute = createRoute({ getParentRoute: () => protectedRoute, path: "/", component: HomePage });
 
-const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute])]);
+/** Admin-only page: other roles go back to the home. */
+const marketDataRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/market-data",
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(meQuery);
+    if (user?.role !== "admin") throw redirect({ to: "/" });
+  },
+  component: MarketDataPage,
+});
+
+const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute])]);
 
 export function buildRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient } });

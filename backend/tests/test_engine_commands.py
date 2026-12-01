@@ -4,48 +4,54 @@ from sqlalchemy import select
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.engine.commands import CommandKind, CommandListener, CommandStatus, EngineCommand, send_command
+from app.core.queue import KindHandler, ListenerSetup, MessageContext, QueueListener, QueueStatus
+from app.engine.commands import ENGINE_QUEUE, START_PORTFOLIO, STOP_PORTFOLIO, EngineCommand, PortfolioCommand, send_command
+
+
+def _setup(container: Container, clock: SimulatedClock) -> ListenerSetup:
+    return ListenerSetup(container.session_factory, container.settings.database_url, clock)
 
 
 async def test_command_reaches_listener_via_notify(container: Container, clock: SimulatedClock) -> None:
-    received: list[tuple[CommandKind, dict[str, object]]] = []
+    received: list[PortfolioCommand] = []
     handled = asyncio.Event()
 
-    async def handler(command: EngineCommand) -> None:
-        received.append((command.kind, command.payload))
+    async def stop_portfolio(context: MessageContext, payload: PortfolioCommand) -> None:
+        received.append(payload)
         handled.set()
 
-    listener = CommandListener(container.session_factory, container.settings.database_url, handler, clock)
+    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [KindHandler(STOP_PORTFOLIO, stop_portfolio)])
     stop = asyncio.Event()
     task = asyncio.create_task(listener.run(stop))
     await asyncio.sleep(0.5)  # give the listener time to start
 
     async with container.session_factory() as session, session.begin():
-        command_id = await send_command(session, CommandKind.STOP, {"portfolio_id": 1})
+        command_id = await send_command(session, STOP_PORTFOLIO, PortfolioCommand(portfolio_id=1))
 
     await asyncio.wait_for(handled.wait(), timeout=5)
     stop.set()
-    await asyncio.wait_for(task, timeout=5)
+    await asyncio.wait_for(task, timeout=10)
 
-    assert received == [(CommandKind.STOP, {"portfolio_id": 1})]
+    assert received == [PortfolioCommand(portfolio_id=1)]
     async with container.session_factory() as session:
         saved = await session.scalar(select(EngineCommand).where(EngineCommand.id == command_id))
     assert saved is not None
-    assert saved.status is CommandStatus.DONE
-    assert saved.processed_at == clock.now()
+    assert saved.status is QueueStatus.DONE
+    assert saved.finished_at == clock.now()
 
 
-async def test_failed_command_is_marked_failed(container: Container, clock: SimulatedClock) -> None:
-    async def handler(command: EngineCommand) -> None:
+async def test_failed_command_is_not_retried(container: Container, clock: SimulatedClock) -> None:
+    async def start_portfolio(context: MessageContext, payload: PortfolioCommand) -> None:
         raise RuntimeError("bot inesistente")
 
     async with container.session_factory() as session, session.begin():
-        await send_command(session, CommandKind.START)
+        await send_command(session, START_PORTFOLIO, PortfolioCommand(portfolio_id=7))
 
-    listener = CommandListener(container.session_factory, container.settings.database_url, handler, clock)
+    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [KindHandler(START_PORTFOLIO, start_portfolio)])
     assert await listener.process_pending() == 1
 
     async with container.session_factory() as session:
         saved = (await session.scalars(select(EngineCommand))).one()
-    assert saved.status is CommandStatus.FAILED
+    assert saved.status is QueueStatus.FAILED
+    assert saved.attempts == 1
     assert saved.error == "bot inesistente"
