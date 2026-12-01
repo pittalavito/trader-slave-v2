@@ -9,11 +9,17 @@ from app.core.container import Container
 from app.core.errors import DomainError
 from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
-from app.modules.market.repositories.anomaly_details import GapDetails, SuspiciousDetails
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models import AnomalyKind, AnomalyStatus, CandleRecord, DataAnomaly
-from app.modules.market.repositories.records import QualityThresholds
+from app.modules.market.repositories.models.query_params import QualityThresholds
+from app.modules.market.repositories.models.tables import (
+    AnomalyKind,
+    AnomalyStatus,
+    CandleRecord,
+    DataAnomaly,
+    GapDetails,
+    SuspiciousDetails,
+)
 from app.modules.market.services.quality_service import QualityChecker
 
 BTC = Symbol("BTC", "USDT")

@@ -7,7 +7,7 @@ from app.core.errors import AuthenticationError, DomainError, ValidationError
 from app.core.observability import observed
 from app.core.security import PasswordHasher, Role
 from app.core.types import UserId
-from app.modules.users.repositories.models import User
+from app.modules.users.repositories.models.tables import User
 from app.modules.users.repositories.user_repository import UserRepository
 from app.modules.users.schemas import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 

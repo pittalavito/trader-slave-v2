@@ -13,8 +13,8 @@ from app.core.observability import observed
 from app.core.types import Period
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
-from app.modules.market.repositories.models import AnomalyKind, AnomalyStatus, DataAnomaly
-from app.modules.market.repositories.records import QualityThresholds
+from app.modules.market.repositories.models.query_params import QualityThresholds
+from app.modules.market.repositories.models.tables import AnomalyKind, AnomalyStatus, DataAnomaly
 
 
 class QualityChecker:

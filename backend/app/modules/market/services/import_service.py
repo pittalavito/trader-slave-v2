@@ -10,12 +10,11 @@ from app.core.errors import ValidationError
 from app.core.observability import observed
 from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
-from app.modules.market.repositories.anomaly_details import CorrectedDetails, PriceTexts
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository, price_values
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models import AnomalyKind, CandleRecord, DataAnomaly
+from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, CorrectedDetails, DataAnomaly, PriceTexts
 
 
 class MarketImporter:

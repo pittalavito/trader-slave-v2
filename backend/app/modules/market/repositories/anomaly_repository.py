@@ -10,8 +10,8 @@ from sqlalchemy import CursorResult, TextClause, text
 
 from app.core.types import Period
 from app.db.repository import Repository
-from app.modules.market.repositories.models import DataAnomaly
-from app.modules.market.repositories.records import QualityThresholds
+from app.modules.market.repositories.models.query_params import QualityThresholds
+from app.modules.market.repositories.models.tables import DataAnomaly
 
 # Missing minutes between two consecutive stored candles (details: `GapDetails`). The window also takes the last candle before
 # `start`, so a gap that crosses the start of the period is found too. A gap already recorded is not added again.

@@ -25,8 +25,8 @@ from app.core.observability import configure_observability
 from app.core.runtime import run_async
 from app.core.security import Role
 from app.core.types import MarketType, Period, Symbol
-from app.modules.market.repositories.models import AnomalyStatus
-from app.modules.market.repositories.records import QualityThresholds
+from app.modules.market.repositories.models.query_params import QualityThresholds
+from app.modules.market.repositories.models.tables import AnomalyStatus
 from app.modules.market.services.import_service import MarketImporter
 from app.modules.market.services.quality_service import QualityChecker
 from app.modules.market.services.reader_service import MarketDataReader

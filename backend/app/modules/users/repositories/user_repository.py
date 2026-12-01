@@ -1,7 +1,7 @@
 """Queries of the `users` table."""
 
 from app.db.repository import Repository
-from app.modules.users.repositories.models import User
+from app.modules.users.repositories.models.tables import User
 
 
 class UserRepository(Repository[User]):

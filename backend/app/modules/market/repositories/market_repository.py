@@ -6,8 +6,8 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.errors import DomainError, NotFoundError
 from app.core.types import MarketRef, MarketType
 from app.db.repository import Repository
-from app.modules.market.repositories.models import Market
-from app.modules.market.repositories.records import MarketSummary
+from app.modules.market.repositories.models.query_results import MarketSummary
+from app.modules.market.repositories.models.tables import Market
 
 # Period and candle count per market, with the anomalies still to review. Hand-written SQL: a lateral join
 # over the candles hypertable reads clearer than its SQLAlchemy translation.

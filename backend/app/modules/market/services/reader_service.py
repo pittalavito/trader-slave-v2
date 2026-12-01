@@ -10,7 +10,7 @@ from app.engine.models import Candle, Funding
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.records import MarketSummary
+from app.modules.market.repositories.models.query_results import MarketSummary
 
 # Candles read per query: one month of 1-minute candles is about 43,000 rows.
 DEFAULT_BLOCK = timedelta(days=30)

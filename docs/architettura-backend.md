@@ -77,14 +77,18 @@ Ogni modulo in `modules/` ha la stessa forma, con le responsabilità separate:
 modules/market/
 ├── schemas.py            dati in entrata e uscita da API e service (quando servono)
 ├── repositories/         tutto quello che tocca il database
-│   ├── models.py         le tabelle
-│   ├── records.py        forme che non sono tabelle: parametri e risultati delle query
+│   ├── models/
+│   │   ├── tables.py         le tabelle, con la forma delle loro colonne JSON
+│   │   ├── query_params.py   parametri delle query che non sono semplici valori
+│   │   └── query_results.py  risultati delle query che non sono una tabella
 │   └── *_repository.py   tutte le query, un repository per tabella
 └── services/
     └── *_service.py      solo logica, nessuna query
 ```
 
-I service usano i repository; i repository non usano mai i service né `schemas.py`. Gli endpoint in `api/` e i comandi della CLI chiamano solo i service.
+I service usano i repository; i repository non usano mai i service né `schemas.py`.
+
+I file di `models/` hanno sempre questi nomi in ogni modulo e si creano solo quando servono. Gli endpoint in `api/` e i comandi della CLI chiamano solo i service.
 
 Ogni repository eredita `Repository[Modello]` (`app/db/repository.py`), che dà già `get`, `get_one`, `find_one`, `find_all` (filtri per uguaglianza, ordine, limite), `count`, `add` e `add_all`, senza scrivere SQL. Il repository aggiunge solo le query sue; quelle complesse (finestre su milioni di candele) restano SQL scritto a mano dentro il repository. Il repository lavora nella sessione che riceve: è il service a decidere dove inizia e finisce la transazione, così più repository scrivono nella stessa.
 

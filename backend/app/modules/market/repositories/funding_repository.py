@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.types import Period, Symbol
 from app.db.repository import Repository
 from app.engine.models import Funding
-from app.modules.market.repositories.models import FundingRate
+from app.modules.market.repositories.models.tables import FundingRate
 
 
 class FundingRepository(Repository[FundingRate]):

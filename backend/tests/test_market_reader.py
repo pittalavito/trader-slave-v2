@@ -13,7 +13,7 @@ from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models import AnomalyKind, DataAnomaly
+from app.modules.market.repositories.models.tables import AnomalyKind, DataAnomaly
 from app.modules.market.services.reader_service import MarketDataReader, complete_candles
 
 BTC = Symbol("BTC", "USDT")

@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
 from app.engine.models import Candle
-from app.modules.market.repositories.models import CandleRecord
+from app.modules.market.repositories.models.tables import CandleRecord
 
 # Continuous aggregates of migration 0003, one per derived timeframe.
 TIMEFRAME_VIEWS = {tf: f"candles_{tf.value}" for tf in Timeframe if tf is not Timeframe.M1}
