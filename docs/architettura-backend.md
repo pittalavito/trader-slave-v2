@@ -22,7 +22,7 @@ Questo documento fissa struttura e librerie del backend. Ogni fase della [roadma
 | Accesso al database | **SQLAlchemy 2** (asincrono) + **psycopg 3** | Standard di fatto, già nello scheletro | SQLModel, Tortoise |
 | Migrazioni | **Alembic** | Ogni modifica alle tabelle è un file versionato | |
 | API | **FastAPI** + **Pydantic v2** + pydantic-settings | Già nello scheletro; asincrona, documentazione automatica dell'API | Django |
-| Comandi API → motore | **Tabella di comandi + LISTEN/NOTIFY di Postgres** ✅ | Il comando arriva in meno di un secondo e resta salvato anche se il motore si riavvia; nessun servizio in più | Redis; API HTTP nel motore |
+| Comandi API → motore e lavori lunghi | **Code salvate su Postgres: una tabella per coda + LISTEN/NOTIFY** ✅ | Il messaggio arriva in meno di un secondo e resta salvato anche se chi lo esegue si riavvia; nessun servizio in più. Base comune in `app/core/queue/` (vedi "Code ed eventi") | Redis; API HTTP nel motore; tabella unica per tutti gli eventi |
 | Kraken | **ccxt** (`krakenfutures`) ✅ | Dati, ordini e WebSocket già pronti; firme, limiti e riconnessioni gestiti dalla libreria | Client scritto da noi; python-kraken-sdk |
 | Solana | **Da decidere** ⏸ | Si sceglie all'inizio della fase "Soldi veri: strategia A". Per ora `clients/solana` è solo l'interfaccia | Jupiter + solders; DEX diretto; servizio esterno |
 | Login e ruoli | **JWT nostro** (pyjwt) + password **argon2** (pwdlib) ✅ | Poco codice, nessun servizio esterno; i ruoli stanno nel database | fastapi-users; Auth0/Keycloak |
@@ -46,6 +46,7 @@ backend/
 ├── app/
 │   ├── main.py               avvio dell'API
 │   ├── worker.py             avvio del motore
+│   ├── jobs_worker.py        avvio del processo dei lavori lunghi (caricamenti, poi backtest)
 │   ├── core/                 la parte comune a tutto il resto (vedi sotto)
 │   │   ├── config.py         configurazione da .env (Pydantic)
 │   │   ├── observability.py  decoratore @observed, log e tracce
@@ -53,6 +54,7 @@ backend/
 │   │   ├── types.py          Money, Symbol, Timeframe, id per entità
 │   │   ├── clock.py          orologio vero e orologio del backtest
 │   │   ├── security.py       JWT, password, cifratura dei segreti
+│   │   ├── queue/            base comune delle code salvate (sender, listener, colonne)
 │   │   └── container.py      assemblaggio dei componenti per API e motore
 │   ├── db/                   connessione e classe base dei modelli
 │   ├── api/                  endpoint HTTP, uno per area, solo traduzione richiesta/risposta
@@ -60,6 +62,7 @@ backend/
 │   │   ├── users/            utenti, ruoli, inviti degli osservatori
 │   │   ├── portfolios/       portafogli, strategie attive, limiti di rischio, operazioni
 │   │   ├── market/           candele, simboli, aggiornamento dei dati
+│   │   ├── jobs/             coda dei lavori lunghi: invio, elenco, stop
 │   │   ├── strategies/       le strategie (livello segnale), una per file
 │   │   ├── backtest/         esecuzione e report dei backtest
 │   │   └── notifications/    Telegram
@@ -134,6 +137,20 @@ Un solo gestore nell'API le traduce in risposte; il decoratore `@observed` le re
 - Un unico punto, `core/container.py`, assembla i componenti veri per API e motore; il backtest e i test assemblano quelli simulati.
 - `Depends` di FastAPI si usa solo negli endpoint, per prendere i servizi dal container e l'utente autenticato.
 
+### Code ed eventi ✅
+
+Decise il 1° dicembre 2026, un punto alla volta.
+
+- **Una coda salvata per tipo**, ognuna con la sua tabella e il suo canale NOTIFY (con lo stesso nome della tabella): `engine_commands` per i comandi al motore, `jobs` per i lavori lunghi, altre più avanti.
+- **Base comune in `app/core/queue/`**:
+  - `queue_table.py`: le colonne di ogni coda (`QueueMessage`: tipo, dati, stato, tentativi, attesa, date, errore) e due aggiunte opzionali, `HasProgress` (fatti/totale, etichetta, contatori) e `Stoppable` (stop richiesto). Ogni coda include solo quelle che le servono.
+  - `sender.py`: `QueueSender` salva il messaggio e manda NOTIFY nella transazione di chi scrive; chi ascolta lo vede solo dopo il commit.
+  - `listener.py`: `QueueListener` ascolta, prende un messaggio alla volta (`SKIP LOCKED`), lo esegue fuori da transazioni lunghe, lo chiude come fatto, fermato, da riprovare o fallito. All'avvio rimette in coda i messaggi rimasti "in corso" per un riavvio.
+  - `context.py`: il `MessageContext` che riceve chi esegue, con `report_progress` e `check_stop`.
+- **Ogni tipo di messaggio ha un modello Pydantic** (`MessageKind("market_import", MarketImportRequest)`), controllato all'invio e alla lettura; il listener riceve la lista tipo → funzione (`KindHandler`). Niente dizionari liberi.
+- **Tentativi scelti coda per coda** (`RetryPolicy`): comandi al motore 1 tentativo, lavori 3 con attesa che raddoppia (30 s, 60 s). Dopo l'ultimo il messaggio resta "fallito" con l'errore e si rilancia a mano.
+- Stati: `pending`, `running`, `done`, `failed`, `stopped`.
+
 ## Come gira
 
 - **API** (`uvicorn app.main:app`): autenticazione, gestione di portafogli e strategie, lancio dei backtest, lettura di risultati e registro.
@@ -142,7 +159,7 @@ Un solo gestore nell'API le traduce in risposte; il decoratore `@observed` le re
   2. per ogni strategia attiva, alla chiusura della candela del suo blocco, esegue un ciclo dei sei livelli;
   3. ascolta i comandi dall'API (avvia, ferma, emergenza);
   4. controlla le connessioni e segnala dati fermi.
-- **Backtest**: girano nel motore come lavori in coda, così l'API resta veloce anche con backtest lunghi.
+- **Lavori lunghi** (`python -m app.jobs_worker`): processo a parte, uno alla volta, sulla coda `jobs`. Oggi fa il caricamento dei dati di mercato avviato dalla pagina admin (avanzamento mese per mese, stop a fine mese, verifiche di qualità alla fine); più avanti farà i backtest. Così l'API e il motore restano veloci.
 
 ## Da decidere più avanti
 

@@ -7,20 +7,22 @@ close of every candle.
 
 import asyncio
 import contextlib
-import signal
+
+from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
-from app.core.runtime import run_async
-from app.engine.commands import CommandListener, EngineCommand
+from app.core.queue import KindHandler, ListenerSetup, MessageContext, QueueListener
+from app.core.runtime import run_async, stop_event_on_signals
+from app.engine.commands import ALL_COMMANDS, ENGINE_QUEUE
 
 log = get_logger("worker")
 
 
-async def handle_command(command: EngineCommand) -> None:
-    # Bots arrive in later phases: for now the command is only logged.
-    log.info("engine.command_received", command_id=command.id, kind=command.kind.value, payload=command.payload)
+async def log_command(context: MessageContext, payload: BaseModel) -> None:
+    # Bots arrive in later phases: for now every command is only logged.
+    log.info("engine.command_received", command_id=context.message_id, payload=payload.model_dump(mode="json"))
 
 
 async def heartbeat(container: Container, stop: asyncio.Event) -> None:
@@ -35,16 +37,9 @@ async def main() -> None:
     settings = get_settings()
     configure_observability(level=settings.log_level, json_logs=settings.is_production, otel_console=settings.otel_console)
     container = build_container(settings)
-    stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        try:
-            loop.add_signal_handler(sig, stop.set)
-        except NotImplementedError:
-            # Windows has no add_signal_handler: fall back to a plain signal handler.
-            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
-
-    listener = CommandListener(container.session_factory, settings.database_url, handle_command, container.clock)
+    stop = stop_event_on_signals()
+    setup = ListenerSetup(container.session_factory, settings.database_url, container.clock)
+    listener = QueueListener(setup, ENGINE_QUEUE, [KindHandler(kind, log_command) for kind in ALL_COMMANDS])
     log.info("engine.started", tick_seconds=settings.engine_tick_seconds)
     try:
         await asyncio.gather(listener.run(stop), heartbeat(container, stop))

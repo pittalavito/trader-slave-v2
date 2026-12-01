@@ -75,6 +75,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/market/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_market_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Imports
+         * @description The latest imports, newest first: waiting, running and finished.
+         */
+        get: operations["recent_imports_market_imports_get"];
+        put?: never;
+        /**
+         * Start Import
+         * @description Queues an import; it starts when the jobs before it are finished.
+         */
+        post: operations["start_import_market_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/imports/{job_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Import
+         * @description Stops an import: a waiting one at once, a running one at the end of the month it is importing.
+         */
+        post: operations["stop_import_market_imports__job_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -84,6 +145,48 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * ImportCoin
+         * @enum {string}
+         */
+        ImportCoin: "SOL" | "BTC" | "ETH";
+        /**
+         * ImportJobOut
+         * @description One market import as the page sees it: request, status, progress and result.
+         */
+        ImportJobOut: {
+            /** Id */
+            id: number;
+            status: components["schemas"]["QueueStatus"];
+            request: components["schemas"]["MarketImportRequest"];
+            /** Attempts */
+            attempts: number;
+            /** Is Stop Requested */
+            is_stop_requested: boolean;
+            /** Progress Done */
+            progress_done: number;
+            /** Progress Total */
+            progress_total: number;
+            /** Progress Label */
+            progress_label: string | null;
+            /** Candles Written */
+            candles_written: number;
+            /** Anomalies Found */
+            anomalies_found: number | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Retry At */
+            retry_at: string | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -91,6 +194,55 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * MarketImportRequest
+         * @description What to import: coins, spot and/or perpetual, from which day (UTC) up to now.
+         */
+        MarketImportRequest: {
+            /** Coins */
+            coins: components["schemas"]["ImportCoin"][];
+            /** Market Types */
+            market_types: components["schemas"]["MarketType"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+        };
+        /**
+         * MarketSummaryOut
+         * @description What is stored for one market: period, candles and anomalies still waiting for a decision.
+         */
+        MarketSummaryOut: {
+            /** Market Id */
+            market_id: number;
+            /** Source */
+            source: string;
+            market_type: components["schemas"]["MarketType"];
+            /** Symbol */
+            symbol: string;
+            /** First Time */
+            first_time: string | null;
+            /** Last Time */
+            last_time: string | null;
+            /** Candles */
+            candles: number;
+            /** Gaps To Review */
+            gaps_to_review: number;
+            /** Suspicious To Review */
+            suspicious_to_review: number;
+        };
+        /**
+         * MarketType
+         * @description Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding.
+         * @enum {string}
+         */
+        MarketType: "spot" | "perpetual";
+        /**
+         * QueueStatus
+         * @enum {string}
+         */
+        QueueStatus: "pending" | "running" | "done" | "failed" | "stopped";
         /**
          * Role
          * @enum {string}
@@ -216,6 +368,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
+    summary_market_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketSummaryOut"][];
+                };
+            };
+        };
+    };
+    recent_imports_market_imports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"][];
+                };
+            };
+        };
+    };
+    start_import_market_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_import_market_imports__job_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

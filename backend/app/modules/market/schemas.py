@@ -1,0 +1,110 @@
+"""Data of the market area that enters or leaves the API (and the payload of the market import job)."""
+
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.core.queue import QueueStatus
+from app.core.types import MarketType, Symbol
+from app.modules.jobs.repositories.models.tables import Job
+from app.modules.market.repositories.models.query_results import MarketSummary
+
+IMPORT_QUOTE = "USDT"  # every imported pair is quoted in USDT, e.g. BTC/USDT
+OLDEST_IMPORT_DATE = date(2017, 1, 1)  # Binance has no data before 2017
+CANDLES_WRITTEN = "candles_written"  # names of the counters of an import job
+ANOMALIES_FOUND = "anomalies_found"
+
+
+class ImportCoin(StrEnum):
+    SOL = "SOL"
+    BTC = "BTC"
+    ETH = "ETH"
+
+    @property
+    def symbol(self) -> Symbol:
+        return Symbol(self.value, IMPORT_QUOTE)
+
+
+class MarketImportRequest(BaseModel):
+    """What to import: coins, spot and/or perpetual, from which day (UTC) up to now."""
+
+    model_config = ConfigDict(frozen=True)
+
+    coins: list[ImportCoin] = Field(min_length=1)
+    market_types: list[MarketType] = Field(min_length=1)
+    since: date = Field(ge=OLDEST_IMPORT_DATE)
+
+    @model_validator(mode="after")
+    def _no_duplicates(self) -> Self:
+        if len(set(self.coins)) != len(self.coins) or len(set(self.market_types)) != len(self.market_types):
+            raise ValueError("coins and market_types must not repeat")
+        return self
+
+    def markets(self) -> list[tuple[Symbol, MarketType]]:
+        """Every (pair, market type) to import, in a stable order."""
+        return [(coin.symbol, market_type) for coin in self.coins for market_type in self.market_types]
+
+
+class ImportJobOut(BaseModel):
+    """One market import as the page sees it: request, status, progress and result."""
+
+    model_config = ConfigDict(strict=True)
+
+    id: int
+    status: QueueStatus
+    request: MarketImportRequest
+    attempts: int
+    is_stop_requested: bool
+    progress_done: int
+    progress_total: int
+    progress_label: str | None
+    candles_written: int
+    anomalies_found: int | None  # known only when the import ends with the quality checks
+    error: str | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    retry_at: datetime | None  # set while waiting for a new attempt after a failure
+
+    @classmethod
+    def from_job(cls, job: Job) -> Self:
+        counts = job.progress_counts or {}
+        return cls(
+            id=job.id,
+            status=job.status,
+            request=MarketImportRequest.model_validate(job.payload),
+            attempts=job.attempts,
+            is_stop_requested=job.stop_requested,
+            progress_done=job.progress_done,
+            progress_total=job.progress_total,
+            progress_label=job.progress_label,
+            candles_written=counts.get(CANDLES_WRITTEN, 0),
+            anomalies_found=counts.get(ANOMALIES_FOUND),
+            error=job.error,
+            created_at=job.created_at,
+            started_at=job.started_at,
+            finished_at=job.finished_at,
+            retry_at=job.run_after,
+        )
+
+
+class MarketSummaryOut(BaseModel):
+    """What is stored for one market: period, candles and anomalies still waiting for a decision."""
+
+    model_config = ConfigDict(strict=True, from_attributes=True)
+
+    market_id: int
+    source: str
+    market_type: MarketType
+    symbol: str
+    first_time: datetime | None
+    last_time: datetime | None
+    candles: int
+    gaps_to_review: int
+    suspicious_to_review: int
+
+    @classmethod
+    def from_summary(cls, summary: MarketSummary) -> Self:
+        return cls.model_validate(summary)

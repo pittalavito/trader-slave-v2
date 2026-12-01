@@ -13,7 +13,72 @@
     "role": "Ruolo: {{role}}",
     "empty": "Qui arriveranno portafogli, strategie e backtest."
   },
-  "roles": { "admin": "amministratore", "user": "utente", "observer": "osservatore" },
+  "roles": {
+    "admin": "amministratore",
+    "user": "utente",
+    "observer": "osservatore"
+  },
   "logout": "Esci",
-  "language": "English"
+  "language": "English",
+  "nav": {
+    "home": "Home",
+    "marketData": "Dati di mercato"
+  },
+  "market": {
+    "title": "Dati di mercato",
+    "intro": "Carica lo storico delle candele da 1 minuto da Binance. Il caricamento gira in sottofondo, un mese alla volta: puoi chiudere la pagina e tornare dopo.",
+    "since": "dal {{date}}",
+    "types": {
+      "spot": "spot",
+      "perpetual": "perpetui"
+    },
+    "status": {
+      "pending": "in coda",
+      "running": "in corso",
+      "done": "finito",
+      "failed": "errore",
+      "stopped": "fermato"
+    },
+    "form": {
+      "title": "Nuovo caricamento",
+      "coins": "Token",
+      "types": "Mercati",
+      "since": "Data di inizio (UTC)",
+      "sinceHint": "Si carica da questa data fino a oggi. I mesi già salvati vengono saltati.",
+      "submit": "Avvia caricamento",
+      "future": "La data di inizio non può essere nel futuro",
+      "error": "Non è stato possibile avviare il caricamento, riprova"
+    },
+    "active": {
+      "stop": "Ferma",
+      "stopping": "Si ferma a fine mese…",
+      "progress": "Avanzamento",
+      "queued": "In attesa che finiscano i caricamenti prima di questo",
+      "started": "Iniziato {{time}}",
+      "retry": "Tentativo {{attempt}} alle {{time}} dopo un errore: {{error}}",
+      "months": "{{done}} mesi su {{total}} ({{percent}}%)",
+      "candles_one": "{{value}} candela scritta",
+      "candles_other": "{{value}} candele scritte"
+    },
+    "summary": {
+      "title": "Dati salvati",
+      "empty": "Nessun dato salvato: avvia il primo caricamento.",
+      "market": "Mercato",
+      "source": "Fonte",
+      "period": "Periodo",
+      "candles": "Candele",
+      "gaps": "Buchi da rivedere",
+      "suspicious": "Sospette da rivedere"
+    },
+    "recent": {
+      "title": "Ultimi caricamenti",
+      "empty": "Nessun caricamento ancora.",
+      "created": "Avviato",
+      "request": "Cosa",
+      "status": "Stato",
+      "candles": "Candele",
+      "anomalies": "Anomalie",
+      "finished": "Finito"
+    }
+  }
 }

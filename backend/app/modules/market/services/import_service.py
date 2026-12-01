@@ -1,5 +1,7 @@
 """Import of the market data history into the database, one month at a time."""
 
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -15,6 +17,15 @@ from app.modules.market.repositories.candle_repository import CandleRepository, 
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, CorrectedDetails, DataAnomaly, PriceTexts
+
+
+@dataclass(frozen=True, slots=True)
+class ImportedMonth:
+    """One month saved: its first moment (UTC) and how many candles were written."""
+
+    market_id: int
+    month: datetime
+    candles: int
 
 
 class MarketImporter:
@@ -38,7 +49,7 @@ class MarketImporter:
 
     @observed(name="market.import_history", fields=["symbol", "market_type", "start", "end"])
     async def import_history(self, symbol: Symbol, market_type: MarketType, start: datetime, end: datetime | None = None) -> int:
-        """Imports the period [start, end) month by month.
+        """Imports the period [start, end) month by month, then refreshes the derived timeframes.
 
         Args:
             symbol: The pair, e.g. BTC/USDT.
@@ -52,19 +63,44 @@ class MarketImporter:
         Raises:
             ExternalServiceError: The archive or the API failed.
         """
+        written = 0
+        async for month in self.import_months(symbol, market_type, start, end):
+            written += month.candles
+        await self.refresh_timeframes(Period(start, min(end or self._clock.now(), self._clock.now())))
+        return written
+
+    async def import_months(
+        self, symbol: Symbol, market_type: MarketType, start: datetime, end: datetime | None = None
+    ) -> AsyncIterator[ImportedMonth]:
+        """Like `import_history`, but yields after each month saved and does not refresh the derived timeframes.
+
+        Whoever stops in the middle (e.g. a job stopped on request) must call `refresh_timeframes` itself.
+        Months already stored are skipped, except the last one (it may be incomplete).
+        """
         now = self._clock.now()
         period = Period(start, min(end or now, now))
         market = MarketRef(self._archive.source, market_type, symbol)
         market_id, month = await self._prepare(market, period)
-        written = 0
         while month < period.end:
             month_end = _next_month(month)
             month_period = Period(max(month, period.start), min(month_end, period.end))
-            written += await self._import_month(market_id, market, month_period, is_closed=month_end <= now)
+            written = await self._import_month(market_id, market, month_period, is_closed=month_end <= now)
+            yield ImportedMonth(market_id=market_id, month=month, candles=written)
             month = month_end
+
+    async def refresh_timeframes(self, period: Period) -> None:
+        """Recomputes the derived timeframes (3m ... 1d) of the period from the 1-minute candles."""
         async with self._session_factory() as session:
             await CandleRepository(session).refresh_timeframes(period)
-        return written
+
+    async def market_id(self, symbol: Symbol, market_type: MarketType) -> int:
+        """Id of a market of this source.
+
+        Raises:
+            NotFoundError: The market was never imported.
+        """
+        async with self._session_factory() as session:
+            return await MarketRepository(session).get_id(MarketRef(self._archive.source, market_type, symbol))
 
     async def _prepare(self, market: MarketRef, period: Period) -> tuple[int, datetime]:
         """Creates the market if needed; returns its id and the first month to import."""

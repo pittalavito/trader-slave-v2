@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request, Response
 from app.api.auth import router as auth_router
 from app.api.errors import install_error_handlers
 from app.api.health import router as health_router
+from app.api.market import router as market_router
 from app.core.config import Settings, get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, correlation_scope
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
 
     app.include_router(health_router)
     app.include_router(auth_router)
+    app.include_router(market_router)
     return app
 
 

@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.container import Container
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import Role
+from app.modules.jobs.services.job_service import JobService
+from app.modules.market.services.reader_service import MarketDataReader
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.services.user_service import UserService
 
@@ -61,3 +63,17 @@ def require_role(*roles: Role) -> Any:
         return user
 
     return Depends(check)
+
+
+def get_jobs(container: ContainerDep) -> JobService:
+    return JobService(container.session_factory, container.clock)
+
+
+JobsDep = Annotated[JobService, Depends(get_jobs)]
+
+
+def get_market_reader(container: ContainerDep) -> MarketDataReader:
+    return MarketDataReader(container.session_factory)
+
+
+MarketReaderDep = Annotated[MarketDataReader, Depends(get_market_reader)]
