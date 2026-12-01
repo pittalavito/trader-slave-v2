@@ -21,7 +21,7 @@ from app.core.clock import SimulatedClock
 from app.core.config import Settings
 from app.core.container import Container, build_container
 from app.main import create_app
-from app.modules.market.repository import TIMEFRAME_VIEWS
+from app.modules.market.repositories.candle_repository import TIMEFRAME_VIEWS
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://trader:trader@127.0.0.1:5432/trader_test")
 START = datetime(2026, 1, 1, tzinfo=UTC)

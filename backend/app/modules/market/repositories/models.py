@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.types import MarketType
 from app.db.base import Base, TimestampMixin
-from app.modules.market.schemas import AnomalyDetails
+from app.modules.market.repositories.anomaly_details import AnomalyDetails
 
 
 class AnomalyKind(StrEnum):

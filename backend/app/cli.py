@@ -15,7 +15,6 @@ from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
 
 import httpx
-from sqlalchemy import select
 
 from app.clients.binance.api import BinanceApi
 from app.clients.binance.archive import BinanceArchive
@@ -25,12 +24,13 @@ from app.core.errors import AppError
 from app.core.observability import configure_observability
 from app.core.runtime import run_async
 from app.core.security import Role
-from app.core.types import MarketType, Symbol
-from app.modules.market.models import AnomalyStatus, DataAnomaly
-from app.modules.market.quality import QualityChecker
-from app.modules.market.reader import MarketDataReader
-from app.modules.market.service import MarketImporter
-from app.modules.users.service import UserService
+from app.core.types import MarketType, Period, Symbol
+from app.modules.market.repositories.models import AnomalyStatus
+from app.modules.market.repositories.records import QualityThresholds
+from app.modules.market.services.import_service import MarketImporter
+from app.modules.market.services.quality_service import QualityChecker
+from app.modules.market.services.reader_service import MarketDataReader
+from app.modules.users.services.user_service import UserService
 
 DEFAULT_SYMBOLS = ["SOL/USDT", "BTC/USDT", "ETH/USDT"]
 HTTP_TIMEOUT_SECONDS = 60  # one monthly archive file can take a while to download
@@ -64,7 +64,7 @@ async def _import(args: argparse.Namespace, container: Container) -> None:
     for summary in await MarketDataReader(container.session_factory).summary():
         if (summary.source, summary.symbol, summary.market_type) not in imported_markets:
             continue
-        found = await quality.check(summary.market_id, start, container.clock.now())
+        found = await quality.check(summary.market_id, Period(start, container.clock.now()))
         print(f"{summary.symbol} {summary.market_type.value}: {found} new anomalies")
 
 
@@ -97,11 +97,9 @@ async def _summary(_: argparse.Namespace, container: Container) -> None:
 
 
 async def _anomalies(args: argparse.Namespace, container: Container) -> None:
-    query = select(DataAnomaly).where(DataAnomaly.status == AnomalyStatus(args.status)).order_by(DataAnomaly.start_time)
-    async with container.session_factory() as session:
-        for anomaly in await session.scalars(query.limit(args.limit)):
-            period = f"{anomaly.start_time:%Y-%m-%d %H:%M} -> {anomaly.end_time:%H:%M}"
-            print(f"#{anomaly.id} market {anomaly.market_id} {anomaly.kind.value} {period} {anomaly.details}")
+    for anomaly in await _quality_checker(container).list_anomalies(AnomalyStatus(args.status), args.limit):
+        period = f"{anomaly.start_time:%Y-%m-%d %H:%M} -> {anomaly.end_time:%H:%M}"
+        print(f"#{anomaly.id} market {anomaly.market_id} {anomaly.kind.value} {period} {anomaly.details}")
 
 
 async def _decide(args: argparse.Namespace, container: Container) -> None:
@@ -111,7 +109,8 @@ async def _decide(args: argparse.Namespace, container: Container) -> None:
 
 def _quality_checker(container: Container) -> QualityChecker:
     settings = container.settings
-    return QualityChecker(container.session_factory, settings.quality_max_move, settings.quality_max_range)
+    thresholds = QualityThresholds(max_move=settings.quality_max_move, max_range=settings.quality_max_range)
+    return QualityChecker(container.session_factory, thresholds)
 
 
 COMMANDS: dict[str, CommandHandler] = {

@@ -10,9 +10,12 @@ from app.core.errors import ValidationError
 from app.core.observability import observed
 from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
-from app.modules.market.models import AnomalyKind, CandleRecord, DataAnomaly
-from app.modules.market.repository import MarketRepository, price_values, refresh_timeframes
-from app.modules.market.schemas import CorrectedDetails, PriceTexts
+from app.modules.market.repositories.anomaly_details import CorrectedDetails, PriceTexts
+from app.modules.market.repositories.anomaly_repository import AnomalyRepository
+from app.modules.market.repositories.candle_repository import CandleRepository, price_values
+from app.modules.market.repositories.funding_repository import FundingRepository
+from app.modules.market.repositories.market_repository import MarketRepository
+from app.modules.market.repositories.models import AnomalyKind, CandleRecord, DataAnomaly
 
 
 class MarketImporter:
@@ -60,15 +63,15 @@ class MarketImporter:
             month_period = Period(max(month, period.start), min(month_end, period.end))
             written += await self._import_month(market_id, market, month_period, is_closed=month_end <= now)
             month = month_end
-        await refresh_timeframes(self._session_factory, period.start, period.end)
+        async with self._session_factory() as session:
+            await CandleRepository(session).refresh_timeframes(period)
         return written
 
     async def _prepare(self, market: MarketRef, period: Period) -> tuple[int, datetime]:
         """Creates the market if needed; returns its id and the first month to import."""
         async with self._session_factory.begin() as session:
-            repo = MarketRepository(session)
-            market_id = await repo.get_or_create_market(market.source, market.market_type, market.symbol)
-            first, last = await repo.candle_bounds(market_id, period.start, period.end)
+            market_id = await MarketRepository(session).get_or_create(market)
+            first, last = await CandleRepository(session).bounds(market_id, period)
         # Resume from the month of the last stored candle (it may be incomplete), but only if the stored data
         # already starts in the first month of the period: otherwise older months are missing and the period
         # is imported from the start. Months already stored are simply overwritten.
@@ -85,11 +88,11 @@ class MarketImporter:
         is_perpetual = market_type is MarketType.PERPETUAL
         funding = await source.fetch_funding(symbol, period.start, period.end) if is_perpetual else []
         async with self._session_factory.begin() as session:
-            repo = MarketRepository(session)
-            stored = await repo.candles_between(market_id, period.start, period.end)
-            repo.add_anomalies(_corrections(market_id, stored, candles))
-            await repo.upsert_candles(market_id, candles)
-            await repo.upsert_funding(market_id, funding)
+            candle_repository = CandleRepository(session)
+            stored = await candle_repository.stored_between(market_id, period)
+            AnomalyRepository(session).add_all(_corrections(market_id, stored, candles))
+            await candle_repository.upsert(market_id, candles)
+            await FundingRepository(session).upsert(market_id, funding)
         return len(candles)
 
 
@@ -104,21 +107,17 @@ def _corrections(market_id: int, stored: dict[datetime, CandleRecord], candles: 
                     kind=AnomalyKind.CORRECTED,
                     start_time=candle.open_time,
                     end_time=candle.open_time,
-                    details=CorrectedDetails(old=_as_text(old), new=_as_text(candle)),
+                    details=CorrectedDetails(old=_price_texts(old), new=_price_texts(candle)),
                     note="The source returned different values for a stored candle",
                 )
             )
     return anomalies
 
 
-def _as_text(candle: Candle | CandleRecord) -> PriceTexts:
+def _price_texts(candle: Candle | CandleRecord) -> PriceTexts:
     prices = price_values(candle)
     return PriceTexts(
-        open=str(prices["open"]),
-        high=str(prices["high"]),
-        low=str(prices["low"]),
-        close=str(prices["close"]),
-        volume=str(prices["volume"]),
+        open=str(prices["open"]), high=str(prices["high"]), low=str(prices["low"]), close=str(prices["close"]), volume=str(prices["volume"])
     )
 
 

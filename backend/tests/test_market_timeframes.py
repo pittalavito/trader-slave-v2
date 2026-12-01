@@ -4,9 +4,10 @@ from decimal import Decimal
 from sqlalchemy import text
 
 from app.core.container import Container
-from app.core.types import MarketType, Symbol
+from app.core.types import MarketRef, MarketType, Period, Symbol
 from app.engine.models import Candle
-from app.modules.market.repository import MarketRepository, refresh_timeframes
+from app.modules.market.repositories.candle_repository import CandleRepository
+from app.modules.market.repositories.market_repository import MarketRepository
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -19,9 +20,8 @@ async def _store_ten_minutes(container: Container) -> int:
         for i in range(10)
     ]
     async with container.session_factory.begin() as session:
-        repo = MarketRepository(session)
-        market_id = await repo.get_or_create_market("binance", MarketType.SPOT, BTC)
-        await repo.upsert_candles(market_id, candles)
+        market_id = await MarketRepository(session).get_or_create(MarketRef("binance", MarketType.SPOT, BTC))
+        await CandleRepository(session).upsert(market_id, candles)
         await session.execute(text("UPDATE candles SET approximated = true WHERE open_time = :t"), {"t": T0 + timedelta(minutes=7)})
     return market_id
 
@@ -38,7 +38,8 @@ async def _five_minute_candles(container: Container, market_id: int) -> list[tup
 async def test_five_minute_candles_after_refresh(container: Container) -> None:
     market_id = await _store_ten_minutes(container)
 
-    await refresh_timeframes(container.session_factory, T0, T0 + timedelta(days=1))
+    async with container.session_factory() as session:
+        await CandleRepository(session).refresh_timeframes(Period(T0, T0 + timedelta(days=1)))
 
     assert await _five_minute_candles(container, market_id) == [
         (T0, Decimal(100), Decimal(106), Decimal(99), Decimal(105), Decimal(5), False),
