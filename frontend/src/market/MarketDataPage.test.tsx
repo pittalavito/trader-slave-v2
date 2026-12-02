@@ -18,6 +18,9 @@ function job(overrides: Partial<ImportJob>): ImportJob {
     progress_done: 7,
     progress_total: 78,
     progress_label: "SOL/USDT spot 2026-06",
+    market_number: 1,
+    month_number: 7,
+    months_per_market: 13,
     candles_written: 302400,
     anomalies_found: null,
     error: null,
@@ -59,7 +62,7 @@ test("the page shows the running import with its progress, the stored data and t
   renderApp();
 
   expect(await screen.findByRole("heading", { name: "Dati di mercato" })).toBeInTheDocument();
-  expect(screen.getByText("7 mesi su 78 (9%)")).toBeInTheDocument();
+  expect(screen.getByText("Mercato 1 di 6 (SOL/USDT spot) · mese 7 di 13 (2026-06)")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Ferma" })).toBeInTheDocument();
   expect(screen.getByText("Dati salvati")).toBeInTheDocument();
   expect(screen.getAllByText("SOL/USDT spot").length).toBeGreaterThan(0);

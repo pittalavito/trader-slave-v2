@@ -169,6 +169,12 @@ export interface components {
             progress_total: number;
             /** Progress Label */
             progress_label: string | null;
+            /** Market Number */
+            market_number: number | null;
+            /** Month Number */
+            month_number: number | null;
+            /** Months Per Market */
+            months_per_market: number | null;
             /** Candles Written */
             candles_written: number;
             /** Anomalies Found */

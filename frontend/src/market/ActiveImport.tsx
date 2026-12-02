@@ -38,9 +38,9 @@ export function ActiveImport({ job }: { job: ImportJob }) {
           <>
             <Progress value={percent} aria-label={t("market.active.progress")} />
             <Group justify="space-between">
-              <Text size="sm">{t("market.active.months", { done: job.progress_done, total: job.progress_total, percent })}</Text>
+              <Text size="sm">{positionText(job, t)}</Text>
               <Text size="sm" c="dimmed">
-                {job.progress_label} ·{" "}
+                {percent}% ·{" "}
                 {t("market.active.candles", { count: job.candles_written, value: formatNumber(job.candles_written, i18n.language) })}
               </Text>
             </Group>
@@ -49,6 +49,19 @@ export function ActiveImport({ job }: { job: ImportJob }) {
       </Stack>
     </Paper>
   );
+}
+
+/** "Mercato 1 di 2 (BTC/USDT spot) · mese 3 di 7 (2026-03)": markets follow the request order, coins first. */
+function positionText(job: ImportJob, t: ReturnType<typeof useTranslation>["t"]): string {
+  const { market_number: market, month_number: month, months_per_market: months } = job;
+  if (market === null || month === null || months === null) return t("market.active.preparing");
+  const types = job.request.market_types;
+  const coin = job.request.coins[Math.floor((market - 1) / types.length)];
+  const type = types[(market - 1) % types.length];
+  const name = `${coin}/USDT ${t(`market.types.${type}`)}`;
+  const monthLabel = job.progress_label?.split(" ").at(-1) ?? "";
+  const markets = job.request.coins.length * types.length;
+  return t("market.active.position", { market, markets, name, month, months, monthLabel });
 }
 
 function waitingText(job: ImportJob, t: ReturnType<typeof useTranslation>["t"], language: string): string {

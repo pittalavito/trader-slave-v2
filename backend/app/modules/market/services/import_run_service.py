@@ -8,7 +8,14 @@ from app.core.clock import Clock
 from app.core.observability import observed
 from app.core.queue import MessageKind, Progress, RunControl
 from app.core.types import MarketType, Period, Symbol
-from app.modules.market.schemas import ANOMALIES_FOUND, CANDLES_WRITTEN, MarketImportRequest
+from app.modules.market.schemas import (
+    ANOMALIES_FOUND,
+    CANDLES_WRITTEN,
+    MARKET_NUMBER,
+    MONTH_NUMBER,
+    MONTHS_PER_MARKET,
+    MarketImportRequest,
+)
 from app.modules.market.services.import_service import MarketImporter
 from app.modules.market.services.quality_service import QualityChecker
 
@@ -79,9 +86,13 @@ class MarketImportRunner:
         async for month in months:
             written += month.candles
             label = f"{symbol} {market_type.value} {month.month:%Y-%m}"
-            await control.report_progress(
-                Progress(plan.months_done(index, month.month), plan.total_months, label, {CANDLES_WRITTEN: written})
-            )
+            counts = {
+                CANDLES_WRITTEN: written,
+                MARKET_NUMBER: index + 1,
+                MONTH_NUMBER: _months_between(plan.period.start, month.month) + 1,
+                MONTHS_PER_MARKET: plan.months_per_market,
+            }
+            await control.report_progress(Progress(plan.months_done(index, month.month), plan.total_months, label, counts))
             await control.check_stop()
         return written
 

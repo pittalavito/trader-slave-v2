@@ -56,9 +56,10 @@
       "queued": "Waiting for the imports before this one",
       "started": "Started {{time}}",
       "retry": "Attempt {{attempt}} at {{time}} after an error: {{error}}",
-      "months": "{{done}} of {{total}} months ({{percent}}%)",
       "candles_one": "{{value}} candle written",
-      "candles_other": "{{value}} candles written"
+      "candles_other": "{{value}} candles written",
+      "position": "Market {{market}} of {{markets}} ({{name}}) · month {{month}} of {{months}} ({{monthLabel}})",
+      "preparing": "Preparing…"
     },
     "summary": {
       "title": "Stored data",
