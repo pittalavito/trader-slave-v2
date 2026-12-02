@@ -2,10 +2,10 @@
 
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import TypedDict
+from typing import Any, TypedDict
 
+from psycopg import AsyncConnection
 from sqlalchemy import ColumnElement, column, func, select, table, text
-from sqlalchemy.dialects.postgresql import insert
 
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
@@ -16,6 +16,9 @@ from app.modules.market.repositories.models.tables import CandleRecord
 TIMEFRAME_VIEWS = {tf: f"candles_{tf.value}" for tf in Timeframe if tf is not Timeframe.M1}
 
 _UPDATED_COLUMNS = ("open", "high", "low", "close", "volume", "approximated")
+# Columns sent with COPY, in the order of each row written by `_copy_rows`.
+_COPY_COLUMNS = ("market_id", "open_time", "open", "high", "low", "close", "volume", "approximated")
+_UPLOAD_TABLE = "candles_upload"  # temporary table of one upsert, dropped at the end of the transaction
 # Columns of the candles table and of its views, in the order of the Candle fields (after the symbol).
 _CANDLE_FIELDS = ("open_time", "open", "high", "low", "close", "volume", "approximated")
 
@@ -50,14 +53,34 @@ class CandleRepository(Repository[CandleRecord]):
         return {row.open_time: row for row in rows}
 
     async def upsert(self, market_id: int, candles: list[Candle]) -> None:
-        """Stores the candles; a candle already stored for the same minute is overwritten."""
+        """Stores the candles; a candle already stored for the same minute is overwritten.
+
+        Fast path for a month of candles (about 43,000 rows): COPY into a temporary table, then a single
+        INSERT ... ON CONFLICT into `candles`. Everything stays in the session's transaction.
+        """
         if not candles:
             return
-        stmt = insert(CandleRecord)
-        updated = {name: stmt.excluded[name] for name in _UPDATED_COLUMNS}
-        stmt = stmt.on_conflict_do_update(index_elements=["market_id", "open_time"], set_=updated)
-        rows = [_row(market_id, candle) for candle in candles]
-        await self._session.execute(stmt, rows)
+        await self._session.execute(text(f"DROP TABLE IF EXISTS {_UPLOAD_TABLE}"))
+        await self._session.execute(text(f"CREATE TEMP TABLE {_UPLOAD_TABLE} (LIKE candles INCLUDING DEFAULTS) ON COMMIT DROP"))
+        await self._copy_rows(market_id, candles)
+        updates = ", ".join(f"{name} = EXCLUDED.{name}" for name in _UPDATED_COLUMNS)
+        columns = ", ".join(_COPY_COLUMNS)
+        await self._session.execute(
+            text(
+                f"INSERT INTO candles ({columns}) SELECT {columns} FROM {_UPLOAD_TABLE} "
+                f"ON CONFLICT (market_id, open_time) DO UPDATE SET {updates}"
+            )
+        )
+
+    async def _copy_rows(self, market_id: int, candles: list[Candle]) -> None:
+        """Sends the candles to the upload table with COPY, through the psycopg connection of the session."""
+        connection = await self._session.connection()
+        raw = await connection.get_raw_connection()
+        driver: AsyncConnection[Any] = raw.driver_connection  # type: ignore[assignment]
+        statement = f"COPY {_UPLOAD_TABLE} ({', '.join(_COPY_COLUMNS)}) FROM STDIN"
+        async with driver.cursor() as cursor, cursor.copy(statement) as copy:
+            for candle in candles:
+                await copy.write_row((market_id, candle.open_time, *price_values(candle).values(), candle.approximated))
 
     async def read(self, market_id: int, symbol: Symbol, timeframe: Timeframe, open_times: Period) -> list[Candle]:
         """Candles of the timeframe whose open time falls in `open_times`, in time order."""
@@ -87,10 +110,6 @@ class CandleRepository(Repository[CandleRecord]):
     @staticmethod
     def _in(market_id: int, period: Period) -> tuple[ColumnElement[bool], ...]:
         return CandleRecord.market_id == market_id, CandleRecord.open_time >= period.start, CandleRecord.open_time < period.end
-
-
-def _row(market_id: int, candle: Candle) -> dict[str, object]:
-    return {"market_id": market_id, "open_time": candle.open_time, "approximated": candle.approximated, **price_values(candle)}
 
 
 def _day_start(moment: datetime) -> datetime:
