@@ -72,3 +72,19 @@ def test_login_cookie_is_secure_by_default() -> None:
     from app.core.config import Settings
 
     assert Settings(_env_file=None).cookie_secure is True
+
+
+def test_database_url_is_built_from_postgres_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import Settings
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    settings = Settings(postgres_password="p@ss:word", postgres_host="db", _env_file=None)
+    assert settings.database_url == "postgresql+psycopg://trader:p%40ss%3Aword@db:5432/trader"
+
+
+def test_full_database_url_wins(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import Settings
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    url = "postgresql+psycopg://other:secret@10.0.0.5:6432/trader"
+    assert Settings(database_url=url, postgres_host="db", _env_file=None).database_url == url

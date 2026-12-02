@@ -120,6 +120,10 @@ class Period:
         if self.end < self.start:
             raise ValidationError("A period cannot end before it starts", code="invalid_period")
 
+    def __str__(self) -> str:
+        """Short form for logs, e.g. "2026-08-01 00:00 -> 2026-09-01 00:00"."""
+        return f"{self.start:%Y-%m-%d %H:%M} -> {self.end:%Y-%m-%d %H:%M}"
+
 
 class TimeframeBlock(StrEnum):
     """The three timeframe blocks of the functional specification."""

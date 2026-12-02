@@ -36,8 +36,8 @@ Sempre sul server:
 su - deploy
 git clone https://github.com/pittalavito/trader-slave-v2.git /opt/trader-slave
 cd /opt/trader-slave
-cp .env.example .env
-nano .env   # cambia almeno POSTGRES_PASSWORD, JWT_SECRET e SECRETS_KEY (le istruzioni sono nel file)
+cp backend/.env.example backend/.env
+nano backend/.env   # cambia almeno POSTGRES_PASSWORD, JWT_SECRET e SECRETS_KEY (le istruzioni sono nel file)
 docker compose up -d --build
 ```
 
@@ -46,7 +46,7 @@ Apri `http://IP_DEL_SERVER` nel browser: deve comparire "Trader Slave" con lo st
 ## 4. Dominio e HTTPS (facoltativo, consigliato)
 
 1. Dal tuo provider del dominio crea un record `A` che punta all'IP del server, per esempio `app.tuodominio.it`.
-2. Nel file `.env` del server imposta `DOMAIN=app.tuodominio.it`.
+2. Nel file `backend/.env` del server imposta `DOMAIN=app.tuodominio.it`.
 3. Riavvia con `docker compose up -d`.
 
 Caddy ottiene e rinnova da solo il certificato HTTPS.
@@ -74,6 +74,6 @@ docker compose restart worker  # riavvia il motore
 
 ## Sicurezza
 
-- Il file `.env` resta solo sul server e non va mai su GitHub.
+- Il file `backend/.env` resta solo sul server e non va mai su GitHub.
 - Quando collegheremo Kraken, limita le chiavi API all'IP del server e non dare il permesso di prelievo.
 - Il wallet Solana dedicato conterrà solo il capitale delle strategie.

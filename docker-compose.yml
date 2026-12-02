@@ -7,17 +7,15 @@ services:
     # PostgreSQL con TimescaleDB per le serie temporali delle candele.
     image: timescale/timescaledb:2.17.2-pg16
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-trader}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?imposta POSTGRES_PASSWORD nel file .env}
-      POSTGRES_DB: ${POSTGRES_DB:-trader}
+    # Utente, password e nome del database arrivano da backend/.env, l'unico file di configurazione.
+    env_file: backend/.env
     # Raggiungibile solo dalla macchina stessa: serve per sviluppo e test in locale.
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trader}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,9 +24,11 @@ services:
     container_name: trader-slave-api
     build: ./backend
     restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trader}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-trader}
+    env_file: backend/.env
+    environment: &inside-compose
+      # Dentro docker compose il database si chiama "db"; un DATABASE_URL scritto per i comandi a mano qui non vale.
+      POSTGRES_HOST: db
+      DATABASE_URL: ""
     depends_on:
       db:
         condition: service_healthy
@@ -39,9 +39,8 @@ services:
     build: ./backend
     restart: unless-stopped
     command: ["python", "-m", "app.worker"]
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trader}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-trader}
+    env_file: backend/.env
+    environment: *inside-compose
     depends_on:
       db:
         condition: service_healthy
@@ -55,9 +54,8 @@ services:
     build: ./backend
     restart: unless-stopped
     command: ["python", "-m", "app.jobs_worker"]
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-trader}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-trader}
+    env_file: backend/.env
+    environment: *inside-compose
     depends_on:
       db:
         condition: service_healthy
@@ -70,7 +68,7 @@ services:
       context: .
       dockerfile: deploy/web.Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: backend/.env
     ports:
       - "80:80"
       - "443:443"

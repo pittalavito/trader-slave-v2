@@ -37,22 +37,20 @@ Tutti i comandi seguenti partono dalla cartella principale del repository.
 
 ## 2. File di configurazione (una volta sola)
 
-Servono due file `.env`, già esclusi da git: non vanno mai su GitHub.
-
-**a) `.env` nella cartella principale**, letto da Docker per il database.
+Serve un solo file, `backend/.env`, già escluso da git: non va mai su GitHub. Lo leggono sia docker compose (database, API, motore, lavori, web) sia i comandi lanciati a mano dalla cartella `backend`.
 
 PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
-notepad .env
+Copy-Item backend\.env.example backend\.env
+notepad backend\.env
 ```
 
 bash:
 
 ```bash
-cp .env.example .env
-nano .env
+cp backend/.env.example backend/.env
+nano backend/.env
 ```
 
 Cambiare solo queste righe e salvare:
@@ -62,31 +60,7 @@ APP_ENV=development
 POSTGRES_PASSWORD=una-password-a-scelta
 ```
 
-**b) `backend/.env`**, letto da API, processo dei lavori e comandi da terminale. Stessa password di sopra.
-
-PowerShell (si apre Notepad, incollare le due righe e salvare):
-
-```powershell
-notepad backend\.env
-```
-
-bash:
-
-```bash
-cat > backend/.env <<'FINE'
-APP_ENV=development
-DATABASE_URL=postgresql+psycopg://trader:una-password-a-scelta@127.0.0.1:5432/trader
-FINE
-```
-
-Contenuto del file:
-
-```
-APP_ENV=development
-DATABASE_URL=postgresql+psycopg://trader:una-password-a-scelta@127.0.0.1:5432/trader
-```
-
-Usare `127.0.0.1` e non `localhost`: su Windows `localhost` blocca la connessione al database.
+L'indirizzo del database si costruisce da `POSTGRES_*`: per i comandi a mano vale `127.0.0.1` (non `localhost`, che su Windows blocca la connessione), dentro docker compose vale `db`. Non serve scrivere `DATABASE_URL`.
 
 ## 3. Database
 
@@ -180,11 +154,11 @@ Per provare l'app completa senza terminali separati:
 docker compose up --build
 ```
 
-Serve il `.env` del passo 2a. L'app risponde su http://localhost: Caddy serve il frontend e fa da proxy verso l'API. I servizi sono `db`, `api`, `worker` (motore), `jobs` (lavori lunghi) e `web`.
+Serve il `backend/.env` del passo 2. L'app risponde su http://localhost: Caddy serve il frontend e fa da proxy verso l'API. I servizi sono `db`, `api`, `worker` (motore), `jobs` (lavori lunghi) e `web`.
 
 ## Problemi comuni
 
-- **`password authentication failed`**: la password in `backend/.env` è diversa da quella in `.env`. Se la password è cambiata dopo il primo avvio del database, il volume ha ancora quella vecchia: usare quella vecchia, oppure cancellare tutti i dati con `docker compose down -v` e ripartire dal passo 3.
+- **`password authentication failed`**: la password del database è cambiata dopo il suo primo avvio: il volume ha ancora quella vecchia: usare quella vecchia, oppure cancellare tutti i dati con `docker compose down -v` e ripartire dal passo 3.
 - **La pagina resta sul login dopo "Entra"**: usare http://localhost:5173 (non un altro indirizzo) e controllare che il terminale 1 sia acceso.
 - **Il caricamento resta "in coda"**: il terminale 2 (processo dei lavori) non è acceso.
 - **Porta 5432 già usata**: c'è un altro Postgres sul computer; fermarlo o cambiare porta.

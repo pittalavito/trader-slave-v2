@@ -17,7 +17,7 @@ class UserService:
         self._session_factory = session_factory
         self._passwords = passwords
 
-    @observed(name="users.create", fields=["email", "role"])
+    @observed(name="users.create", fields=["email", "role"], level="info")
     async def create(self, email: str, password: str, role: Role) -> User:
         """Creates an active user; the email is stored trimmed and lowercase, the password as an argon2 hash.
 
@@ -40,7 +40,7 @@ class UserService:
             raise email_taken from exc
         return user
 
-    @observed(name="users.authenticate", fields=["email"])
+    @observed(name="users.authenticate", fields=["email"], level="info")
     async def authenticate(self, email: str, password: str) -> User:
         """Returns the user if email and password match an active account.
 

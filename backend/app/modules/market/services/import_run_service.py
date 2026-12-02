@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 
 from app.core.clock import Clock
-from app.core.observability import observed
+from app.core.observability import add_result, observed
 from app.core.queue import MessageKind, Progress, RunControl
 from app.core.types import MarketType, Period, Symbol
 from app.modules.market.schemas import (
@@ -57,7 +57,7 @@ class MarketImportRunner:
         self._quality = quality
         self._clock = clock
 
-    @observed(name="market.run_import")
+    @observed(name="market.run_import", level="info")
     async def run(self, markets: list[tuple[Symbol, MarketType]], since: date, control: RunControl) -> ImportTotals:
         """Imports the markets from `since` (UTC) to now, one after the other, then checks the quality of what was imported.
 
@@ -77,6 +77,7 @@ class MarketImportRunner:
         anomalies = await self._check_quality(plan)
         counts = {CANDLES_WRITTEN: written, ANOMALIES_FOUND: anomalies}
         await control.report_progress(Progress(plan.total_months, plan.total_months, "", counts))
+        add_result(**counts)
         return ImportTotals(written, anomalies)
 
     async def _import_market(self, plan: MarketsPlan, index: int, written: int, control: RunControl) -> int:

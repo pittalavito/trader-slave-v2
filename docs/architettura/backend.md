@@ -109,6 +109,8 @@ Decise il 26 novembre 2026. `app/core/` contiene solo ciò che serve a tutti i m
 - **Log JSON con structlog** e **tracce OpenTelemetry**. Ogni richiesta API e ogni ciclo del motore ha un id che lega tutti i passi, così si ricostruisce perché una strategia ha aperto o chiuso.
 - In locale le tracce si leggono nei log; più avanti si possono mandare a Grafana o simili senza cambiare il codice.
 - `@observed(fields=[...])` scrive nel log solo gli argomenti scelti a mano (per esempio simbolo e timeframe), così chiavi e password non finiscono mai nei log per sbaglio.
+- Livelli: gli errori escono sempre (WARNING se previsti, ERROR con stack trace se inattesi). La riga di successo è in DEBUG, tranne per le operazioni scelte con `@observed(level="info")`, che si vedono sempre: lavori e comandi in coda (`queue.run_message`, con lo stato finale), import (`market.run_import`, `market.import_month`), ricalcolo dei timeframe, controlli qualità, azioni dell'admin e login riusciti. Le chiamate a Binance e Kraken restano in DEBUG.
+- Dentro una funzione osservata, `add_result(candles=..., save_ms=...)` aggiunge i risultati alla stessa riga di successo: una riga per operazione, con argomenti, risultati, durata ed esito.
 - Per ora gli span si vedono nel terminale con `OTEL_CONSOLE=true`; un viewer grafico (Grafana, Jaeger) arriva più avanti.
 
 ### Errori ✅

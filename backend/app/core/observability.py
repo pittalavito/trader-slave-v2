@@ -16,6 +16,8 @@ How to use it:
 
 - call `configure_observability()` once, when the API or the engine starts;
 - put `@observed` on important methods (services, engine layers, clients);
+  `level="info"` for the ones whose success must always be visible (jobs, imports, admin actions);
+- inside an observed function, `add_result(candles=...)` adds results to its final log line;
 - wrap a request or an engine cycle in `with correlation_scope():`.
 """
 
@@ -29,8 +31,9 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable, Generator, MutableMapping, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Any, cast, overload
+from typing import Any, Literal, cast, overload
 
 import structlog
 from opentelemetry import trace
@@ -43,6 +46,8 @@ from app.core.errors import AppError
 _TRACER_NAME = "trader_slave"
 
 Logger = structlog.stdlib.BoundLogger
+# Level of the "operation.ok" line; failures are always WARNING (expected errors) or ERROR.
+SuccessLevel = Literal["debug", "info"]
 
 _is_console_exporter_added = False
 
@@ -122,11 +127,13 @@ def correlation_scope(correlation_id: str | None = None, **extra: Any) -> Genera
 @overload
 def observed[**P, R](func: Callable[P, R], /) -> Callable[P, R]: ...
 @overload
-def observed[**P, R](*, name: str | None = None, fields: Sequence[str] = ()) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
+def observed[**P, R](
+    *, name: str | None = None, fields: Sequence[str] = (), level: SuccessLevel = "debug"
+) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
 def observed[**P, R](
-    func: Callable[P, R] | None = None, /, *, name: str | None = None, fields: Sequence[str] = ()
+    func: Callable[P, R] | None = None, /, *, name: str | None = None, fields: Sequence[str] = (), level: SuccessLevel = "debug"
 ) -> Callable[P, R] | Callable[[Callable[P, R]], Callable[P, R]]:
     """Makes a function or method observable, sync or async.
 
@@ -138,6 +145,7 @@ def observed[**P, R](
         name: Operation name in logs and spans; the function's qualified name by default.
         fields: Arguments to add to the log line and the span. Only the ones listed are written,
             so keys and passwords never end up in the logs by mistake.
+        level: Level of the success line: "info" for operations that must always be visible, "debug" otherwise.
 
     Raises:
         TypeError: A name in `fields` is not a parameter of the function.
@@ -146,15 +154,35 @@ def observed[**P, R](
     def decorate(fn: Callable[P, R]) -> Callable[P, R]:
         operation = name or fn.__qualname__
         pick_fields = _field_picker(fn, operation, fields)
-        log = get_logger(fn.__module__)
+        call_log = _CallLog(get_logger(fn.__module__), level)
         if inspect.iscoroutinefunction(fn):
-            return cast(Callable[P, R], _wrap_async(fn, operation, log, pick_fields))
-        return _wrap_sync(fn, operation, log, pick_fields)
+            return cast(Callable[P, R], _wrap_async(fn, operation, call_log, pick_fields))
+        return _wrap_sync(fn, operation, call_log, pick_fields)
 
     return decorate(func) if func is not None else decorate
 
 
+def add_result(**values: Any) -> None:
+    """Adds results (e.g. candles written) to the success line of the observed call running now.
+
+    Outside an observed call it does nothing.
+    """
+    results = _current_results.get()
+    if results is not None:
+        results.update(values)
+
+
 _FieldPicker = Callable[[tuple[Any, ...], dict[str, Any]], dict[str, Any]]
+# Results of the innermost observed call; each call sets its own dict and restores the previous one at the end.
+_current_results: ContextVar[dict[str, Any] | None] = ContextVar("observed_results", default=None)
+
+
+@dataclass(frozen=True, slots=True)
+class _CallLog:
+    """Where an observed function logs and at which level it logs a success."""
+
+    log: Logger
+    level: SuccessLevel
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,39 +215,44 @@ def _field_picker(fn: Callable[..., Any], operation: str, fields: Sequence[str])
 
 
 def _wrap_async[**P](
-    fn: Callable[P, Awaitable[Any]], operation: str, log: Logger, pick_fields: _FieldPicker
+    fn: Callable[P, Awaitable[Any]], operation: str, call_log: _CallLog, pick_fields: _FieldPicker
 ) -> Callable[P, Awaitable[Any]]:
     @functools.wraps(fn)
     async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> Any:
-        with _observe(operation, log, pick_fields(args, kwargs)):
+        with _observe(operation, call_log, pick_fields(args, kwargs)):
             return await fn(*args, **kwargs)
 
     return async_wrapper
 
 
-def _wrap_sync[**P, R](fn: Callable[P, R], operation: str, log: Logger, pick_fields: _FieldPicker) -> Callable[P, R]:
+def _wrap_sync[**P, R](fn: Callable[P, R], operation: str, call_log: _CallLog, pick_fields: _FieldPicker) -> Callable[P, R]:
     @functools.wraps(fn)
     def sync_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-        with _observe(operation, log, pick_fields(args, kwargs)):
+        with _observe(operation, call_log, pick_fields(args, kwargs)):
             return fn(*args, **kwargs)
 
     return sync_wrapper
 
 
 @contextmanager
-def _observe(operation: str, log: Logger, extra: dict[str, Any]) -> Generator[None, None, None]:
+def _observe(operation: str, call_log: _CallLog, extra: dict[str, Any]) -> Generator[None, None, None]:
     """The shared part of `@observed`: span, timing and the final log line."""
     with trace.get_tracer(_TRACER_NAME).start_as_current_span(operation) as span:
         for key, value in extra.items():
             span.set_attribute(f"arg.{key}", str(value))
-        log = log.bind(**{key: str(value) for key, value in extra.items()})
+        log = call_log.log.bind(**{key: str(value) for key, value in extra.items()})
         call = _Call(operation, time.perf_counter())
+        results: dict[str, Any] = {}
+        token = _current_results.set(results)
         try:
             yield
         except Exception as exc:  # logged and re-raised: @observed never swallows an error
             _log_failure(log, span, call, exc)
             raise
-        log.debug("operation.ok", operation=operation, duration_ms=call.elapsed_ms, outcome="ok")
+        finally:
+            _current_results.reset(token)
+        log_success = log.info if call_log.level == "info" else log.debug
+        log_success("operation.ok", operation=operation, duration_ms=call.elapsed_ms, outcome="ok", **results)
 
 
 def _log_failure(log: Logger, span: trace.Span, call: _Call, exc: Exception) -> None:

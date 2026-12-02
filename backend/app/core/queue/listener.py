@@ -17,7 +17,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
-from app.core.observability import correlation_scope, get_logger, observed
+from app.core.observability import add_result, correlation_scope, get_logger, observed
 from app.core.queue.context import MessageContext, StopRequested
 from app.core.queue.kinds import KindHandler
 from app.core.queue.queue_table import MAX_ERROR_LENGTH, QueueMessage, QueueStatus, Stoppable
@@ -119,8 +119,13 @@ class QueueListener[RowT: QueueMessage]:
             row.run_after = None
             return ClaimedMessage(id=row.id, kind=row.kind, payload=dict(row.payload), attempt=row.attempts)
 
-    @observed(name="queue.run_message")
+    @observed(name="queue.run_message", level="info")
     async def _run(self, claimed: ClaimedMessage) -> RunResult:
+        result = await self._execute(claimed)
+        add_result(status=result.outcome.value)  # the handler's errors are caught here, so the line says how it ended
+        return result
+
+    async def _execute(self, claimed: ClaimedMessage) -> RunResult:
         handler = self._handlers.get(claimed.kind)
         if handler is None:
             return RunResult(Outcome.FAILED, f"No handler for kind {claimed.kind!r}")

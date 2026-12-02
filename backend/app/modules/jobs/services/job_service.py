@@ -21,7 +21,7 @@ class JobService:
         self._session_factory = session_factory
         self._clock = clock
 
-    @observed(name="jobs.submit")
+    @observed(name="jobs.submit", level="info")
     async def submit[PayloadT: BaseModel](self, kind: MessageKind[PayloadT], payload: PayloadT) -> Job:
         """Queues a job; it starts as soon as the jobs before it are finished."""
         async with self._session_factory.begin() as session:
@@ -32,7 +32,7 @@ class JobService:
         async with self._session_factory() as session:
             return await JobRepository(session).latest(kind.name, limit)
 
-    @observed(name="jobs.request_stop", fields=["job_id"])
+    @observed(name="jobs.request_stop", fields=["job_id"], level="info")
     async def request_stop(self, kind: MessageKind[BaseModel], job_id: int) -> Job:
         """Stops a job of this kind: a waiting one at once, a running one at its next safe point.
 
