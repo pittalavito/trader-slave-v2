@@ -433,6 +433,7 @@ window.ROADMAP = {
 
   // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
   history: [
+    { date: "2026-12-03", pr: 41, phase: 3, it: "Pagina Grafico con le anomalie da decidere e caricamento sicuro: coda corta, stima con conferma, storico bloccato per mercato, pulsante Aggiorna", en: "Chart page with the anomalies to decide and safe import: short queue, estimate with confirmation, history locked per market, Update button" },
     { date: "2026-12-01", pr: 37, phase: 0, it: "README che presenta il progetto; documentazione per lo sviluppo in docs/ (avvio locale, regole di codice, architettura, server)", en: "README that presents the project; development docs in docs/ (local startup, code rules, architecture, server)" },
     { date: "2026-12-01", pr: 35, phase: 3, it: "Pagina admin per caricare i dati di mercato, con code salvate comuni e un processo separato per i lavori lunghi", en: "Admin page to load market data, with shared stored queues and a separate process for long jobs" },
     { date: "2026-12-01", pr: 33, phase: 0, it: "Backend pulito: in ogni modulo repository (tutte le query) e service (solo logica) separati", en: "Clean backend: every module splits repositories (all queries) and services (logic only)" },
