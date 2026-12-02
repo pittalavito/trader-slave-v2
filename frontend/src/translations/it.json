@@ -56,9 +56,10 @@
       "queued": "In attesa che finiscano i caricamenti prima di questo",
       "started": "Iniziato {{time}}",
       "retry": "Tentativo {{attempt}} alle {{time}} dopo un errore: {{error}}",
-      "months": "{{done}} mesi su {{total}} ({{percent}}%)",
       "candles_one": "{{value}} candela scritta",
-      "candles_other": "{{value}} candele scritte"
+      "candles_other": "{{value}} candele scritte",
+      "position": "Mercato {{market}} di {{markets}} ({{name}}) · mese {{month}} di {{months}} ({{monthLabel}})",
+      "preparing": "Preparazione…"
     },
     "summary": {
       "title": "Dati salvati",

@@ -15,6 +15,9 @@ IMPORT_QUOTE = "USDT"  # every imported pair is quoted in USDT, e.g. BTC/USDT
 OLDEST_IMPORT_DATE = date(2017, 1, 1)  # Binance has no data before 2017
 CANDLES_WRITTEN = "candles_written"  # names of the counters of an import job
 ANOMALIES_FOUND = "anomalies_found"
+MARKET_NUMBER = "market_number"  # which market is being imported (1 = first of the request)
+MONTH_NUMBER = "month_number"  # which month of that market (1 = the month of the start date)
+MONTHS_PER_MARKET = "months_per_market"  # months of each market, the current one included
 
 
 class ImportCoin(StrEnum):
@@ -60,6 +63,9 @@ class ImportJobOut(BaseModel):
     progress_done: int
     progress_total: int
     progress_label: str | None
+    market_number: int | None  # with month_number and months_per_market: "market 1 of 2, month 3 of 7"
+    month_number: int | None
+    months_per_market: int | None
     candles_written: int
     anomalies_found: int | None  # known only when the import ends with the quality checks
     error: str | None
@@ -80,6 +86,9 @@ class ImportJobOut(BaseModel):
             progress_done=job.progress_done,
             progress_total=job.progress_total,
             progress_label=job.progress_label,
+            market_number=counts.get(MARKET_NUMBER),
+            month_number=counts.get(MONTH_NUMBER),
+            months_per_market=counts.get(MONTHS_PER_MARKET),
             candles_written=counts.get(CANDLES_WRITTEN, 0),
             anomalies_found=counts.get(ANOMALIES_FOUND),
             error=job.error,

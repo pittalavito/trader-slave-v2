@@ -47,6 +47,7 @@ async def test_run_reports_each_month_and_the_final_totals(container: Container,
     assert totals.candles_written == 6  # 3 months x 2 markets, one candle each
     assert [(report.done, report.total) for report in control.reports] == [(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6), (6, 6)]
     assert control.reports[0].label == "BTC/USDT spot 2026-01"
+    assert control.reports[3].counts == {"candles_written": 4, "market_number": 2, "month_number": 1, "months_per_market": 3}
     assert control.reports[-1].counts == {"candles_written": 6, "anomalies_found": totals.anomalies_found}
 
 

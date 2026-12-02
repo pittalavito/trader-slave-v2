@@ -296,6 +296,39 @@
             ],
             "title": "Progress Label"
           },
+          "market_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Number"
+          },
+          "month_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Number"
+          },
+          "months_per_market": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Per Market"
+          },
           "candles_written": {
             "type": "integer",
             "title": "Candles Written"
@@ -374,6 +407,9 @@
           "progress_done",
           "progress_total",
           "progress_label",
+          "market_number",
+          "month_number",
+          "months_per_market",
           "candles_written",
           "anomalies_found",
           "error",
