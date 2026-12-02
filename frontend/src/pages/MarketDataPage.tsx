@@ -2,8 +2,10 @@ import { Stack, Text, Title } from "@mantine/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ActiveImport } from "../market/ActiveImport";
+import { isActive } from "../market/flow";
 import { ImportForm } from "../market/ImportForm";
-import { importsQuery, isActive, summaryQuery } from "../market/queries";
+import { MarketSettings } from "../market/MarketSettings";
+import { importsQuery, summaryQuery } from "../market/queries";
 import { RecentImports } from "../market/RecentImports";
 import { SummaryTable } from "../market/SummaryTable";
 
@@ -18,12 +20,13 @@ export function MarketDataPage() {
     <Stack maw={1100}>
       <Title order={2}>{t("market.title")}</Title>
       <Text c="dimmed">{t("market.intro")}</Text>
-      <ImportForm />
+      <ImportForm markets={markets} jobs={jobs} />
       {active.map((job) => (
         <ActiveImport key={job.id} job={job} />
       ))}
-      <SummaryTable markets={markets} />
+      <SummaryTable markets={markets} jobs={jobs} />
       <RecentImports jobs={jobs} />
+      <MarketSettings markets={markets} />
     </Stack>
   );
 }
