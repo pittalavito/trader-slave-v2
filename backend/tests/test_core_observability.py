@@ -3,7 +3,7 @@ import json
 import pytest
 
 from app.core.errors import DomainError
-from app.core.observability import configure_observability, correlation_scope, observed
+from app.core.observability import add_result, configure_observability, correlation_scope, observed
 
 
 @observed
@@ -61,3 +61,25 @@ def test_observed_rejects_unknown_fields() -> None:
 
         @observed(fields=["missing"])
         def noop() -> None: ...
+
+
+@observed(name="test.month", level="info")
+async def import_month() -> None:
+    await inner_step()
+    add_result(candles=42, save_ms=1.5)
+
+
+@observed(name="test.inner")
+async def inner_step() -> None:
+    add_result(source="archive")
+
+
+async def test_info_level_and_results_in_the_success_line(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_observability(level="INFO")
+    await import_month()
+    add_result(ignored=True)  # outside an observed call: nothing happens
+    (entry,) = [e for e in _logs(capsys.readouterr().out) if e.get("event") == "operation.ok"]
+    assert entry["operation"] == "test.month"  # the DEBUG line of inner_step is filtered out
+    assert entry["level"] == "info"
+    assert entry["candles"] == 42 and entry["save_ms"] == 1.5
+    assert "source" not in entry  # results belong to the call that added them

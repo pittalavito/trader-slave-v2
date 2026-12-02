@@ -1,4 +1,4 @@
-"""Settings read from environment variables (see .env.example)."""
+"""Settings read from environment variables and from backend/.env, the only configuration file (see backend/.env.example)."""
 
 from decimal import Decimal
 from functools import lru_cache
@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 _DEFAULT_JWT_SECRET = "cambia-questo-segreto-in-produzione"
 MIN_JWT_SECRET_LENGTH = 32
@@ -17,7 +18,15 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql+psycopg://trader:trader@db:5432/trader"
+    # The database URL is built from the POSTGRES_* values, the same ones the database container reads.
+    # The default host fits commands run by hand on the local PC; docker compose sets POSTGRES_HOST=db.
+    postgres_user: str = "trader"
+    postgres_password: SecretStr = SecretStr("trader")
+    postgres_db: str = "trader"
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = 5432
+    # A full URL here wins over the POSTGRES_* values (e.g. a database outside docker compose).
+    database_url: str = ""
 
     # How often (seconds) the engine checks whether a candle has closed.
     engine_tick_seconds: int = 60
@@ -41,6 +50,20 @@ class Settings(BaseSettings):
 
     # If true, OpenTelemetry spans are printed to the console.
     otel_console: bool = False
+
+    @model_validator(mode="after")
+    def _build_database_url(self) -> "Settings":
+        if not self.database_url:
+            url = URL.create(
+                "postgresql+psycopg",
+                username=self.postgres_user,
+                password=self.postgres_password.get_secret_value(),
+                host=self.postgres_host,
+                port=self.postgres_port,
+                database=self.postgres_db,
+            )
+            self.database_url = url.render_as_string(hide_password=False)
+        return self
 
     @model_validator(mode="after")
     def _production_needs_real_secrets(self) -> "Settings":

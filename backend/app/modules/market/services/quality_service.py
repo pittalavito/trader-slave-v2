@@ -22,7 +22,7 @@ class QualityChecker:
         self._session_factory = session_factory
         self._thresholds = thresholds
 
-    @observed(name="market.check_quality", fields=["market_id", "period"])
+    @observed(name="market.check_quality", fields=["market_id", "period"], level="info")
     async def check(self, market_id: int, period: Period) -> int:
         """Records the gaps and suspicious candles of the period, skipping the ones already recorded.
 
@@ -40,7 +40,7 @@ class QualityChecker:
         async with self._session_factory() as session:
             return await AnomalyRepository(session).find_all(status=status, order_by=DataAnomaly.start_time, limit=limit)
 
-    @observed(name="market.decide_anomaly", fields=["anomaly_id", "status"])
+    @observed(name="market.decide_anomaly", fields=["anomaly_id", "status"], level="info")
     async def decide(self, anomaly_id: int, status: AnomalyStatus, note: str) -> None:
         """Records the decision on an anomaly.
 

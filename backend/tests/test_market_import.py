@@ -7,6 +7,7 @@ from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.types import MarketType, Symbol
 from app.engine.models import Candle, Funding
+from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, DataAnomaly, FundingRate
 from app.modules.market.services.import_service import MarketImporter
 
@@ -101,6 +102,18 @@ async def test_changed_candle_is_overwritten_and_recorded(container: Container) 
         candle = await session.scalar(select(CandleRecord))
     assert anomaly is not None and candle is not None
     assert anomaly.kind == AnomalyKind.CORRECTED
-    assert anomaly.details["old"]["close"] == "100.50"
+    assert anomaly.details["old"]["close"] == "100.5"  # the equal re-import did not rewrite the stored candle
     assert anomaly.details["new"]["close"] == "105"
     assert candle.close == Decimal(105)
+
+
+async def test_upsert_rewrites_only_changed_candles(container: Container) -> None:
+    await _importer(container, FakeSource(), FakeSource()).import_history(BTC, MarketType.SPOT, JAN, datetime(2026, 2, 1, tzinfo=UTC))
+    async with container.session_factory() as session:
+        market_id = await session.scalar(select(CandleRecord.market_id))
+    assert market_id is not None
+    same = [Candle(BTC, JAN, Decimal(100), Decimal(101), Decimal(99), Decimal("100.50"), Decimal(3))]
+    changed = [Candle(BTC, JAN, Decimal(100), Decimal(101), Decimal(99), Decimal(104), Decimal(3))]
+    async with container.session_factory.begin() as session:
+        assert await CandleRepository(session).upsert(market_id, same) == 0  # equal values: nothing rewritten
+        assert await CandleRepository(session).upsert(market_id, changed) == 1

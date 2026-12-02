@@ -2,10 +2,10 @@
 
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from psycopg import AsyncConnection
-from sqlalchemy import ColumnElement, column, func, select, table, text
+from sqlalchemy import ColumnElement, CursorResult, column, func, select, table, text
 
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
@@ -52,25 +52,34 @@ class CandleRepository(Repository[CandleRecord]):
         rows = await self._session.scalars(select(CandleRecord).where(*self._in(market_id, period)))
         return {row.open_time: row for row in rows}
 
-    async def upsert(self, market_id: int, candles: list[Candle]) -> None:
-        """Stores the candles; a candle already stored for the same minute is overwritten.
+    async def upsert(self, market_id: int, candles: list[Candle]) -> int:
+        """Stores the candles; a candle already stored for the same minute is overwritten only if it differs.
 
         Fast path for a month of candles (about 43,000 rows): COPY into a temporary table, then a single
         INSERT ... ON CONFLICT into `candles`. Everything stays in the session's transaction.
+        Identical candles are left untouched, so re-importing a period does not invalidate the derived
+        timeframes and their refresh has nothing to recompute.
+
+        Returns:
+            How many candles were inserted or changed.
         """
         if not candles:
-            return
+            return 0
         await self._session.execute(text(f"DROP TABLE IF EXISTS {_UPLOAD_TABLE}"))
         await self._session.execute(text(f"CREATE TEMP TABLE {_UPLOAD_TABLE} (LIKE candles INCLUDING DEFAULTS) ON COMMIT DROP"))
         await self._copy_rows(market_id, candles)
-        updates = ", ".join(f"{name} = EXCLUDED.{name}" for name in _UPDATED_COLUMNS)
         columns = ", ".join(_COPY_COLUMNS)
-        await self._session.execute(
+        updates = ", ".join(f"{name} = EXCLUDED.{name}" for name in _UPDATED_COLUMNS)
+        stored_values = ", ".join(f"candles.{name}" for name in _UPDATED_COLUMNS)
+        new_values = ", ".join(f"EXCLUDED.{name}" for name in _UPDATED_COLUMNS)
+        result = await self._session.execute(
             text(
                 f"INSERT INTO candles ({columns}) SELECT {columns} FROM {_UPLOAD_TABLE} "
-                f"ON CONFLICT (market_id, open_time) DO UPDATE SET {updates}"
+                f"ON CONFLICT (market_id, open_time) DO UPDATE SET {updates} "
+                f"WHERE ({stored_values}) IS DISTINCT FROM ({new_values})"
             )
         )
+        return cast(CursorResult[Any], result).rowcount
 
     async def _copy_rows(self, market_id: int, candles: list[Candle]) -> None:
         """Sends the candles to the upload table with COPY, through the psycopg connection of the session."""
