@@ -1,11 +1,10 @@
-"""Market data for the admin page: summary of what is stored, and imports from Binance run as jobs."""
+"""Market data for the admin page: summary of what is stored, imports from Binance run as jobs, and the history lock."""
 
 from fastapi import APIRouter
 
-from app.api.deps import ContainerDep, JobsDep, MarketReaderDep, require_role
-from app.core.errors import ValidationError
+from app.api.deps import JobsDep, MarketHistoryDep, MarketReaderDep, require_role
 from app.core.security import Role
-from app.modules.market.schemas import ImportJobOut, MarketImportRequest, MarketSummaryOut
+from app.modules.market.schemas import ImportJobOut, MarketImportRequest, MarketLockOut, MarketSummaryOut
 from app.modules.market.services.import_run_service import MARKET_IMPORT
 
 RECENT_IMPORTS = 10  # how many past imports the page lists
@@ -25,14 +24,30 @@ async def recent_imports(jobs: JobsDep) -> list[ImportJobOut]:
 
 
 @router.post("/imports", status_code=201)
-async def start_import(body: MarketImportRequest, jobs: JobsDep, container: ContainerDep) -> ImportJobOut:
-    """Queues an import; it starts when the jobs before it are finished."""
-    if body.since > container.clock.now().date():
-        raise ValidationError("The start date cannot be in the future", code="since_in_future")
-    return ImportJobOut.from_job(await jobs.submit(MARKET_IMPORT, body))
+async def start_import(body: MarketImportRequest, history: MarketHistoryDep) -> ImportJobOut:
+    """Queues an import of markets not locked; refused if another import is already waiting, or the same one is active."""
+    return ImportJobOut.from_job(await history.submit_import(body))
 
 
 @router.post("/imports/{job_id}/stop")
 async def stop_import(job_id: int, jobs: JobsDep) -> ImportJobOut:
     """Stops an import: a waiting one at once, a running one at the end of the month it is importing."""
     return ImportJobOut.from_job(await jobs.request_stop(MARKET_IMPORT, job_id))
+
+
+@router.post("/{market_id}/update", status_code=201)
+async def update_market(market_id: int, history: MarketHistoryDep) -> ImportJobOut:
+    """Queues the import of one market from the end of its stored or locked history to now."""
+    return ImportJobOut.from_job(await history.submit_update(market_id))
+
+
+@router.post("/{market_id}/lock")
+async def lock_market(market_id: int, history: MarketHistoryDep) -> MarketLockOut:
+    """Locks the checked history of a market: allowed only without anomalies to review and with no import active."""
+    return MarketLockOut(market_id=market_id, locked_until=await history.lock(market_id))
+
+
+@router.post("/{market_id}/unlock")
+async def unlock_market(market_id: int, history: MarketHistoryDep) -> MarketLockOut:
+    await history.unlock(market_id)
+    return MarketLockOut(market_id=market_id, locked_until=None)

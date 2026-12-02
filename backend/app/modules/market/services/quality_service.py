@@ -13,6 +13,7 @@ from app.core.observability import observed
 from app.core.types import Period
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
+from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.market.repositories.models.query_params import QualityThresholds
 from app.modules.market.repositories.models.tables import AnomalyKind, AnomalyStatus, DataAnomaly
 
@@ -40,8 +41,15 @@ class QualityChecker:
         async with self._session_factory() as session:
             return await AnomalyRepository(session).find_all(status=status, order_by=DataAnomaly.start_time, limit=limit)
 
+    async def to_review(self, market_id: int, limit: int, offset: int) -> tuple[list[DataAnomaly], int]:
+        """A page of the anomalies of the market still to review, oldest first, and how many there are in all."""
+        async with self._session_factory() as session:
+            anomalies = AnomalyRepository(session)
+            page = await anomalies.page(market_id, AnomalyStatus.TO_REVIEW, limit, offset)
+            return page, await anomalies.count(market_id=market_id, status=AnomalyStatus.TO_REVIEW)
+
     @observed(name="market.decide_anomaly", fields=["anomaly_id", "status"], level="info")
-    async def decide(self, anomaly_id: int, status: AnomalyStatus, note: str) -> None:
+    async def decide(self, anomaly_id: int, status: AnomalyStatus, note: str) -> DataAnomaly:
         """Records the decision on an anomaly.
 
         Filled (gaps only): flat approximated candles at the previous close are added and the derived
@@ -49,11 +57,13 @@ class QualityChecker:
 
         Raises:
             NotFoundError: The anomaly does not exist.
-            DomainError: Filling something that is not a gap, or a gap without the candle before it.
+            DomainError: Filling something that is not a gap, or a gap without the candle before it,
+                or an anomaly inside the locked history (code "market_locked").
         """
         async with self._session_factory.begin() as session:
             anomalies = AnomalyRepository(session)
             anomaly = await anomalies.get_one(anomaly_id)
+            await _check_not_locked(session, anomaly)
             if status is AnomalyStatus.FILLED:
                 await _fill(anomalies, anomaly)
             anomaly.status = status
@@ -62,6 +72,13 @@ class QualityChecker:
         if status is AnomalyStatus.FILLED:
             async with self._session_factory() as session:
                 await CandleRepository(session).refresh_timeframes(filled_period)
+        return anomaly
+
+
+async def _check_not_locked(session: AsyncSession, anomaly: DataAnomaly) -> None:
+    locked_until = (await MarketRepository(session).get_one(anomaly.market_id)).locked_until
+    if locked_until is not None and anomaly.start_time < locked_until:
+        raise DomainError("The anomaly is inside the locked history", code="market_locked", details={"anomaly_id": anomaly.id})
 
 
 async def _fill(anomalies: AnomalyRepository, anomaly: DataAnomaly) -> None:

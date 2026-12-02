@@ -27,6 +27,28 @@ class JobService:
         async with self._session_factory.begin() as session:
             return await QueueSender(JOBS_QUEUE).send(session, kind, payload)
 
+    @observed(name="jobs.submit_limited", level="info")
+    async def submit_limited[PayloadT: BaseModel](self, kind: MessageKind[PayloadT], payload: PayloadT, max_active: int) -> Job:
+        """Queues a job unless `max_active` jobs of this kind are already waiting or running, or the same one is.
+
+        Raises:
+            DomainError: The queue is full (code "job_queue_full") or the same job is already active (code "job_duplicate").
+        """
+        async with self._session_factory.begin() as session:
+            jobs = JobRepository(session)
+            await jobs.lock_kind(kind.name)  # two submits at the same moment cannot both pass the checks
+            active = await jobs.active(kind.name)
+            if any(job.payload == payload.model_dump(mode="json") for job in active):
+                raise DomainError("The same job is already waiting or running", code="job_duplicate")
+            if len(active) >= max_active:
+                raise DomainError("Too many jobs waiting: wait for the current one to finish", code="job_queue_full")
+            return await QueueSender(JOBS_QUEUE).send(session, kind, payload)
+
+    async def active(self, kind: MessageKind[BaseModel]) -> list[Job]:
+        """Jobs of this kind waiting or running, oldest first."""
+        async with self._session_factory() as session:
+            return await JobRepository(session).active(kind.name)
+
     async def latest(self, kind: MessageKind[BaseModel], limit: int) -> list[Job]:
         """The most recent jobs of this kind, newest first."""
         async with self._session_factory() as session:

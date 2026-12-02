@@ -72,6 +72,8 @@ class Market(Base):
     market_type: Mapped[MarketType] = mapped_column(Enum(MarketType, name="market_type", values_callable=_values))
     symbol: Mapped[str] = mapped_column(String(50))
     base_asset: Mapped[str] = mapped_column(String(20), index=True)
+    # End (excluded) of the checked history: nothing before it is imported or filled again. None = not locked.
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class CandleRecord(Base):

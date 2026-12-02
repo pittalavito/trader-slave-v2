@@ -77,11 +77,15 @@ class MarketImporter:
 
         Whoever stops in the middle (e.g. a job stopped on request) must call `refresh_timeframes` itself.
         Months already stored are skipped, except the last one (it may be incomplete).
+        A locked market is imported only after its locked history: nothing before `locked_until` is written.
         """
         now = self._clock.now()
-        period = Period(start, min(end or now, now))
         market = MarketRef(self._archive.source, market_type, symbol)
-        market_id, month = await self._prepare(market, period)
+        market_id, locked_until = await self._market(market)
+        period = _unlocked_part(Period(start, min(end or now, now)), locked_until)
+        if period.start >= period.end:
+            return
+        month = await self._first_month(market_id, period)
         while month < period.end:
             month_end = _next_month(month)
             month_period = Period(max(month, period.start), min(month_end, period.end))
@@ -104,17 +108,23 @@ class MarketImporter:
         async with self._session_factory() as session:
             return await MarketRepository(session).get_id(MarketRef(self._archive.source, market_type, symbol))
 
-    async def _prepare(self, market: MarketRef, period: Period) -> tuple[int, datetime]:
-        """Creates the market if needed; returns its id and the first month to import."""
+    async def _market(self, market: MarketRef) -> tuple[int, datetime | None]:
+        """Creates the market if needed; returns its id and the end of its locked history (None if not locked)."""
         async with self._session_factory.begin() as session:
-            market_id = await MarketRepository(session).get_or_create(market)
+            markets = MarketRepository(session)
+            market_id = await markets.get_or_create(market)
+            return market_id, (await markets.get_one(market_id)).locked_until
+
+    async def _first_month(self, market_id: int, period: Period) -> datetime:
+        """The first month to import: the month of the last stored candle if the period is already stored from its start."""
+        async with self._session_factory() as session:
             first, last = await CandleRepository(session).bounds(market_id, period)
         # Resume from the month of the last stored candle (it may be incomplete), but only if the stored data
         # already starts in the first month of the period: otherwise older months are missing and the period
         # is imported from the start. Months already stored are simply overwritten.
         if first is not None and last is not None and _month_start(first) <= _month_start(period.start):
-            return market_id, _month_start(last)
-        return market_id, _month_start(period.start)
+            return _month_start(last)
+        return _month_start(period.start)
 
     @observed(name="market.import_month", fields=["market_id", "period"], level="info")
     async def _import_month(self, market_id: int, market: MarketRef, period: Period, is_closed: bool) -> int:
@@ -171,6 +181,14 @@ def _price_texts(candle: Candle | CandleRecord) -> PriceTexts:
     return PriceTexts(
         open=str(prices["open"]), high=str(prices["high"]), low=str(prices["low"]), close=str(prices["close"]), volume=str(prices["volume"])
     )
+
+
+def _unlocked_part(period: Period, locked_until: datetime | None) -> Period:
+    """The part of the period after the locked history; empty (start = end) if all of it is locked."""
+    if locked_until is None or locked_until <= period.start:
+        return period
+    start = min(locked_until, period.end)
+    return Period(start, period.end)
 
 
 def _elapsed_ms(start: float, end: float) -> float:
