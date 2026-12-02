@@ -1,6 +1,6 @@
 # Architettura del frontend
 
-Stato: **librerie decise** il 29 novembre 2026, un punto alla volta. Struttura delle cartelle e scheletro si fanno quando la fase "Architettura frontend" della [roadmap](https://pittalavito.github.io/trader-slave-v2/) riparte.
+Stato: **librerie decise** il 29 novembre 2026, un punto alla volta; struttura delle cartelle e grafico delle candele decisi il 2 dicembre 2026.
 
 Questo documento fissa le librerie del frontend React. La base c'è già nella cartella `frontend/`: **React 19**, **TypeScript** e **Vite**.
 
@@ -28,10 +28,24 @@ Questo documento fissa le librerie del frontend React. La base c'è già nella c
 | Stile del codice | **Biome** ✅ | Controlli e formattazione in un solo strumento veloce, come ruff nel backend | ESLint + Prettier |
 | Test | **Vitest** + **Testing Library**, **MSW** per i dati finti ✅ | Vitest usa la configurazione di Vite che c'è già; MSW serve sia ai test sia allo sviluppo senza backend | |
 
+## Struttura delle cartelle
+
+Decisa il 2 dicembre 2026: **una cartella per area**, come i moduli del backend.
+
+| Cartella | Contiene |
+| --- | --- |
+| `src/<area>/` (`auth/`, `market/`, poi `portfolios/`…) | Chiamate all'API (query e comandi di TanStack Query) e componenti di quell'area |
+| `src/pages/` | Solo pagine sottili legate ai percorsi, che mettono insieme i componenti delle aree |
+| `src/shared/` | Cose comuni a più aree: formati di date e numeri, grafico delle candele, pulsante con conferma |
+| `src/api/` | Client tipizzato e tipi generati dallo schema OpenAPI |
+| `src/translations/` | Testi in italiano e inglese |
+
+## Grafico delle candele
+
+Lightweight Charts in `src/shared/CandleChart.tsx`; i dati arrivano **a pezzi mentre si scorre**: 2.000 candele per richiesta, prima o dopo un orario, con `useInfiniteQuery`. Restano caricati al massimo 10 pezzi, così anche 5 anni a 1 minuto non pesano in memoria. Dove mancano candele il frontend aggiunge barre vuote, altrimenti il grafico accosterebbe le candele e il buco non si vedrebbe. Il funding dei perpetui sta in un riquadro sotto le candele, con lo stesso asse dei tempi.
+
 ## Ancora da decidere
 
 Si decidono quando la fase riparte, sempre un punto alla volta:
 
-- struttura delle cartelle;
-- dove tenere il token di accesso nel browser;
 - pubblicazione su GitHub Pages con dati finti, prima del backend (percorso base `/trader-slave-v2/` e indirizzi che funzionano senza server).

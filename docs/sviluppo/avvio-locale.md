@@ -129,7 +129,22 @@ Il motore (`uv run python -m app.worker`) per ora non serve: riceve comandi ma n
 4. L'avanzamento si vede mese per mese; nel terminale 2 scorrono i log. Alla fine il caricamento compare in "Dati salvati" e in "Ultimi caricamenti", con candele e anomalie trovate.
 5. Se va bene, si lancia quello completo. Si può chiudere la pagina, il lavoro continua; **Ferma** lo interrompe a fine mese e rilanciandolo riparte da lì.
 
+Prima di partire la pagina mostra la stima (circa 6 s per mese di un mercato) e chiede conferma. Si accetta un solo caricamento in attesa oltre a quello in corso, e lo stesso caricamento non si mette in coda due volte.
+
 Se un mese fallisce (rete), il lavoro riprova da solo dopo 30 s e poi 60 s; dopo il terzo errore resta "errore" con il messaggio e si rilancia dalla pagina.
+
+### Controllare e bloccare
+
+Nella tabella "Dati salvati" ogni mercato ha uno stato e un solo pulsante:
+
+| Stato | Pulsante | Cosa fa |
+| --- | --- | --- |
+| In caricamento | (Ferma, nel riquadro dell'avanzamento) | |
+| Da controllare | Controlla | Apre il grafico: buchi e candele sospette sono segnati, a destra si decide ognuno (Riempi o Lascia così) |
+| Controllato | Blocca | Blocca lo storico fino all'ultima candela: non si ricarica più |
+| Bloccato fino al … | Aggiorna | Carica solo i giorni dopo il blocco |
+
+Per ricaricare un periodo bloccato serve **Sblocca storico** nella sezione Impostazioni in fondo alla pagina.
 
 Gli stessi caricamenti si possono fare da terminale, nella cartella `backend`:
 
