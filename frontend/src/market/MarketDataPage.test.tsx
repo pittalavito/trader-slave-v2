@@ -91,8 +91,9 @@ test("the form sends coins, markets and start date", async () => {
   renderApp();
 
   const form = (await screen.findByRole("heading", { name: "Nuovo caricamento" })).closest(".mantine-Paper-root") as HTMLElement;
-  await userEvent.click(within(form).getByLabelText("ETH"));
-  await userEvent.click(within(form).getByLabelText("perpetui"));
+  expect(within(form).getByRole("button", { name: "Avvia caricamento" })).toBeDisabled(); // nothing chosen at the start
+  await pick(form, "Token", ["SOL", "BTC"]);
+  await pick(form, "Mercati", ["spot"]);
   const since = within(form).getByLabelText(/Data di inizio/);
   await userEvent.clear(since);
   await userEvent.type(since, "2024-01-01");
@@ -171,6 +172,9 @@ test("locked markets and a full queue keep the form from starting", async () => 
   });
   renderApp();
 
+  const form = (await screen.findByRole("heading", { name: "Nuovo caricamento" })).closest(".mantine-Paper-root") as HTMLElement;
+  await pick(form, "Token", ["SOL"]);
+  await pick(form, "Mercati", ["spot"]);
   expect(await screen.findByText(/Già bloccati, si aggiornano dalla tabella: SOL\/USDT spot/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Avvia caricamento" })).toBeDisabled();
 });
@@ -194,3 +198,11 @@ test("unlocking is in the settings at the bottom, with a confirmation", async ()
 
   await vi.waitFor(() => expect(unlocked).toEqual(["1"]));
 });
+
+/** Chooses options in a multi-select of the form, as a person would: open the list, click each option. */
+async function pick(form: HTMLElement, label: string, options: string[]) {
+  for (const option of options) {
+    await userEvent.click(within(form).getByRole("textbox", { name: label }));
+    await userEvent.click(await screen.findByRole("option", { name: option, hidden: true }));
+  }
+}

@@ -21,8 +21,17 @@
   "logout": "Esci",
   "language": "English",
   "nav": {
-    "home": "Home",
-    "marketData": "Dati di mercato"
+    "home": "Panoramica",
+    "portfolios": "Portafogli",
+    "strategies": "Strategie",
+    "backtest": "Backtest",
+    "marketData": "Dati di mercato",
+    "engine": "Motore",
+    "users": "Utenti",
+    "events": "Registro eventi",
+    "settings": "Impostazioni",
+    "soon": "Presto",
+    "menu": "Apri il menu"
   },
   "market": {
     "title": "Dati di mercato",
@@ -42,7 +51,9 @@
     "form": {
       "title": "Nuovo caricamento",
       "coins": "Token",
+      "coinsPlaceholder": "Scegli o cerca i token",
       "types": "Mercati",
+      "typesPlaceholder": "Scegli spot, perpetui o tutti e due",
       "since": "Data di inizio (UTC)",
       "sinceHint": "Si carica da questa data fino a oggi. I mesi già salvati vengono saltati.",
       "submit": "Avvia caricamento",

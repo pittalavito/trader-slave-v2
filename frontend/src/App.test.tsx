@@ -56,3 +56,12 @@ test("sign out goes back to the login page", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Esci" }));
   expect(await screen.findByRole("button", { name: "Entra" })).toBeInTheDocument();
 });
+
+test("the left menu shows the pages of the role: built ones as links, the others as coming soon", async () => {
+  fakeApi({ "GET /api/auth/me": { status: 200, body: { ...admin, role: "user" } } });
+  renderApp();
+
+  expect(await screen.findByRole("link", { name: "Panoramica" })).toHaveAttribute("href", "/");
+  expect(screen.queryByText("Dati di mercato")).not.toBeInTheDocument();
+  expect(screen.getByText("Portafogli").closest("a")).toHaveAttribute("data-disabled", "true");
+});
