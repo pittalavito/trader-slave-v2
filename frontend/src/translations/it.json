@@ -68,7 +68,8 @@
       "market": "Mercato",
       "period": "Periodo",
       "candles": "Candele",
-      "stage": "Stato"
+      "stage": "Stato",
+      "openChart": "Apri il grafico"
     },
     "recent": {
       "title": "Ultimi caricamenti",
@@ -146,6 +147,7 @@
     "legendGap": "Buco da decidere",
     "legendSuspicious": "Candela sospetta",
     "legendApprox": "Candela approssimata",
-    "unknownMarket": "Mercato non trovato."
+    "unknownMarket": "Mercato non trovato.",
+    "noAnomaliesLocked": "Storico bloccato: nessuna anomalia da decidere."
   }
 }
