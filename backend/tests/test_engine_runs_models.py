@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
 from app.core.types import MarketType, Timeframe
+from app.engine.events import EventKind
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
@@ -20,7 +21,6 @@ from app.modules.engine_runs.repositories.models.tables import (
     EnginePosition,
     EngineRun,
     EngineRunStrategy,
-    EventKind,
     OrderPurpose,
     OrderSide,
     OrderStatus,
@@ -95,6 +95,8 @@ def _position(run: EngineRun, strategy: EngineRunStrategy, market: Market) -> En
         margin=Decimal("2280.76"),
         liquidation_price=Decimal("136000"),
         stop_price=Decimal("93055.11"),
+        highest_price=Decimal("91230.5"),
+        lowest_price=Decimal("91230.5"),
         entry_reason="double top on 5m",
         opened_at=T0,
     )

@@ -4,12 +4,12 @@ Immutable dataclasses (`frozen`, `slots`): fast in backtests and checked by mypy
 External data is validated earlier, at the edges, with Pydantic.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from app.core.types import PortfolioId, Symbol, Timeframe
+from app.core.types import Symbol, Timeframe
 
 
 class Side(StrEnum):
@@ -39,23 +39,25 @@ class Funding:
 
 
 @dataclass(frozen=True, slots=True)
-class MarketData:
-    symbol: Symbol
-    timeframe: Timeframe
-    candles: tuple[Candle, ...]
+class CandleNeed:
+    """How many closed candles of one timeframe a strategy needs, e.g. 200 candles of 5m."""
 
-    @property
-    def last_price(self) -> Decimal:
-        return self.candles[-1].close
+    timeframe: Timeframe
+    count: int
 
 
 @dataclass(frozen=True, slots=True)
-class Signal:
-    """When to enter and in which direction. `side=None` means no signal."""
+class MarketView:
+    """The closed candles of one market a strategy asked for, by timeframe, oldest first."""
 
+    market_id: int
     symbol: Symbol
-    side: Side | None
-    reason: str = ""
+    candles: dict[Timeframe, tuple[Candle, ...]]
+    last_price: Decimal  # close of the last closed 1-minute candle
+
+
+# Position and OrderRequest are what the trading clients use today; they are replaced
+# by the engine orders when simulated execution arrives (part 3 of the engine).
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,21 +68,6 @@ class Position:
     entry_price: Decimal
     leverage: int
     opened_at: datetime
-
-
-@dataclass(frozen=True, slots=True)
-class PortfolioState:
-    portfolio_id: PortfolioId
-    capital: Decimal
-    allocated_capital: Decimal = Decimal("0")
-    all_time_high: Decimal = Decimal("0")
-    open_positions: tuple[Position, ...] = field(default_factory=tuple)
-
-
-@dataclass(frozen=True, slots=True)
-class RiskAssessment:
-    can_open: bool
-    reason: str = ""
 
 
 @dataclass(frozen=True, slots=True)

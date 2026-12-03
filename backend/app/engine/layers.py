@@ -1,74 +1,90 @@
-"""The six engine layers, taken from the old trader-slave.
+"""The engine layers, taken from the old trader-slave.
 
-Each strategy only implements `SignalLayer`. Risk, sizing, execution and
-portfolio are shared by all strategies.
+Each strategy only implements `Strategy` (the signal layer). Market data, risk, sizing, execution and
+portfolio are shared by all strategies; backtest, simulation and real money only swap the implementations.
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
 
-from app.core.types import PortfolioId, Symbol, Timeframe
-from app.engine.models import (
-    MarketData,
-    OrderRequest,
-    PortfolioState,
-    Position,
-    RiskAssessment,
-    Signal,
-)
+from app.engine.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
+from app.engine.events import EngineEventRecord
+from app.engine.models import CandleNeed, MarketView
+
+
+@dataclass(frozen=True, slots=True)
+class StrategyState:
+    """Capital and open positions of one strategy inside its run."""
+
+    run_strategy_id: int
+    capital: Decimal
+    positions: tuple[OpenPosition, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Blocked:
+    """An entry refused by a layer, with the reason written in the log."""
+
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class SizedEntry:
+    """An entry with its size and leverage, ready to be executed."""
+
+    entry: Entry
+    quantity: Decimal
+    leverage: Decimal
+
+
+class Strategy(ABC):
+    """The signal layer: decides entries, exits and stop moves. It never talks about size or leverage."""
+
+    name: str
+    needs: tuple[CandleNeed, ...]  # candles it needs at every cycle, e.g. 200 of 5m and 50 of 1h
+
+    @abstractmethod
+    def decide(self, cycle: CycleInput) -> Decision: ...
 
 
 class MarketDataLayer(ABC):
-    """Provides candles for the chosen timeframe."""
-
     @abstractmethod
-    async def get(self, symbol: Symbol, timeframe: Timeframe) -> MarketData: ...
-
-
-class SignalLayer(ABC):
-    """The strategy: decides when to enter and in which direction."""
-
-    name: str
-
-    @abstractmethod
-    async def generate(self, market: MarketData) -> Signal: ...
-
-    async def should_close(self, position: Position, market: MarketData) -> bool:
-        """Whether to close an open position. Never closes by default."""
-        return False
+    async def views(self, market_ids: tuple[int, ...], needs: tuple[CandleNeed, ...], now: datetime) -> tuple[MarketView, ...]:
+        """The closed candles the strategy needs, for each of its markets."""
 
 
 class RiskLayer(ABC):
-    """Decides whether a new position may be opened."""
-
     @abstractmethod
-    async def assess(self, portfolio: PortfolioState, market: MarketData) -> RiskAssessment: ...
+    async def check_entry(self, entry: Entry, state: StrategyState) -> Blocked | None:
+        """The brakes: None when the entry may go on."""
 
 
 class SizingLayer(ABC):
-    """Decides how much to invest and with which leverage."""
-
     @abstractmethod
-    async def size(self, signal: Signal, portfolio: PortfolioState, market: MarketData) -> OrderRequest | None: ...
+    async def size(self, entry: Entry, market: MarketView, state: StrategyState) -> SizedEntry | Blocked:
+        """Size from the risk per trade, leverage within the maximum, stop before liquidation."""
 
 
 class ExecutionLayer(ABC):
-    """Sends the order: in backtest, in simulation or on the real account."""
+    """Sends orders: simulated in backtests and simulation, real with real money."""
 
     @abstractmethod
-    async def open(self, order: OrderRequest, price_hint: MarketData) -> Position: ...
+    async def open(self, sized: SizedEntry) -> None: ...
 
     @abstractmethod
-    async def close(self, position: Position, price_hint: MarketData) -> None: ...
+    async def close(self, position: OpenPosition, exit_order: Exit) -> None: ...
+
+    @abstractmethod
+    async def move_stop(self, position: OpenPosition, move: StopMove) -> None: ...
 
 
 class PortfolioLayer(ABC):
-    """Tracks capital, allocated capital, all-time high and open positions."""
-
     @abstractmethod
-    async def get(self, portfolio_id: PortfolioId) -> PortfolioState: ...
+    async def state(self, run_strategy_id: int) -> StrategyState: ...
 
-    @abstractmethod
-    async def record_open(self, portfolio_id: PortfolioId, position: Position) -> None: ...
 
+class EventLog(ABC):
     @abstractmethod
-    async def record_close(self, portfolio_id: PortfolioId, position: Position, exit_price_hint: MarketData) -> None: ...
+    async def record(self, run_strategy_id: int, time: datetime, event: EngineEventRecord) -> None: ...

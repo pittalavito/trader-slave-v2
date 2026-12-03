@@ -12,7 +12,7 @@
 // "history" è il diario: quando si unisce una PR, aggiungi una riga in cima.
 
 window.ROADMAP = {
-  updated: { it: "Ultimo aggiornamento: 1 dicembre 2026", en: "Last updated: 1 December 2026" },
+  updated: { it: "Ultimo aggiornamento: 4 dicembre 2026", en: "Last updated: 4 December 2026" },
   repo: "https://github.com/pittalavito/trader-slave-v2",
 
   ui: {
@@ -188,7 +188,8 @@ window.ROADMAP = {
       },
       tasks: [
         { s: "done", it: "<a href=\"https://claude.ai/artifact/W36SoWwUmQ2nnrxhUYDNad\">Progetto del motore</a> in 10 scelte: un solo motore per backtest, simulazione e soldi veri; unità = strategia in un portafoglio con i suoi mercati; stop sull'exchange o guardato dal motore; ordini a mercato o limite; margine isolato; dimensione in base al rischio; freni che bloccano solo le nuove entrate", en: "<a href=\"https://claude.ai/artifact/W36SoWwUmQ2nnrxhUYDNad\">Engine design</a> (in Italian) in 10 choices: one engine for backtest, simulation and real money; unit = a strategy in a portfolio with its markets; stop on the exchange or watched by the engine; market or limit orders; isolated margin; risk-based sizing; brakes that only block new entries" },
-        { s: "doing", it: "Parte 1 di 7, tabelle delle corse: corse, strategie e mercati della corsa, profili costi, ordini, posizioni, eventi, saldo nel tempo", en: "Part 1 of 7, run tables: runs, run strategies and markets, cost profiles, orders, positions, events, equity over time" },
+        { s: "done", it: "Parte 1 di 7, tabelle delle corse: corse, strategie e mercati della corsa, profili costi, ordini, posizioni, eventi, saldo nel tempo", en: "Part 1 of 7, run tables: runs, run strategies and markets, cost profiles, orders, positions, events, equity over time" },
+        { s: "doing", it: "Parte 2 di 7, livelli e giro del motore: la strategia riceve le candele che dichiara e le sue posizioni, dà entrate con lo stop come prezzo, uscite e spostamenti dello stop (solo verso meno rischio); uscite prima delle entrate, una posizione per mercato", en: "Part 2 of 7, engine layers and cycle: the strategy gets the candles it declares and its positions, returns entries with the stop as a price, exits and stop moves (only towards less risk); exits before entries, one position per market" },
         { it: "Livelli comuni a tutte le strategie: rischio, dimensionamento, esecuzione simulata, portafoglio", en: "Layers shared by all strategies: risk, sizing, simulated execution, portfolio" },
         { it: "Costi veri nel calcolo: commissioni, finanziamento dei perpetui, slittamento del prezzo", en: "Real costs in the calculation: fees, perpetual funding, slippage" },
         { it: "Long e short con leva e prezzo di liquidazione (ripreso dal vecchio progetto), leva massima 2x-3x", en: "Long and short with leverage and liquidation price (from the old project), max leverage 2x-3x" },
@@ -439,6 +440,7 @@ window.ROADMAP = {
 
   // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
   history: [
+    { date: "2026-12-04", pr: 45, phase: 4, it: "Progetto del motore in 10 scelte e tabelle delle corse: corse, strategie e mercati, profili costi, ordini, posizioni, eventi, saldo nel tempo", en: "Engine design in 10 choices and run tables: runs, strategies and markets, cost profiles, orders, positions, events, equity over time" },
     { date: "2026-12-03", pr: 43, phase: 2, it: "Menu a sinistra con tutte le pagine finali e modulo di caricamento con selezione multipla, vuota all'apertura", en: "Left menu with all the final pages and import form with multi-select, empty at the start" },
     { date: "2026-12-03", pr: 42, phase: 3, it: "Il nome del mercato apre sempre il grafico, anche quando è controllato o bloccato", en: "The market name always opens the chart, also once checked or locked" },
     { date: "2026-12-03", pr: 41, phase: 3, it: "Pagina Grafico con le anomalie da decidere e caricamento sicuro: coda corta, stima con conferma, storico bloccato per mercato, pulsante Aggiorna", en: "Chart page with the anomalies to decide and safe import: short queue, estimate with confirmation, history locked per market, Update button" },
