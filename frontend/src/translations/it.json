@@ -35,7 +35,7 @@
   },
   "market": {
     "title": "Dati di mercato",
-    "intro": "Carica lo storico delle candele da 1 minuto da Binance. Il caricamento gira in sottofondo, un mese alla volta: puoi chiudere la pagina e tornare dopo.",
+    "intro": "Storico delle candele da 1 minuto per il backtest. Ogni mercato segue lo stesso percorso: carica, controlla, blocca, aggiorna.",
     "since": "dal {{date}}",
     "types": {
       "spot": "spot",
@@ -101,7 +101,7 @@
       "review": "Controlla",
       "lock": "Blocca",
       "lockTitle": "Bloccare lo storico di {{name}}?",
-      "lockMessage": "Lo storico fino all'ultima candela ({{date}}) non si potrà più ricaricare: si aggiungeranno solo i giorni nuovi con Aggiorna. Si sblocca dalle Impostazioni in fondo alla pagina.",
+      "lockMessage": "Lo storico fino all'ultima candela ({{date}}) non si potrà più ricaricare: si aggiungeranno solo i giorni nuovi con Aggiorna. Si sblocca dalla scheda Impostazioni.",
       "update": "Aggiorna",
       "updateTitle": "Aggiornare {{name}}?"
     },
@@ -118,28 +118,56 @@
       "unexpected_error": "Qualcosa non ha funzionato, riprova"
     },
     "settings": {
-      "title": "Impostazioni",
       "intro": "Eccezioni al percorso normale dei dati.",
       "noneLocked": "Nessun mercato bloccato.",
       "lockedRow": "{{name}}: bloccato fino al {{date}}",
       "unlock": "Sblocca storico",
       "unlockTitle": "Sbloccare lo storico di {{name}}?",
-      "unlockMessage": "Lo storico si potrà ricaricare: le candele cambiate dalla fonte verranno sovrascritte e i timeframe ricalcolati. Per bloccarlo di nuovo servirà decidere tutte le anomalie."
+      "unlockMessage": "Lo storico si potrà ricaricare: le candele cambiate dalla fonte verranno sovrascritte e i timeframe ricalcolati. Per bloccarlo di nuovo servirà decidere tutte le anomalie.",
+      "lockedTitle": "Storici bloccati"
+    },
+    "tabs": {
+      "markets": "Mercati",
+      "imports": "Caricamenti",
+      "chart": "Grafico",
+      "settings": "Impostazioni"
+    },
+    "steps": {
+      "load": "Carica",
+      "check": "Controlla le anomalie",
+      "lock": "Blocca lo storico",
+      "update": "Aggiorna i giorni nuovi"
+    },
+    "banner_zero": "Caricamento in corso: {{what}}.",
+    "banner_one": "Caricamento in corso: {{what}}. Uno in attesa.",
+    "banner_other": "Caricamento in corso: {{what}}. In attesa: {{count}}.",
+    "bannerLink": "Vedi Caricamenti",
+    "filters": {
+      "search": "Cerca un mercato (es. SOL)",
+      "coin": "Token",
+      "allCoins": "Tutti i token",
+      "type": "Tipo",
+      "allTypes": "Spot e perpetui",
+      "allStages": "Tutti {{count}}",
+      "stages": {
+        "toReview": "Da controllare {{count}}",
+        "checked": "Controllati {{count}}",
+        "locked": "Bloccati {{count}}",
+        "loading": "In caricamento {{count}}"
+      }
     }
   },
   "confirm": {
     "cancel": "Annulla"
   },
   "chart": {
-    "title": "Grafico",
-    "back": "Torna ai dati di mercato",
     "intro": "Candele salvate con le anomalie da decidere. Orari nel tuo fuso.",
     "timeframe": "Timeframe",
     "candles": "Candele",
     "funding": "Il funding (in %) è nel riquadro sotto le candele.",
     "anomalies": "Anomalie da decidere",
     "empty": "Nessuna candela salvata per questo mercato.",
-    "noAnomalies": "Nessuna anomalia da decidere: il mercato si può bloccare dalla tabella dei dati.",
+    "noAnomalies": "Nessuna anomalia da decidere: il mercato si può bloccare dalla scheda Mercati.",
     "more_one": "Altra {{count}} dopo queste: decidi queste per vederla",
     "more_other": "Altre {{count}} dopo queste: decidi queste per vederle",
     "note": "Nota (facoltativa)",
@@ -158,7 +186,7 @@
     "legendGap": "Buco da decidere",
     "legendSuspicious": "Candela sospetta",
     "legendApprox": "Candela approssimata",
-    "unknownMarket": "Mercato non trovato.",
-    "noAnomaliesLocked": "Storico bloccato: nessuna anomalia da decidere."
+    "noAnomaliesLocked": "Storico bloccato: nessuna anomalia da decidere.",
+    "market": "Mercato"
   }
 }

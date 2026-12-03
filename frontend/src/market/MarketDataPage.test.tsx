@@ -63,15 +63,20 @@ test("the page shows the running import with its progress, the stored data and t
   renderApp();
 
   expect(await screen.findByRole("heading", { name: "Dati di mercato" })).toBeInTheDocument();
-  expect(screen.getByText("Mercato 1 di 6 (SOL/USDT spot) · mese 7 di 13 (2026-06)")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Ferma" })).toBeInTheDocument();
-  expect(screen.getByText("Dati salvati")).toBeInTheDocument();
-  expect(screen.getAllByText("SOL/USDT spot").length).toBeGreaterThan(0);
+  expect(screen.getByText(/^Caricamento in corso: /)).toBeInTheDocument(); // banner on the Markets tab
+  expect(screen.getByRole("link", { name: "SOL/USDT spot" })).toBeInTheDocument();
   expect(screen.getByText("In caricamento")).toBeInTheDocument(); // the running import covers SOL spot
+  expect(screen.getByRole("tab", { name: /Caricamenti/ })).toHaveTextContent("1"); // one import active
+  expect(screen.getByRole("tab", { name: /Grafico/ })).toHaveTextContent("2"); // two anomalies to review
+
+  await userEvent.click(screen.getByRole("tab", { name: /Caricamenti/ }));
+  expect(await screen.findByText("Mercato 1 di 6 (SOL/USDT spot) · mese 7 di 13 (2026-06)")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Ferma" })).toBeInTheDocument();
   expect(screen.getAllByText("finito").length).toBe(1);
 });
 
 test("the form sends coins, markets and start date", async () => {
+  window.history.pushState({}, "", "/market-data?tab=imports");
   const sent: unknown[] = [];
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
@@ -165,6 +170,7 @@ test("each market shows its stage and only its next action", async () => {
 });
 
 test("locked markets and a full queue keep the form from starting", async () => {
+  window.history.pushState({}, "", "/market-data?tab=imports");
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
     "GET /api/market/imports": { status: 200, body: [] },
@@ -179,7 +185,7 @@ test("locked markets and a full queue keep the form from starting", async () => 
   expect(screen.getByRole("button", { name: "Avvia caricamento" })).toBeDisabled();
 });
 
-test("unlocking is in the settings at the bottom, with a confirmation", async () => {
+test("unlocking is in the Settings tab, collapsed at the start, with a confirmation", async () => {
   const unlocked: string[] = [];
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
@@ -192,11 +198,37 @@ test("unlocking is in the settings at the bottom, with a confirmation", async ()
   });
   renderApp();
 
-  await userEvent.click(await screen.findByRole("button", { name: "Impostazioni" }));
+  await userEvent.click(await screen.findByRole("tab", { name: "Impostazioni" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Storici bloccati" }));
   await userEvent.click(await screen.findByRole("button", { name: "Sblocca storico" }));
   await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Sblocca storico" }));
 
   await vi.waitFor(() => expect(unlocked).toEqual(["1"]));
+});
+
+test("markets can be searched and filtered by stage, and the filters stay in the address", async () => {
+  fakeApi({
+    "GET /api/auth/me": { status: 200, body: admin },
+    "GET /api/market/imports": { status: 200, body: [] },
+    "GET /api/market/summary": {
+      status: 200,
+      body: [
+        market({ market_id: 1, gaps_to_review: 1 }),
+        market({ market_id: 2, market_type: "perpetual" }),
+        market({ market_id: 3, symbol: "BTC/USDT" }),
+      ],
+    },
+  });
+  renderApp();
+
+  await userEvent.type(await screen.findByRole("textbox", { name: "Cerca un mercato (es. SOL)" }), "sol");
+  expect((await screen.findAllByRole("row")).slice(1).map((row) => row.querySelector("a")?.textContent)).toEqual([
+    "SOL/USDT spot",
+    "SOL/USDT perpetui",
+  ]);
+  await userEvent.click(screen.getByRole("radio", { name: "Controllati 2" }));
+  expect(screen.getAllByRole("row").slice(1)).toHaveLength(1);
+  expect(window.location.search).toContain("stage=checked");
 });
 
 /** Chooses options in a multi-select of the form, as a person would: open the list, click each option. */

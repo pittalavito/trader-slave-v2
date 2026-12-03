@@ -135,16 +135,16 @@ Se un mese fallisce (rete), il lavoro riprova da solo dopo 30 s e poi 60 s; dopo
 
 ### Controllare e bloccare
 
-Nella tabella "Dati salvati" ogni mercato ha uno stato e un solo pulsante:
+La pagina Dati di mercato ha quattro schede: **Mercati** (stato di ogni mercato, con ricerca e filtri), **Caricamenti** (nuovo caricamento, quelli in corso e gli ultimi), **Grafico** e **Impostazioni**. Nella scheda Mercati ogni mercato ha uno stato e un solo pulsante:
 
 | Stato | Pulsante | Cosa fa |
 | --- | --- | --- |
-| In caricamento | (Ferma, nel riquadro dell'avanzamento) | |
-| Da controllare | Controlla | Apre il grafico: buchi e candele sospette sono segnati, a destra si decide ognuno (Riempi o Lascia così) |
+| In caricamento | (Ferma, nella scheda Caricamenti) | |
+| Da controllare | Controlla | Apre la scheda Grafico: buchi e candele sospette sono segnati, a destra si decide ognuno (Riempi o Lascia così) |
 | Controllato | Blocca | Blocca lo storico fino all'ultima candela: non si ricarica più |
 | Bloccato fino al … | Aggiorna | Carica solo i giorni dopo il blocco |
 
-Per ricaricare un periodo bloccato serve **Sblocca storico** nella sezione Impostazioni in fondo alla pagina.
+Per ricaricare un periodo bloccato serve **Sblocca storico** nella scheda Impostazioni, sezione "Storici bloccati".
 
 Gli stessi caricamenti si possono fare da terminale, nella cartella `backend`:
 

@@ -40,6 +40,10 @@ Decisa il 2 dicembre 2026: **una cartella per area**, come i moduli del backend.
 | `src/api/` | Client tipizzato e tipi generati dallo schema OpenAPI |
 | `src/translations/` | Testi in italiano e inglese |
 
+## Pagine a schede
+
+Una pagina con più parti usa le schede di Mantine in alto e tiene nell'indirizzo la scheda aperta, i filtri e la posizione del grafico (per esempio `/market-data?tab=chart&market=7&timeframe=1h`), così una vista si riapre o si condivide. I valori dell'indirizzo si leggono in un solo punto per area (`market/search.ts`): quelli sconosciuti vengono ignorati. Il menu a sinistra (`pages/MainNav.tsx`) elenca già tutte le pagine finali; quelle non ancora fatte restano grigie.
+
 ## Grafico delle candele
 
 Lightweight Charts in `src/shared/CandleChart.tsx`; i dati arrivano **a pezzi mentre si scorre**: 2.000 candele per richiesta, prima o dopo un orario, con `useInfiniteQuery`. Restano caricati al massimo 10 pezzi, così anche 5 anni a 1 minuto non pesano in memoria. Dove mancano candele il frontend aggiunge barre vuote, altrimenti il grafico accosterebbe le candele e il buco non si vedrebbe. Il funding dei perpetui sta in un riquadro sotto le candele, con lo stesso asse dei tempi.

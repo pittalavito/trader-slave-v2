@@ -1,11 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
 import { meQuery } from "./auth/session";
-import { TIMEFRAMES, type Timeframe } from "./market/chartQueries";
+import { parseMarketSearch } from "./market/search";
 import { AppLayout } from "./pages/AppLayout";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
-import { type ChartSearch, MarketChartPage } from "./pages/MarketChartPage";
 import { MarketDataPage } from "./pages/MarketDataPage";
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet });
@@ -37,30 +36,18 @@ async function requireAdmin({ context }: { context: { queryClient: QueryClient }
   if (user?.role !== "admin") throw redirect({ to: "/" });
 }
 
+/** Open tab, filters and chart position live in the address, so a view can be reopened or shared. */
 const marketDataRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/market-data",
   beforeLoad: requireAdmin,
-  component: MarketDataPage,
-});
-
-/** Market, timeframe, loaded point and selected anomaly live in the address, so a chart can be reopened or shared. */
-const marketChartRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: "/market-data/chart",
-  beforeLoad: requireAdmin,
-  validateSearch: (search: Record<string, unknown>): ChartSearch => ({
-    market: Number(search.market),
-    timeframe: TIMEFRAMES.includes(search.timeframe as Timeframe) ? (search.timeframe as Timeframe) : undefined,
-    at: typeof search.at === "string" ? search.at : undefined,
-    anomaly: search.anomaly === undefined ? undefined : Number(search.anomaly),
-  }),
-  component: function MarketChartRoute() {
-    return <MarketChartPage search={marketChartRoute.useSearch()} />;
+  validateSearch: parseMarketSearch,
+  component: function MarketDataRoute() {
+    return <MarketDataPage search={marketDataRoute.useSearch()} />;
   },
 });
 
-const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute, marketChartRoute])]);
+const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute])]);
 
 export function buildRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient } });

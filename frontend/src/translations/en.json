@@ -35,7 +35,7 @@
   },
   "market": {
     "title": "Market data",
-    "intro": "Load the history of 1-minute candles from Binance. The import runs in the background, one month at a time: you can close the page and come back later.",
+    "intro": "History of 1-minute candles for backtests. Every market follows the same path: load, check, lock, update.",
     "since": "from {{date}}",
     "types": {
       "spot": "spot",
@@ -101,7 +101,7 @@
       "review": "Check",
       "lock": "Lock",
       "lockTitle": "Lock the history of {{name}}?",
-      "lockMessage": "The history up to the last candle ({{date}}) can no longer be imported again: only new days are added with Update. It is unlocked from the Settings at the bottom of the page.",
+      "lockMessage": "The history up to the last candle ({{date}}) can no longer be imported again: only new days are added with Update. It is unlocked from the Settings tab.",
       "update": "Update",
       "updateTitle": "Update {{name}}?"
     },
@@ -118,28 +118,56 @@
       "unexpected_error": "Something went wrong, try again"
     },
     "settings": {
-      "title": "Settings",
       "intro": "Exceptions to the normal data path.",
       "noneLocked": "No locked market.",
       "lockedRow": "{{name}}: locked until {{date}}",
       "unlock": "Unlock history",
       "unlockTitle": "Unlock the history of {{name}}?",
-      "unlockMessage": "The history can be imported again: candles changed by the source will be overwritten and the timeframes recomputed. Locking it again needs every anomaly decided."
+      "unlockMessage": "The history can be imported again: candles changed by the source will be overwritten and the timeframes recomputed. Locking it again needs every anomaly decided.",
+      "lockedTitle": "Locked histories"
+    },
+    "tabs": {
+      "markets": "Markets",
+      "imports": "Imports",
+      "chart": "Chart",
+      "settings": "Settings"
+    },
+    "steps": {
+      "load": "Load",
+      "check": "Check the anomalies",
+      "lock": "Lock the history",
+      "update": "Update the new days"
+    },
+    "banner_zero": "Import running: {{what}}.",
+    "banner_one": "Import running: {{what}}. One waiting.",
+    "banner_other": "Import running: {{what}}. Waiting: {{count}}.",
+    "bannerLink": "See Imports",
+    "filters": {
+      "search": "Search a market (e.g. SOL)",
+      "coin": "Coin",
+      "allCoins": "All coins",
+      "type": "Type",
+      "allTypes": "Spot and perpetual",
+      "allStages": "All {{count}}",
+      "stages": {
+        "toReview": "To check {{count}}",
+        "checked": "Checked {{count}}",
+        "locked": "Locked {{count}}",
+        "loading": "Loading {{count}}"
+      }
     }
   },
   "confirm": {
     "cancel": "Cancel"
   },
   "chart": {
-    "title": "Chart",
-    "back": "Back to market data",
     "intro": "Stored candles with the anomalies to decide. Times in your time zone.",
     "timeframe": "Timeframe",
     "candles": "Candles",
     "funding": "Funding (in %) is in the pane under the candles.",
     "anomalies": "Anomalies to decide",
     "empty": "No candles stored for this market.",
-    "noAnomalies": "No anomaly to decide: the market can be locked from the data table.",
+    "noAnomalies": "No anomalies to decide: the market can be locked from the Markets tab.",
     "more_one": "{{count}} more after these: decide these to see it",
     "more_other": "{{count}} more after these: decide these to see them",
     "note": "Note (optional)",
@@ -158,7 +186,7 @@
     "legendGap": "Gap to decide",
     "legendSuspicious": "Suspicious candle",
     "legendApprox": "Approximated candle",
-    "unknownMarket": "Market not found.",
-    "noAnomaliesLocked": "History locked: no anomaly to decide."
+    "noAnomaliesLocked": "History locked: no anomaly to decide.",
+    "market": "Market"
   }
 }

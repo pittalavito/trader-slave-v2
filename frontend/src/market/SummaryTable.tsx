@@ -41,8 +41,8 @@ export function SummaryTable({ markets, jobs }: { markets: MarketSummary[]; jobs
                 <Table.Tr key={market.market_id}>
                   <Table.Td>
                     <Link
-                      to="/market-data/chart"
-                      search={{ market: market.market_id }}
+                      to="/market-data"
+                      search={{ tab: "chart", market: market.market_id }}
                       title={t("market.summary.openChart")}
                       style={LINK_STYLE}
                     >
@@ -94,7 +94,7 @@ function StageCells({ market, jobs, onLock, onUpdate }: StageProps) {
           <Button
             size="xs"
             variant="light"
-            onClick={() => void navigate({ to: "/market-data/chart", search: { market: market.market_id } })}
+            onClick={() => void navigate({ to: "/market-data", search: { tab: "chart", market: market.market_id } })}
           >
             {t("market.stage.review")}
           </Button>
