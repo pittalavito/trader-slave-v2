@@ -10,6 +10,9 @@ from app.core.container import Container
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import Role
 from app.modules.jobs.services.job_service import JobService
+from app.modules.market.services.history_service import MarketHistory
+from app.modules.market.services.import_setup import quality_checker
+from app.modules.market.services.quality_service import QualityChecker
 from app.modules.market.services.reader_service import MarketDataReader
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.services.user_service import UserService
@@ -77,3 +80,17 @@ def get_market_reader(container: ContainerDep) -> MarketDataReader:
 
 
 MarketReaderDep = Annotated[MarketDataReader, Depends(get_market_reader)]
+
+
+def get_market_history(container: ContainerDep, jobs: JobsDep) -> MarketHistory:
+    return MarketHistory(container.session_factory, jobs, container.clock)
+
+
+MarketHistoryDep = Annotated[MarketHistory, Depends(get_market_history)]
+
+
+def get_quality_checker(container: ContainerDep) -> QualityChecker:
+    return quality_checker(container)
+
+
+QualityDep = Annotated[QualityChecker, Depends(get_quality_checker)]

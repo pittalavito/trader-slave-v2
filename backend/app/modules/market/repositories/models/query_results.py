@@ -19,3 +19,4 @@ class MarketSummary:
     candles: int
     gaps_to_review: int
     suspicious_to_review: int  # suspicious or corrected candles
+    locked_until: datetime | None  # end of the locked history, None if not locked

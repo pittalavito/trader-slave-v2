@@ -46,8 +46,9 @@
       "since": "Start date (UTC)",
       "sinceHint": "Data is loaded from this date up to today. Months already stored are skipped.",
       "submit": "Start import",
-      "future": "The start date cannot be in the future",
-      "error": "The import could not be started, try again"
+      "confirmTitle": "Start the import?",
+      "queueFull": "An import is already waiting: wait until it starts before adding another one.",
+      "locked": "Already locked, updated from the table: {{markets}}. Remove them from the choice."
     },
     "active": {
       "stop": "Stop",
@@ -65,11 +66,9 @@
       "title": "Stored data",
       "empty": "No data stored: start the first import.",
       "market": "Market",
-      "source": "Source",
       "period": "Period",
       "candles": "Candles",
-      "gaps": "Gaps to review",
-      "suspicious": "Suspicious to review"
+      "stage": "Status"
     },
     "recent": {
       "title": "Latest imports",
@@ -80,6 +79,73 @@
       "candles": "Candles",
       "anomalies": "Anomalies",
       "finished": "Finished"
+    },
+    "stage": {
+      "loading": "Loading",
+      "toReview_one": "To check ({{count}} anomaly)",
+      "toReview_other": "To check ({{count}} anomalies)",
+      "checked": "Checked",
+      "locked": "Locked until {{date}}",
+      "review": "Check",
+      "lock": "Lock",
+      "lockTitle": "Lock the history of {{name}}?",
+      "lockMessage": "The history up to the last candle ({{date}}) can no longer be imported again: only new days are added with Update. It is unlocked from the Settings at the bottom of the page.",
+      "update": "Update",
+      "updateTitle": "Update {{name}}?"
+    },
+    "estimate": "At most {{marketMonths}} market-months, about {{minutes}} min (months already stored are skipped). Confirm?",
+    "errors": {
+      "since_in_future": "The start date cannot be in the future",
+      "market_locked": "The market is locked: use Update, or unlock it from the Settings",
+      "job_queue_full": "An import is already waiting: try again once it has started",
+      "job_duplicate": "The same import is already queued or running",
+      "anomalies_to_review": "Decide every anomaly of the market first",
+      "import_active": "Wait for the imports to finish before locking",
+      "market_empty": "The market has no candles yet",
+      "gap_not_fillable": "The candle before the gap is missing: it cannot be filled",
+      "unexpected_error": "Something went wrong, try again"
+    },
+    "settings": {
+      "title": "Settings",
+      "intro": "Exceptions to the normal data path.",
+      "noneLocked": "No locked market.",
+      "lockedRow": "{{name}}: locked until {{date}}",
+      "unlock": "Unlock history",
+      "unlockTitle": "Unlock the history of {{name}}?",
+      "unlockMessage": "The history can be imported again: candles changed by the source will be overwritten and the timeframes recomputed. Locking it again needs every anomaly decided."
     }
+  },
+  "confirm": {
+    "cancel": "Cancel"
+  },
+  "chart": {
+    "title": "Chart",
+    "back": "Back to market data",
+    "intro": "Stored candles with the anomalies to decide. Times in your time zone.",
+    "timeframe": "Timeframe",
+    "candles": "Candles",
+    "funding": "Funding (in %) is in the pane under the candles.",
+    "anomalies": "Anomalies to decide",
+    "empty": "No candles stored for this market.",
+    "noAnomalies": "No anomaly to decide: the market can be locked from the data table.",
+    "more_one": "{{count}} more after these: decide these to see it",
+    "more_other": "{{count}} more after these: decide these to see them",
+    "note": "Note (optional)",
+    "fill": "Fill",
+    "keep": "Keep as is",
+    "kinds": {
+      "gap": "Gap",
+      "suspicious": "Suspicious",
+      "corrected": "Corrected"
+    },
+    "missing_one": "{{count}} missing minute",
+    "missing_other": "{{count}} missing minutes",
+    "corrected": "The source changed the close from {{old}} to {{new}}",
+    "suspicious": "Close {{move}}% from the previous one, low {{low}}, high {{high}}",
+    "suspiciousFirst": "First candle of the checked period",
+    "legendGap": "Gap to decide",
+    "legendSuspicious": "Suspicious candle",
+    "legendApprox": "Approximated candle",
+    "unknownMarket": "Market not found."
   }
 }

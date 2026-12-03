@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Paper, Progress, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { describeRequest, formatDateTime, formatNumber } from "./format";
+import { formatDateTime, formatNumber } from "../shared/format";
+import { describeRequest } from "./labels";
 import { type ImportJob, useStopImport } from "./queries";
 
 /** An import waiting or running: progress month by month and the Stop button. */

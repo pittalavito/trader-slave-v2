@@ -10,6 +10,7 @@ from app.engine.models import Candle, Funding
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
+from app.modules.market.repositories.models.query_params import CandlePageQuery
 from app.modules.market.repositories.models.query_results import MarketSummary
 
 # Candles read per query: one month of 1-minute candles is about 43,000 rows.
@@ -50,6 +51,26 @@ class MarketDataReader:
         market_id = await self._market_id(MarketRef(source, MarketType.PERPETUAL, symbol))
         async with self._session_factory() as session:
             return await FundingRepository(session).read(market_id, symbol, period)
+
+    async def candle_page(self, page: CandlePageQuery) -> list[Candle]:
+        """One page of candles for the chart, in time order; the last one may still be open.
+
+        Raises:
+            NotFoundError: No such market.
+        """
+        async with self._session_factory() as session:
+            market = await MarketRepository(session).get_one(page.market_id)
+            return await CandleRepository(session).read_page(Symbol.parse(market.symbol), page)
+
+    async def market_funding(self, market_id: int, period: Period) -> list[Funding]:
+        """Funding rates of a market in the period, in time order (none for a spot market).
+
+        Raises:
+            NotFoundError: No such market.
+        """
+        async with self._session_factory() as session:
+            market = await MarketRepository(session).get_one(market_id)
+            return await FundingRepository(session).read(market_id, Symbol.parse(market.symbol), period)
 
     async def summary(self) -> list[MarketSummary]:
         async with self._session_factory() as session:

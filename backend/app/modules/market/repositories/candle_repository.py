@@ -5,11 +5,12 @@ from decimal import Decimal
 from typing import Any, TypedDict, cast
 
 from psycopg import AsyncConnection
-from sqlalchemy import ColumnElement, CursorResult, column, func, select, table, text
+from sqlalchemy import ColumnElement, CursorResult, TableClause, column, func, select, table, text
 
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
 from app.engine.models import Candle
+from app.modules.market.repositories.models.query_params import CandlePageQuery
 from app.modules.market.repositories.models.tables import CandleRecord
 
 # Continuous aggregates of migration 0003, one per derived timeframe.
@@ -46,6 +47,10 @@ class CandleRepository(Repository[CandleRecord]):
         query = select(func.min(CandleRecord.open_time), func.max(CandleRecord.open_time)).where(*self._in(market_id, period))
         row = (await self._session.execute(query)).one()
         return row[0], row[1]
+
+    async def last_open_time(self, market_id: int) -> datetime | None:
+        """Open time of the last stored 1-minute candle of the market, None if there is none."""
+        return await self._session.scalar(select(func.max(CandleRecord.open_time)).where(CandleRecord.market_id == market_id))
 
     async def stored_between(self, market_id: int, period: Period) -> dict[datetime, CandleRecord]:
         """Stored 1-minute candles of the period, by open time."""
@@ -93,9 +98,7 @@ class CandleRepository(Repository[CandleRecord]):
 
     async def read(self, market_id: int, symbol: Symbol, timeframe: Timeframe, open_times: Period) -> list[Candle]:
         """Candles of the timeframe whose open time falls in `open_times`, in time order."""
-        # Lightweight table description: SQLAlchemy quotes the name, no SQL is built from strings.
-        name = "candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe]
-        source = table(name, column("market_id"), *(column(field) for field in _CANDLE_FIELDS))
+        source = _candle_source(timeframe)
         query = (
             select(*(source.c[field] for field in _CANDLE_FIELDS))
             .where(source.c.market_id == market_id, source.c.open_time >= open_times.start, source.c.open_time < open_times.end)
@@ -103,6 +106,21 @@ class CandleRepository(Repository[CandleRecord]):
         )
         rows = await self._session.execute(query)
         return [Candle(symbol, *row) for row in rows]
+
+    async def read_page(self, symbol: Symbol, page: CandlePageQuery) -> list[Candle]:
+        """One page of candles of the timeframe, in time order (see `CandlePageQuery`)."""
+        source = _candle_source(page.timeframe)
+        open_time = source.c.open_time
+        query = select(*(source.c[field] for field in _CANDLE_FIELDS)).where(source.c.market_id == page.market_id)
+        if page.after is not None:
+            query = query.where(open_time > page.after).order_by(open_time)
+        else:
+            if page.before is not None:
+                query = query.where(open_time < page.before)
+            query = query.order_by(open_time.desc())
+        rows = list(await self._session.execute(query.limit(page.limit)))
+        candles = [Candle(symbol, *row) for row in rows]
+        return candles if page.after is not None else candles[::-1]
 
     async def refresh_timeframes(self, period: Period) -> None:
         """Recomputes the derived timeframes for the period, e.g. after an import.
@@ -119,6 +137,12 @@ class CandleRepository(Repository[CandleRecord]):
     @staticmethod
     def _in(market_id: int, period: Period) -> tuple[ColumnElement[bool], ...]:
         return CandleRecord.market_id == market_id, CandleRecord.open_time >= period.start, CandleRecord.open_time < period.end
+
+
+def _candle_source(timeframe: Timeframe) -> TableClause:
+    """The table (1m) or continuous aggregate of the timeframe, as a lightweight table: SQLAlchemy quotes the name."""
+    name = "candles" if timeframe is Timeframe.M1 else TIMEFRAME_VIEWS[timeframe]
+    return table(name, column("market_id"), *(column(field) for field in _CANDLE_FIELDS))
 
 
 def _day_start(moment: datetime) -> datetime:

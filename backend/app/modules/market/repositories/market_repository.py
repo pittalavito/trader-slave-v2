@@ -14,7 +14,8 @@ from app.modules.market.repositories.models.tables import Market
 _SUMMARY = text("""
     SELECT m.id, m.source, m.market_type, m.symbol, c.first_time, c.last_time, coalesce(c.candles, 0) AS candles,
            (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind = 'gap' AND a.status = 'to_review') AS gaps,
-           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind <> 'gap' AND a.status = 'to_review') AS suspicious
+           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind <> 'gap' AND a.status = 'to_review') AS suspicious,
+           m.locked_until
     FROM markets m
     LEFT JOIN LATERAL (SELECT min(open_time) AS first_time, max(open_time) AS last_time, count(*) AS candles
                        FROM candles WHERE market_id = m.id) c ON true

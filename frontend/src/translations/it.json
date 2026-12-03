@@ -46,8 +46,9 @@
       "since": "Data di inizio (UTC)",
       "sinceHint": "Si carica da questa data fino a oggi. I mesi già salvati vengono saltati.",
       "submit": "Avvia caricamento",
-      "future": "La data di inizio non può essere nel futuro",
-      "error": "Non è stato possibile avviare il caricamento, riprova"
+      "confirmTitle": "Avviare il caricamento?",
+      "queueFull": "C'è già un caricamento in attesa: aspetta che parta prima di aggiungerne un altro.",
+      "locked": "Già bloccati, si aggiornano dalla tabella: {{markets}}. Toglili dalla scelta."
     },
     "active": {
       "stop": "Ferma",
@@ -65,11 +66,9 @@
       "title": "Dati salvati",
       "empty": "Nessun dato salvato: avvia il primo caricamento.",
       "market": "Mercato",
-      "source": "Fonte",
       "period": "Periodo",
       "candles": "Candele",
-      "gaps": "Buchi da rivedere",
-      "suspicious": "Sospette da rivedere"
+      "stage": "Stato"
     },
     "recent": {
       "title": "Ultimi caricamenti",
@@ -80,6 +79,73 @@
       "candles": "Candele",
       "anomalies": "Anomalie",
       "finished": "Finito"
+    },
+    "stage": {
+      "loading": "In caricamento",
+      "toReview_one": "Da controllare ({{count}} anomalia)",
+      "toReview_other": "Da controllare ({{count}} anomalie)",
+      "checked": "Controllato",
+      "locked": "Bloccato fino al {{date}}",
+      "review": "Controlla",
+      "lock": "Blocca",
+      "lockTitle": "Bloccare lo storico di {{name}}?",
+      "lockMessage": "Lo storico fino all'ultima candela ({{date}}) non si potrà più ricaricare: si aggiungeranno solo i giorni nuovi con Aggiorna. Si sblocca dalle Impostazioni in fondo alla pagina.",
+      "update": "Aggiorna",
+      "updateTitle": "Aggiornare {{name}}?"
+    },
+    "estimate": "Al massimo {{marketMonths}} mesi-mercato, circa {{minutes}} min (i mesi già salvati vengono saltati). Confermi?",
+    "errors": {
+      "since_in_future": "La data di inizio non può essere nel futuro",
+      "market_locked": "Il mercato è bloccato: usa Aggiorna, o sbloccalo dalle Impostazioni",
+      "job_queue_full": "C'è già un caricamento in attesa: riprova quando sarà partito",
+      "job_duplicate": "Lo stesso caricamento è già in coda o in corso",
+      "anomalies_to_review": "Prima decidi tutte le anomalie del mercato",
+      "import_active": "Aspetta che finiscano i caricamenti prima di bloccare",
+      "market_empty": "Il mercato non ha ancora candele",
+      "gap_not_fillable": "Manca la candela prima del buco: non si può riempire",
+      "unexpected_error": "Qualcosa non ha funzionato, riprova"
+    },
+    "settings": {
+      "title": "Impostazioni",
+      "intro": "Eccezioni al percorso normale dei dati.",
+      "noneLocked": "Nessun mercato bloccato.",
+      "lockedRow": "{{name}}: bloccato fino al {{date}}",
+      "unlock": "Sblocca storico",
+      "unlockTitle": "Sbloccare lo storico di {{name}}?",
+      "unlockMessage": "Lo storico si potrà ricaricare: le candele cambiate dalla fonte verranno sovrascritte e i timeframe ricalcolati. Per bloccarlo di nuovo servirà decidere tutte le anomalie."
     }
+  },
+  "confirm": {
+    "cancel": "Annulla"
+  },
+  "chart": {
+    "title": "Grafico",
+    "back": "Torna ai dati di mercato",
+    "intro": "Candele salvate con le anomalie da decidere. Orari nel tuo fuso.",
+    "timeframe": "Timeframe",
+    "candles": "Candele",
+    "funding": "Il funding (in %) è nel riquadro sotto le candele.",
+    "anomalies": "Anomalie da decidere",
+    "empty": "Nessuna candela salvata per questo mercato.",
+    "noAnomalies": "Nessuna anomalia da decidere: il mercato si può bloccare dalla tabella dei dati.",
+    "more_one": "Altra {{count}} dopo queste: decidi queste per vederla",
+    "more_other": "Altre {{count}} dopo queste: decidi queste per vederle",
+    "note": "Nota (facoltativa)",
+    "fill": "Riempi",
+    "keep": "Lascia così",
+    "kinds": {
+      "gap": "Buco",
+      "suspicious": "Sospetta",
+      "corrected": "Corretta"
+    },
+    "missing_one": "{{count}} minuto mancante",
+    "missing_other": "{{count}} minuti mancanti",
+    "corrected": "La fonte ha cambiato la chiusura da {{old}} a {{new}}",
+    "suspicious": "Chiusura {{move}}% sulla precedente, minimo {{low}}, massimo {{high}}",
+    "suspiciousFirst": "Prima candela del periodo controllato",
+    "legendGap": "Buco da decidere",
+    "legendSuspicious": "Candela sospetta",
+    "legendApprox": "Candela approssimata",
+    "unknownMarket": "Mercato non trovato."
   }
 }

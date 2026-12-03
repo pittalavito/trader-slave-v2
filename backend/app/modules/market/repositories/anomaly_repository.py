@@ -6,12 +6,12 @@ and they run entirely in the database without moving the candles to Python.
 
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, TextClause, text
+from sqlalchemy import CursorResult, TextClause, select, text
 
 from app.core.types import Period
 from app.db.repository import Repository
 from app.modules.market.repositories.models.query_params import QualityThresholds
-from app.modules.market.repositories.models.tables import DataAnomaly
+from app.modules.market.repositories.models.tables import AnomalyStatus, DataAnomaly
 
 # Missing minutes between two consecutive stored candles (details: `GapDetails`). The window also takes the last candle before
 # `start`, so a gap that crosses the start of the period is found too. A gap already recorded is not added again.
@@ -67,6 +67,17 @@ class AnomalyRepository(Repository[DataAnomaly]):
         """Records the suspicious candles of the period not recorded yet; returns how many."""
         params = {"market_id": market_id, "start": period.start, "end": period.end, **_threshold_params(thresholds)}
         return await self._run(_FIND_SUSPICIOUS, params)
+
+    async def page(self, market_id: int, status: AnomalyStatus, limit: int, offset: int) -> list[DataAnomaly]:
+        """Anomalies of the market with this status, oldest first, skipping the first `offset`."""
+        query = (
+            select(DataAnomaly)
+            .where(DataAnomaly.market_id == market_id, DataAnomaly.status == status)
+            .order_by(DataAnomaly.start_time, DataAnomaly.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(await self._session.scalars(query))
 
     async def fill_gap(self, gap: DataAnomaly) -> int:
         """Writes flat approximated candles in the gap; returns how many (0 if the candle before the gap is missing)."""

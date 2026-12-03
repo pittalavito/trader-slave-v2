@@ -153,7 +153,7 @@
           "market"
         ],
         "summary": "Start Import",
-        "description": "Queues an import; it starts when the jobs before it are finished.",
+        "description": "Queues an import of markets not locked; refused if another import is already waiting, or the same one is active.",
         "operationId": "start_import_market_imports_post",
         "requestBody": {
           "content": {
@@ -231,10 +231,683 @@
           }
         }
       }
+    },
+    "/market/{market_id}/update": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Update Market",
+        "description": "Queues the import of one market from the end of its stored or locked history to now.",
+        "operationId": "update_market_market__market_id__update_post",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{market_id}/lock": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Lock Market",
+        "description": "Locks the checked history of a market: allowed only without anomalies to review and with no import active.",
+        "operationId": "lock_market_market__market_id__lock_post",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketLockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{market_id}/unlock": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Unlock Market",
+        "operationId": "unlock_market_market__market_id__unlock_post",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketLockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{market_id}/candles": {
+      "get": {
+        "tags": [
+          "market chart"
+        ],
+        "summary": "Candles",
+        "description": "Candles in time order: the `limit` just before `before`, or just after `after`, or the latest ones.",
+        "operationId": "candles_market__market_id__candles_get",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Timeframe"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 2000,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandleOut"
+                  },
+                  "title": "Response Candles Market  Market Id  Candles Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{market_id}/funding": {
+      "get": {
+        "tags": [
+          "market chart"
+        ],
+        "summary": "Funding",
+        "description": "Funding rates of the period, in time order; empty for a spot market.",
+        "operationId": "funding_market__market_id__funding_get",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FundingOut"
+                  },
+                  "title": "Response Funding Market  Market Id  Funding Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{market_id}/anomalies": {
+      "get": {
+        "tags": [
+          "market chart"
+        ],
+        "summary": "Anomalies",
+        "description": "The anomalies of the market still to review, oldest first.",
+        "operationId": "anomalies_market__market_id__anomalies_get",
+        "parameters": [
+          {
+            "name": "market_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Market Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/anomalies/{anomaly_id}/fill": {
+      "post": {
+        "tags": [
+          "market chart"
+        ],
+        "summary": "Fill Gap",
+        "description": "Fills a gap with flat approximated candles at the previous close (gaps only, not in a locked history).",
+        "operationId": "fill_gap_market_anomalies__anomaly_id__fill_post",
+        "parameters": [
+          {
+            "name": "anomaly_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Anomaly Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyDecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/anomalies/{anomaly_id}/keep": {
+      "post": {
+        "tags": [
+          "market chart"
+        ],
+        "summary": "Keep Anomaly",
+        "description": "Leaves the candles as they are.",
+        "operationId": "keep_anomaly_market_anomalies__anomaly_id__keep_post",
+        "parameters": [
+          {
+            "name": "anomaly_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Anomaly Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyDecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnomalyDecisionIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "AnomalyDecisionIn"
+      },
+      "AnomalyKind": {
+        "type": "string",
+        "enum": [
+          "gap",
+          "suspicious",
+          "corrected"
+        ],
+        "title": "AnomalyKind"
+      },
+      "AnomalyOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AnomalyKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnomalyStatus"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Time"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GapDetails"
+              },
+              {
+                "$ref": "#/components/schemas/SuspiciousDetails"
+              },
+              {
+                "$ref": "#/components/schemas/CorrectedDetails"
+              }
+            ],
+            "title": "Details"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "start_time",
+          "end_time",
+          "details",
+          "note"
+        ],
+        "title": "AnomalyOut",
+        "description": "One anomaly to review: a gap (start-end both missing) or an odd candle (start = end)."
+      },
+      "AnomalyPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnomalyOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AnomalyPageOut"
+      },
+      "AnomalyStatus": {
+        "type": "string",
+        "enum": [
+          "to_review",
+          "filled",
+          "kept"
+        ],
+        "title": "AnomalyStatus"
+      },
+      "CandleOut": {
+        "properties": {
+          "open_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Open Time"
+          },
+          "open": {
+            "type": "string",
+            "title": "Open"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "close": {
+            "type": "string",
+            "title": "Close"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "approximated": {
+            "type": "boolean",
+            "title": "Approximated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_time",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "approximated"
+        ],
+        "title": "CandleOut",
+        "description": "One candle of the chart. Prices travel as text, so the exact Decimal value is kept."
+      },
+      "CorrectedDetails": {
+        "properties": {
+          "old": {
+            "$ref": "#/components/schemas/PriceTexts"
+          },
+          "new": {
+            "$ref": "#/components/schemas/PriceTexts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old",
+          "new"
+        ],
+        "title": "CorrectedDetails"
+      },
+      "FundingOut": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "rate"
+        ],
+        "title": "FundingOut"
+      },
+      "GapDetails": {
+        "properties": {
+          "missing_minutes": {
+            "type": "integer",
+            "title": "Missing Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "missing_minutes"
+        ],
+        "title": "GapDetails"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -476,6 +1149,32 @@
         "title": "MarketImportRequest",
         "description": "What to import: coins, spot and/or perpetual, from which day (UTC) up to now."
       },
+      "MarketLockOut": {
+        "properties": {
+          "market_id": {
+            "type": "integer",
+            "title": "Market Id"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "market_id",
+          "locked_until"
+        ],
+        "title": "MarketLockOut"
+      },
       "MarketSummaryOut": {
         "properties": {
           "market_id": {
@@ -528,6 +1227,18 @@
           "suspicious_to_review": {
             "type": "integer",
             "title": "Suspicious To Review"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
           }
         },
         "type": "object",
@@ -540,7 +1251,8 @@
           "last_time",
           "candles",
           "gaps_to_review",
-          "suspicious_to_review"
+          "suspicious_to_review",
+          "locked_until"
         ],
         "title": "MarketSummaryOut",
         "description": "What is stored for one market: period, candles and anomalies still waiting for a decision."
@@ -553,6 +1265,40 @@
         ],
         "title": "MarketType",
         "description": "Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding."
+      },
+      "PriceTexts": {
+        "properties": {
+          "open": {
+            "type": "string",
+            "title": "Open"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "close": {
+            "type": "string",
+            "title": "Close"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "title": "PriceTexts",
+        "description": "Prices and volume of one candle, as text."
       },
       "QueueStatus": {
         "type": "string",
@@ -573,6 +1319,65 @@
           "observer"
         ],
         "title": "Role"
+      },
+      "SuspiciousDetails": {
+        "properties": {
+          "open": {
+            "type": "string",
+            "title": "Open"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "close": {
+            "type": "string",
+            "title": "Close"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "previous_close": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Close"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "previous_close"
+        ],
+        "title": "SuspiciousDetails"
+      },
+      "Timeframe": {
+        "type": "string",
+        "enum": [
+          "1m",
+          "3m",
+          "5m",
+          "15m",
+          "30m",
+          "1h",
+          "4h",
+          "1d"
+        ],
+        "title": "Timeframe"
       },
       "UserOut": {
         "properties": {

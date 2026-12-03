@@ -107,7 +107,7 @@ export interface paths {
         put?: never;
         /**
          * Start Import
-         * @description Queues an import; it starts when the jobs before it are finished.
+         * @description Queues an import of markets not locked; refused if another import is already waiting, or the same one is active.
          */
         post: operations["start_import_market_imports_post"];
         delete?: never;
@@ -136,10 +136,259 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/market/{market_id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Market
+         * @description Queues the import of one market from the end of its stored or locked history to now.
+         */
+        post: operations["update_market_market__market_id__update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/{market_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Market
+         * @description Locks the checked history of a market: allowed only without anomalies to review and with no import active.
+         */
+        post: operations["lock_market_market__market_id__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/{market_id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock Market */
+        post: operations["unlock_market_market__market_id__unlock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/{market_id}/candles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Candles
+         * @description Candles in time order: the `limit` just before `before`, or just after `after`, or the latest ones.
+         */
+        get: operations["candles_market__market_id__candles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/{market_id}/funding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Funding
+         * @description Funding rates of the period, in time order; empty for a spot market.
+         */
+        get: operations["funding_market__market_id__funding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/{market_id}/anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Anomalies
+         * @description The anomalies of the market still to review, oldest first.
+         */
+        get: operations["anomalies_market__market_id__anomalies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/anomalies/{anomaly_id}/fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fill Gap
+         * @description Fills a gap with flat approximated candles at the previous close (gaps only, not in a locked history).
+         */
+        post: operations["fill_gap_market_anomalies__anomaly_id__fill_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market/anomalies/{anomaly_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Anomaly
+         * @description Leaves the candles as they are.
+         */
+        post: operations["keep_anomaly_market_anomalies__anomaly_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnomalyDecisionIn */
+        AnomalyDecisionIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * AnomalyKind
+         * @enum {string}
+         */
+        AnomalyKind: "gap" | "suspicious" | "corrected";
+        /**
+         * AnomalyOut
+         * @description One anomaly to review: a gap (start-end both missing) or an odd candle (start = end).
+         */
+        AnomalyOut: {
+            /** Id */
+            id: number;
+            kind: components["schemas"]["AnomalyKind"];
+            status: components["schemas"]["AnomalyStatus"];
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: date-time
+             */
+            end_time: string;
+            /** Details */
+            details: components["schemas"]["GapDetails"] | components["schemas"]["SuspiciousDetails"] | components["schemas"]["CorrectedDetails"];
+            /** Note */
+            note: string | null;
+        };
+        /** AnomalyPageOut */
+        AnomalyPageOut: {
+            /** Items */
+            items: components["schemas"]["AnomalyOut"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * AnomalyStatus
+         * @enum {string}
+         */
+        AnomalyStatus: "to_review" | "filled" | "kept";
+        /**
+         * CandleOut
+         * @description One candle of the chart. Prices travel as text, so the exact Decimal value is kept.
+         */
+        CandleOut: {
+            /**
+             * Open Time
+             * Format: date-time
+             */
+            open_time: string;
+            /** Open */
+            open: string;
+            /** High */
+            high: string;
+            /** Low */
+            low: string;
+            /** Close */
+            close: string;
+            /** Volume */
+            volume: string;
+            /** Approximated */
+            approximated: boolean;
+        };
+        /** CorrectedDetails */
+        CorrectedDetails: {
+            old: components["schemas"]["PriceTexts"];
+            new: components["schemas"]["PriceTexts"];
+        };
+        /** FundingOut */
+        FundingOut: {
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Rate */
+            rate: string;
+        };
+        /** GapDetails */
+        GapDetails: {
+            /** Missing Minutes */
+            missing_minutes: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -215,6 +464,13 @@ export interface components {
              */
             since: string;
         };
+        /** MarketLockOut */
+        MarketLockOut: {
+            /** Market Id */
+            market_id: number;
+            /** Locked Until */
+            locked_until: string | null;
+        };
         /**
          * MarketSummaryOut
          * @description What is stored for one market: period, candles and anomalies still waiting for a decision.
@@ -237,6 +493,8 @@ export interface components {
             gaps_to_review: number;
             /** Suspicious To Review */
             suspicious_to_review: number;
+            /** Locked Until */
+            locked_until: string | null;
         };
         /**
          * MarketType
@@ -244,6 +502,22 @@ export interface components {
          * @enum {string}
          */
         MarketType: "spot" | "perpetual";
+        /**
+         * PriceTexts
+         * @description Prices and volume of one candle, as text.
+         */
+        PriceTexts: {
+            /** Open */
+            open: string;
+            /** High */
+            high: string;
+            /** Low */
+            low: string;
+            /** Close */
+            close: string;
+            /** Volume */
+            volume: string;
+        };
         /**
          * QueueStatus
          * @enum {string}
@@ -254,6 +528,26 @@ export interface components {
          * @enum {string}
          */
         Role: "admin" | "user" | "observer";
+        /** SuspiciousDetails */
+        SuspiciousDetails: {
+            /** Open */
+            open: string;
+            /** High */
+            high: string;
+            /** Low */
+            low: string;
+            /** Close */
+            close: string;
+            /** Volume */
+            volume: string;
+            /** Previous Close */
+            previous_close: string | null;
+        };
+        /**
+         * Timeframe
+         * @enum {string}
+         */
+        Timeframe: "1m" | "3m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d";
         /**
          * UserOut
          * @description A user as the frontend sees it: never the password hash.
@@ -469,6 +763,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_market_market__market_id__update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_market_market__market_id__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketLockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlock_market_market__market_id__unlock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketLockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candles_market__market_id__candles_get: {
+        parameters: {
+            query: {
+                timeframe: components["schemas"]["Timeframe"];
+                before?: string | null;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    funding_market__market_id__funding_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anomalies_market__market_id__anomalies_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                market_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fill_gap_market_anomalies__anomaly_id__fill_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnomalyDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_anomaly_market_anomalies__anomaly_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnomalyDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
                 };
             };
             /** @description Validation Error */

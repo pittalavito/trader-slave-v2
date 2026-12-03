@@ -1,7 +1,8 @@
 import { Table, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { formatDateTime, formatNumber } from "../shared/format";
 import { StatusBadge } from "./ActiveImport";
-import { describeRequest, formatDateTime, formatNumber } from "./format";
+import { describeRequest } from "./labels";
 import type { ImportJob } from "./queries";
 
 /** The last imports with their outcome: what was asked, when, how many candles, errors. */

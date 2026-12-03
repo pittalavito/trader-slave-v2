@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fakeApi, renderApp } from "../test-utils";
-import type { ImportJob, ImportRequest } from "./queries";
+import type { ImportJob, ImportRequest, MarketSummary } from "./queries";
 
 const admin = { id: 1, email: "admin@example.com", role: "admin" };
 const request: ImportRequest = { coins: ["SOL", "BTC", "ETH"], market_types: ["spot", "perpetual"], since: "2025-12-01" };
@@ -55,6 +55,7 @@ test("the page shows the running import with its progress, the stored data and t
           candles: 302400,
           gaps_to_review: 2,
           suspicious_to_review: 0,
+          locked_until: null,
         },
       ],
     },
@@ -66,6 +67,7 @@ test("the page shows the running import with its progress, the stored data and t
   expect(screen.getByRole("button", { name: "Ferma" })).toBeInTheDocument();
   expect(screen.getByText("Dati salvati")).toBeInTheDocument();
   expect(screen.getAllByText("SOL/USDT spot").length).toBeGreaterThan(0);
+  expect(screen.getByText("In caricamento")).toBeInTheDocument(); // the running import covers SOL spot
   expect(screen.getAllByText("finito").length).toBe(1);
 });
 
@@ -88,13 +90,16 @@ test("the form sends coins, markets and start date", async () => {
   });
   renderApp();
 
-  const form = (await screen.findByRole("heading", { name: "Nuovo caricamento" })).closest("form") as HTMLFormElement;
+  const form = (await screen.findByRole("heading", { name: "Nuovo caricamento" })).closest(".mantine-Paper-root") as HTMLElement;
   await userEvent.click(within(form).getByLabelText("ETH"));
   await userEvent.click(within(form).getByLabelText("perpetui"));
   const since = within(form).getByLabelText(/Data di inizio/);
   await userEvent.clear(since);
   await userEvent.type(since, "2024-01-01");
   await userEvent.click(within(form).getByRole("button", { name: "Avvia caricamento" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog).toHaveTextContent("Al massimo"); // the estimate is shown before starting
+  await userEvent.click(within(dialog).getByRole("button", { name: "Avvia caricamento" }));
 
   await vi.waitFor(() => expect(sent).toEqual([{ coins: ["SOL", "BTC"], market_types: ["spot"], since: "2024-01-01" }]));
 });
@@ -104,4 +109,88 @@ test("users who are not admins are sent back to the home", async () => {
   renderApp();
 
   expect(await screen.findByText("Ruolo: osservatore")).toBeInTheDocument();
+});
+
+function market(overrides: Partial<MarketSummary>): MarketSummary {
+  return {
+    market_id: 1,
+    source: "binance",
+    market_type: "spot",
+    symbol: "SOL/USDT",
+    first_time: "2025-12-01T00:00:00Z",
+    last_time: "2026-11-30T23:59:00Z",
+    candles: 525600,
+    gaps_to_review: 0,
+    suspicious_to_review: 0,
+    locked_until: null,
+    ...overrides,
+  };
+}
+
+test("each market shows its stage and only its next action", async () => {
+  fakeApi({
+    "GET /api/auth/me": { status: 200, body: admin },
+    "GET /api/market/imports": { status: 200, body: [] },
+    "GET /api/market/summary": {
+      status: 200,
+      body: [
+        market({ market_id: 1, gaps_to_review: 2, suspicious_to_review: 1 }),
+        market({ market_id: 2, market_type: "perpetual" }),
+        market({ market_id: 3, symbol: "BTC/USDT", locked_until: "2026-12-01T00:00:00Z" }),
+      ],
+    },
+  });
+  renderApp();
+
+  const rows = (await screen.findAllByRole("row")).slice(1);
+  expect(rows[0]).toHaveTextContent("Da controllare (3 anomalie)");
+  expect(
+    within(rows[0])
+      .getAllByRole("button")
+      .map((b) => b.textContent),
+  ).toEqual(["Controlla"]);
+  expect(rows[1]).toHaveTextContent("Controllato");
+  expect(
+    within(rows[1])
+      .getAllByRole("button")
+      .map((b) => b.textContent),
+  ).toEqual(["Blocca"]);
+  expect(rows[2]).toHaveTextContent("Bloccato fino al");
+  expect(
+    within(rows[2])
+      .getAllByRole("button")
+      .map((b) => b.textContent),
+  ).toEqual(["Aggiorna"]);
+});
+
+test("locked markets and a full queue keep the form from starting", async () => {
+  fakeApi({
+    "GET /api/auth/me": { status: 200, body: admin },
+    "GET /api/market/imports": { status: 200, body: [] },
+    "GET /api/market/summary": { status: 200, body: [market({ locked_until: "2026-12-01T00:00:00Z" })] },
+  });
+  renderApp();
+
+  expect(await screen.findByText(/Già bloccati, si aggiornano dalla tabella: SOL\/USDT spot/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Avvia caricamento" })).toBeDisabled();
+});
+
+test("unlocking is in the settings at the bottom, with a confirmation", async () => {
+  const unlocked: string[] = [];
+  fakeApi({
+    "GET /api/auth/me": { status: 200, body: admin },
+    "GET /api/market/imports": { status: 200, body: [] },
+    "GET /api/market/summary": { status: 200, body: [market({ locked_until: "2026-12-01T00:00:00Z" })] },
+    "POST /api/market/1/unlock": () => {
+      unlocked.push("1");
+      return { status: 200, body: { market_id: 1, locked_until: null } };
+    },
+  });
+  renderApp();
+
+  await userEvent.click(await screen.findByRole("button", { name: "Impostazioni" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Sblocca storico" }));
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Sblocca storico" }));
+
+  await vi.waitFor(() => expect(unlocked).toEqual(["1"]));
 });
