@@ -21,8 +21,17 @@
   "logout": "Sign out",
   "language": "Italiano",
   "nav": {
-    "home": "Home",
-    "marketData": "Market data"
+    "home": "Overview",
+    "portfolios": "Portfolios",
+    "strategies": "Strategies",
+    "backtest": "Backtest",
+    "marketData": "Market data",
+    "engine": "Engine",
+    "users": "Users",
+    "events": "Event log",
+    "settings": "Settings",
+    "soon": "Coming soon",
+    "menu": "Open the menu"
   },
   "market": {
     "title": "Market data",
@@ -42,7 +51,9 @@
     "form": {
       "title": "New import",
       "coins": "Coins",
+      "coinsPlaceholder": "Choose or search coins",
       "types": "Markets",
+      "typesPlaceholder": "Choose spot, perpetual or both",
       "since": "Start date (UTC)",
       "sinceHint": "Data is loaded from this date up to today. Months already stored are skipped.",
       "submit": "Start import",

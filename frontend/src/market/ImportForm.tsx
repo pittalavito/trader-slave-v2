@@ -1,4 +1,4 @@
-import { Alert, Checkbox, Group, Paper, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Group, MultiSelect, Paper, Stack, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "../shared/ConfirmButton";
@@ -16,8 +16,9 @@ export function oneYearAgo(today: Date = new Date()): string {
 export function ImportForm({ markets, jobs }: { markets: MarketSummary[]; jobs: ImportJob[] }) {
   const { t } = useTranslation();
   const start = useStartImport();
-  const [coins, setCoins] = useState<string[]>([...COINS]);
-  const [marketTypes, setMarketTypes] = useState<string[]>([...MARKET_TYPES]);
+  // Nothing is chosen at the start: every import is a deliberate choice of coins and markets.
+  const [coins, setCoins] = useState<string[]>([]);
+  const [marketTypes, setMarketTypes] = useState<string[]>([]);
   const [since, setSince] = useState(oneYearAgo());
 
   const request = { coins: coins as Coin[], market_types: marketTypes as MarketType[], since };
@@ -36,20 +37,25 @@ export function ImportForm({ markets, jobs }: { markets: MarketSummary[]; jobs: 
     <Paper withBorder p="md" radius="md">
       <Stack>
         <Title order={3}>{t("market.form.title")}</Title>
-        <Checkbox.Group label={t("market.form.coins")} value={coins} onChange={setCoins}>
-          <Group mt="xs">
-            {COINS.map((coin) => (
-              <Checkbox key={coin} value={coin} label={coin} />
-            ))}
-          </Group>
-        </Checkbox.Group>
-        <Checkbox.Group label={t("market.form.types")} value={marketTypes} onChange={setMarketTypes}>
-          <Group mt="xs">
-            {MARKET_TYPES.map((type) => (
-              <Checkbox key={type} value={type} label={t(`market.types.${type}`)} />
-            ))}
-          </Group>
-        </Checkbox.Group>
+        <MultiSelect
+          label={t("market.form.coins")}
+          placeholder={coins.length === 0 ? t("market.form.coinsPlaceholder") : undefined}
+          data={COINS}
+          value={coins}
+          onChange={setCoins}
+          searchable
+          clearable
+          maw={420}
+        />
+        <MultiSelect
+          label={t("market.form.types")}
+          placeholder={marketTypes.length === 0 ? t("market.form.typesPlaceholder") : undefined}
+          data={MARKET_TYPES.map((type) => ({ value: type, label: t(`market.types.${type}`) }))}
+          value={marketTypes}
+          onChange={setMarketTypes}
+          clearable
+          maw={420}
+        />
         <TextInput
           type="date"
           label={t("market.form.since")}
