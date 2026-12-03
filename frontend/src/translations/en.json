@@ -68,7 +68,8 @@
       "market": "Market",
       "period": "Period",
       "candles": "Candles",
-      "stage": "Status"
+      "stage": "Status",
+      "openChart": "Open the chart"
     },
     "recent": {
       "title": "Latest imports",
@@ -146,6 +147,7 @@
     "legendGap": "Gap to decide",
     "legendSuspicious": "Suspicious candle",
     "legendApprox": "Approximated candle",
-    "unknownMarket": "Market not found."
+    "unknownMarket": "Market not found.",
+    "noAnomaliesLocked": "History locked: no anomaly to decide."
   }
 }

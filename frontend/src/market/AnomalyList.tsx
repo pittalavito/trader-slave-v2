@@ -6,13 +6,13 @@ import { anomalyLabels } from "./chartData";
 import { type Anomaly, useDecideAnomaly } from "./chartQueries";
 import { errorText } from "./labels";
 
-type Props = { anomalies: Anomaly[]; total: number; selectedId?: number; onSelect: (anomaly: Anomaly) => void };
+type Props = { anomalies: Anomaly[]; total: number; isLocked: boolean; selectedId?: number; onSelect: (anomaly: Anomaly) => void };
 
 /** The anomalies still to review, oldest first: a click shows one on the chart, then fill (gaps only) or keep. */
-export function AnomalyList({ anomalies, total, selectedId, onSelect }: Props) {
+export function AnomalyList({ anomalies, total, isLocked, selectedId, onSelect }: Props) {
   const { t, i18n } = useTranslation();
   const labels = anomalyLabels(anomalies);
-  if (anomalies.length === 0) return <Text c="dimmed">{t("chart.noAnomalies")}</Text>;
+  if (anomalies.length === 0) return <Text c="dimmed">{t(isLocked ? "chart.noAnomaliesLocked" : "chart.noAnomalies")}</Text>;
   return (
     <Stack gap={4}>
       {anomalies.map((anomaly) => (

@@ -1,11 +1,14 @@
 import { Alert, Badge, Button, Table, Text, Title } from "@mantine/core";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "../shared/ConfirmButton";
 import { formatDate, formatDateTime, formatNumber } from "../shared/format";
 import { anomaliesToReview, estimateMinutes, isActive, isQueueFull, monthsUntil, type Stage, stageOf } from "./flow";
 import { errorText } from "./labels";
 import { type ImportJob, type MarketSummary, useLockMarket, useUpdateMarket } from "./queries";
+
+// The market name always opens its chart, in every stage: looking is not a step of the data path.
+const LINK_STYLE = { color: "var(--mantine-color-anchor)", textDecoration: "none", fontWeight: 500 };
 
 const STAGE_COLORS: Record<Stage, string> = { loading: "blue", toReview: "orange", checked: "teal", locked: "gray" };
 
@@ -37,7 +40,14 @@ export function SummaryTable({ markets, jobs }: { markets: MarketSummary[]; jobs
               {markets.map((market) => (
                 <Table.Tr key={market.market_id}>
                   <Table.Td>
-                    {market.symbol} {t(`market.types.${market.market_type}`)}
+                    <Link
+                      to="/market-data/chart"
+                      search={{ market: market.market_id }}
+                      title={t("market.summary.openChart")}
+                      style={LINK_STYLE}
+                    >
+                      {market.symbol} {t(`market.types.${market.market_type}`)}
+                    </Link>
                     <Text size="xs" c="dimmed">
                       {market.source}
                     </Text>

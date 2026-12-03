@@ -69,7 +69,13 @@ export function MarketChartPage({ search }: { search: ChartSearch }) {
             <Title order={4} mb="xs">
               {t("chart.anomalies")}
             </Title>
-            <AnomalyList anomalies={items} total={anomalies.data?.total ?? 0} selectedId={selected?.id} onSelect={select} />
+            <AnomalyList
+              anomalies={items}
+              total={anomalies.data?.total ?? 0}
+              isLocked={market.locked_until !== null}
+              selectedId={selected?.id}
+              onSelect={select}
+            />
           </Paper>
         </Grid.Col>
       </Grid>
