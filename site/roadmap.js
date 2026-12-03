@@ -180,13 +180,15 @@ window.ROADMAP = {
       }
     },
     {
-      status: "next",
+      status: "doing",
       title: { it: "Motore di backtest", en: "Backtest engine" },
       goal: {
         it: "Provare qualsiasi strategia sui dati del passato con costi realistici e leggere risultati di cui ci si può fidare.",
         en: "Test any strategy on past data with realistic costs and get results we can trust."
       },
       tasks: [
+        { s: "done", it: "<a href=\"https://claude.ai/artifact/W36SoWwUmQ2nnrxhUYDNad\">Progetto del motore</a> in 10 scelte: un solo motore per backtest, simulazione e soldi veri; unità = strategia in un portafoglio con i suoi mercati; stop sull'exchange o guardato dal motore; ordini a mercato o limite; margine isolato; dimensione in base al rischio; freni che bloccano solo le nuove entrate", en: "<a href=\"https://claude.ai/artifact/W36SoWwUmQ2nnrxhUYDNad\">Engine design</a> (in Italian) in 10 choices: one engine for backtest, simulation and real money; unit = a strategy in a portfolio with its markets; stop on the exchange or watched by the engine; market or limit orders; isolated margin; risk-based sizing; brakes that only block new entries" },
+        { s: "doing", it: "Parte 1 di 7, tabelle delle corse: corse, strategie e mercati della corsa, profili costi, ordini, posizioni, eventi, saldo nel tempo", en: "Part 1 of 7, run tables: runs, run strategies and markets, cost profiles, orders, positions, events, equity over time" },
         { it: "Livelli comuni a tutte le strategie: rischio, dimensionamento, esecuzione simulata, portafoglio", en: "Layers shared by all strategies: risk, sizing, simulated execution, portfolio" },
         { it: "Costi veri nel calcolo: commissioni, finanziamento dei perpetui, slittamento del prezzo", en: "Real costs in the calculation: fees, perpetual funding, slippage" },
         { it: "Long e short con leva e prezzo di liquidazione (ripreso dal vecchio progetto), leva massima 2x-3x", en: "Long and short with leverage and liquidation price (from the old project), max leverage 2x-3x" },
