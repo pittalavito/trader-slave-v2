@@ -46,3 +46,22 @@ export function monthsUntil(since: string, today: Date = new Date()): number {
 export function estimateMinutes(marketMonths: number): number {
   return Math.max(1, Math.ceil((marketMonths * SECONDS_PER_MARKET_MONTH) / 60));
 }
+
+/** "SOL" for "SOL/USDT". */
+export function coinOf(market: MarketSummary): string {
+  return market.symbol.split("/")[0];
+}
+
+export type MarketFilters = { q?: string; coin?: string; type?: string; stage?: Stage };
+
+/** The markets matching the filters of the Markets tab; the stage filter needs the active imports like the table. */
+export function filterMarkets(markets: MarketSummary[], filters: MarketFilters, activeJobs: ImportJob[]): MarketSummary[] {
+  const query = filters.q?.trim().toUpperCase() ?? "";
+  return markets.filter(
+    (market) =>
+      (query === "" || marketKey(market.symbol, market.market_type).toUpperCase().includes(query)) &&
+      (!filters.coin || coinOf(market) === filters.coin) &&
+      (!filters.type || market.market_type === filters.type) &&
+      (!filters.stage || stageOf(market, activeJobs) === filters.stage),
+  );
+}

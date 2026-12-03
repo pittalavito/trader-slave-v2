@@ -55,13 +55,14 @@ const odd: Anomaly = {
   note: null,
 };
 
-beforeEach(() => window.history.pushState({}, "", "/market-data/chart?market=7&timeframe=1h"));
+beforeEach(() => window.history.pushState({}, "", "/market-data?tab=chart&market=7&timeframe=1h"));
 afterEach(() => vi.unstubAllGlobals());
 
 test("the chart shows candles with gaps left empty and the anomalies to decide", async () => {
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
     "GET /api/market/summary": { status: 200, body: summary },
+    "GET /api/market/imports": { status: 200, body: [] },
     "GET /api/market/7/candles": {
       status: 200,
       body: ["00", "01", "04", "05"].map((hour) => candle(`2026-11-01T${hour}:00:00Z`)),
@@ -70,7 +71,7 @@ test("the chart shows candles with gaps left empty and the anomalies to decide",
   });
   renderApp();
 
-  expect(await screen.findByRole("heading", { name: "Grafico: SOL/USDT spot" })).toBeInTheDocument();
+  expect(await screen.findByDisplayValue("SOL/USDT spot")).toBeInTheDocument(); // the market chosen in the address
   expect(await screen.findByTestId("chart")).toHaveTextContent("6 points · 2 empty · markers S1 · bands B1");
   expect(screen.getByText("120 minuti mancanti")).toBeInTheDocument();
   expect(screen.getByText("Chiusura 0.0% sulla precedente, minimo 99, massimo 130")).toBeInTheDocument();
@@ -81,6 +82,7 @@ test("a selected gap is filled with an optional note", async () => {
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
     "GET /api/market/summary": { status: 200, body: summary },
+    "GET /api/market/imports": { status: 200, body: [] },
     "GET /api/market/7/candles": { status: 200, body: [candle("2026-11-01T00:00:00Z")] },
     "GET /api/market/7/anomalies": { status: 200, body: { items: [gap], total: 1 } },
   });

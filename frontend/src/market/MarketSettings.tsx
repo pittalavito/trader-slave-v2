@@ -14,7 +14,7 @@ export function MarketSettings({ markets }: { markets: MarketSummary[] }) {
   return (
     <Accordion variant="contained">
       <Accordion.Item value="settings">
-        <Accordion.Control>{t("market.settings.title")}</Accordion.Control>
+        <Accordion.Control>{t("market.settings.lockedTitle")}</Accordion.Control>
         <Accordion.Panel>
           <Stack gap="sm">
             <Text size="sm" c="dimmed">
