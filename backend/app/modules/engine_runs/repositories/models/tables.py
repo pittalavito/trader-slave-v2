@@ -19,6 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.types import MarketType, Timeframe
 from app.db.base import Base, TimestampMixin
+from app.engine.events import EventKind
 
 # Shapes of the JSON columns. Decimal values are written as text, so the exact value survives the round trip.
 
@@ -115,20 +116,6 @@ class CloseReason(StrEnum):
     LIQUIDATION = "liquidation"
     EMERGENCY = "emergency"
     END_OF_RUN = "end_of_run"  # still open when a backtest ends: closed at the last price
-
-
-class EventKind(StrEnum):
-    SIGNAL = "signal"
-    ENTRY_BLOCKED = "entry_blocked"
-    ORDER_SENT = "order_sent"
-    ORDER_FILLED = "order_filled"
-    ORDER_EXPIRED = "order_expired"
-    ORDER_TO_MARKET = "order_to_market"
-    STOP_HIT = "stop_hit"
-    POSITION_CLOSED = "position_closed"
-    LIQUIDATION = "liquidation"
-    BRAKE_TRIGGERED = "brake_triggered"
-    ERROR = "error"
 
 
 def _enum[EnumT: StrEnum](enum: type[EnumT], name: str) -> Enum:
@@ -252,6 +239,8 @@ class EnginePosition(TimestampMixin, Base):
     margin: Mapped[Decimal] = mapped_column(Numeric)  # isolated margin put on the position
     liquidation_price: Mapped[Decimal | None] = mapped_column(Numeric)  # None on spot
     stop_price: Mapped[Decimal] = mapped_column(Numeric)  # the current stop
+    highest_price: Mapped[Decimal] = mapped_column(Numeric)  # since the position opened (trailing stops)
+    lowest_price: Mapped[Decimal] = mapped_column(Numeric)
     entry_reason: Mapped[str] = mapped_column(String(500))
     close_reason: Mapped[CloseReason | None] = mapped_column(_enum(CloseReason, "position_close_reason"))
     opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
