@@ -56,8 +56,8 @@ class MarketView:
     last_price: Decimal  # close of the last closed 1-minute candle
 
 
-# Position and OrderRequest are what the trading clients use today; they are replaced
-# by the engine orders when simulated execution arrives (part 3 of the engine).
+# Position and OrderRequest are what the trading clients use today; they are replaced by the
+# engine orders when the real clients are connected to the engine (simulated execution: app.engine.simulation).
 
 
 @dataclass(frozen=True, slots=True)

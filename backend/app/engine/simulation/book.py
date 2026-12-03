@@ -1,0 +1,169 @@
+"""The simulated book: the execution and portfolio layers of backtests and simulation.
+
+The cycle sends orders at the close of a candle; the book fills them on the following 1-minute
+candles. For every minute and market, in this order (worst case first):
+1. market orders fill at the open, with slippage and the taker fee;
+2. liquidations by gap, then stops (exit at the stop or at the open if it gapped beyond it);
+3. limit orders fill all or nothing if the minute goes beyond the limit, maker fee;
+4. expired limit orders are cancelled or switched to market orders (filled at the next open);
+5. highest and lowest price of each open position are updated.
+"""
+
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+from app.engine.decisions import Exit, ExpiryAction, MarketOrder, OpenPosition, StopMove
+from app.engine.events import EngineEventRecord, EventKind
+from app.engine.layers import EventLog, ExecutionLayer, PortfolioLayer, SizedEntry, StrategyState
+from app.engine.models import Candle, Side
+from app.engine.simulation.ledger import Fill, Ledger
+from app.engine.simulation.prices import is_gap_liquidation, is_limit_filled, stop_exit_price, with_slippage
+from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup, OrderPurpose, SimOrder, SimPosition
+
+MINUTE = timedelta(minutes=1)
+
+
+class SimulatedBook(ExecutionLayer, PortfolioLayer):
+    def __init__(self, markets: dict[int, MarketSetup], capitals: dict[int, Decimal], events: EventLog, start: datetime) -> None:
+        self._ledger = Ledger(markets, capitals, events)
+        self._events = events
+        self._orders: list[SimOrder] = []
+        self._now = start  # close time of the last processed minute: orders sent now fill from the next minute
+        self._next_order_id = 1
+
+    # Portfolio layer
+
+    async def state(self, run_strategy_id: int) -> StrategyState:
+        positions = tuple(position.view() for position in self._ledger.positions_of(run_strategy_id))
+        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions)
+
+    def closed_trades(self, run_strategy_id: int) -> list[ClosedTrade]:
+        return list(self._ledger.accounts[run_strategy_id].closed)
+
+    def cash(self, run_strategy_id: int) -> Decimal:
+        return self._ledger.accounts[run_strategy_id].cash
+
+    # Execution layer
+
+    async def open(self, run_strategy_id: int, sized: SizedEntry) -> None:
+        entry = sized.entry
+        order = self._new_order(run_strategy_id, entry.market_id, OrderPurpose.ENTRY, entry.side == Side.LONG)
+        order.plan, order.reason, order.sized = entry.order, entry.reason, sized
+        await self._sent(order)
+
+    async def close(self, position: OpenPosition, exit_order: Exit) -> None:
+        held = self._ledger.positions[position.position_id]
+        order = self._new_order(held.run_strategy_id, held.market_id, OrderPurpose.EXIT, held.side == Side.SHORT)
+        order.plan, order.reason, order.position_id = exit_order.order, exit_order.reason, held.position_id
+        await self._sent(order)
+
+    async def move_stop(self, position: OpenPosition, move: StopMove) -> None:
+        self._ledger.positions[position.position_id].stop_price = move.stop_price
+
+    # Time
+
+    async def on_minute(self, candles: dict[int, Candle]) -> None:
+        """Processes the 1-minute candle of each market that just closed."""
+        for market_id, candle in candles.items():
+            await self._process(market_id, candle)
+        if candles:
+            self._now = max(candle.open_time for candle in candles.values()) + MINUTE
+
+    async def on_funding(self, market_id: int, rate: Decimal, time: datetime) -> None:
+        await self._ledger.apply_funding(market_id, rate, time)
+
+    async def close_all(self, reason: CloseReason = CloseReason.END_OF_RUN) -> None:
+        """Closes every open position at the last price, as a market order (end of a backtest)."""
+        for position in list(self._ledger.positions.values()):
+            market = self._ledger.markets[position.market_id]
+            last_price = self._ledger.last_prices.get(position.market_id, position.entry_price)
+            fill = self._fill(last_price, position.side == Side.SHORT, market, self._now)
+            await self._ledger.close(position, fill, reason)
+        self._orders.clear()
+
+    async def _process(self, market_id: int, candle: Candle) -> None:
+        market = self._ledger.markets[market_id]
+        close_time = candle.open_time + MINUTE
+        for order in self._due(market_id, candle, is_limit=False):
+            await self._execute(order, self._fill(candle.open, order.is_buy, market, candle.open_time))
+        await self._check_stops(market_id, candle)
+        for order in self._due(market_id, candle, is_limit=True):
+            if order.limit and is_limit_filled(order.limit.price, order.is_buy, candle):
+                await self._execute(order, Fill(order.limit.price, market.maker_fee, Decimal(0), close_time))
+        await self._expire(market_id, close_time)
+        self._ledger.last_prices[market_id] = candle.close
+        for position in self._ledger.on_market(market_id):
+            position.highest_price = max(position.highest_price, candle.high)
+            position.lowest_price = min(position.lowest_price, candle.low)
+
+    async def _check_stops(self, market_id: int, candle: Candle) -> None:
+        market = self._ledger.markets[market_id]
+        for position in self._ledger.on_market(market_id):
+            if position.liquidation_price is not None and is_gap_liquidation(position.side, position.liquidation_price, candle):
+                self._drop_orders_of(position.position_id)
+                await self._ledger.liquidate(position, candle.open_time, market.taker_fee)
+                continue
+            price = stop_exit_price(position.side, position.stop_price, candle)
+            if price is None:
+                continue
+            is_ambiguous = self._has_fillable_exit_limit(position, candle)
+            self._drop_orders_of(position.position_id)
+            details = {"stop_price": str(position.stop_price), "ambiguous_minute": str(is_ambiguous).lower()}
+            event = EngineEventRecord(EventKind.STOP_HIT, "Stop reached", market_id, position.position_id, details)
+            await self._events.record(position.run_strategy_id, candle.open_time + MINUTE, event)
+            fill = self._fill(price, position.side == Side.SHORT, market, candle.open_time + MINUTE)
+            await self._ledger.close(position, fill, CloseReason.STOP, is_ambiguous=is_ambiguous)
+
+    async def _expire(self, market_id: int, close_time: datetime) -> None:
+        for order in [o for o in self._orders if o.market_id == market_id and o.expires_at and o.expires_at <= close_time]:
+            if order.limit and order.limit.on_expiry == ExpiryAction.MARKET:
+                order.plan, order.placed_at = MarketOrder(), close_time
+                await self._order_event(order, EventKind.ORDER_TO_MARKET, close_time)
+                continue
+            self._orders.remove(order)
+            await self._order_event(order, EventKind.ORDER_EXPIRED, close_time)
+
+    async def _execute(self, order: SimOrder, fill: Fill) -> None:
+        self._orders.remove(order)
+        if order.sized is not None:
+            await self._ledger.open(order.run_strategy_id, order.sized, fill)
+            return
+        position = self._ledger.positions.get(order.position_id or 0)
+        if position is not None:
+            self._drop_orders_of(position.position_id)
+            await self._ledger.close(position, fill, CloseReason.SIGNAL)
+
+    def _due(self, market_id: int, candle: Candle, *, is_limit: bool) -> list[SimOrder]:
+        """Waiting orders of the market, of one kind, placed before this minute started."""
+        return [
+            order
+            for order in self._orders
+            if order.market_id == market_id and order.placed_at <= candle.open_time and (order.limit is not None) == is_limit
+        ]
+
+    def _has_fillable_exit_limit(self, position: SimPosition, candle: Candle) -> bool:
+        return any(
+            order.position_id == position.position_id and order.limit and is_limit_filled(order.limit.price, order.is_buy, candle)
+            for order in self._orders
+        )
+
+    def _drop_orders_of(self, position_id: int) -> None:
+        self._orders = [order for order in self._orders if order.position_id != position_id]
+
+    def _fill(self, price: Decimal, is_buy: bool, market: MarketSetup, time: datetime) -> Fill:
+        """A taker fill: slippage on top of the price."""
+        filled = with_slippage(price, is_buy, market.slippage)
+        return Fill(filled, market.taker_fee, abs(filled - price), time)
+
+    def _new_order(self, run_strategy_id: int, market_id: int, purpose: OrderPurpose, is_buy: bool) -> SimOrder:
+        order_id, self._next_order_id = self._next_order_id, self._next_order_id + 1
+        return SimOrder(order_id, run_strategy_id, market_id, purpose, is_buy, MarketOrder(), self._now, "")
+
+    async def _sent(self, order: SimOrder) -> None:
+        self._orders.append(order)
+        await self._order_event(order, EventKind.ORDER_SENT, self._now)
+
+    async def _order_event(self, order: SimOrder, kind: EventKind, time: datetime) -> None:
+        details = {"purpose": order.purpose.value, "order_type": "limit" if order.limit else "market"}
+        event = EngineEventRecord(kind, order.reason, order.market_id, order.position_id, details)
+        await self._events.record(order.run_strategy_id, time, event)
