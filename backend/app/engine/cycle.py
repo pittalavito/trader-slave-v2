@@ -106,7 +106,7 @@ class StrategyCycle:
         if blocked is None:
             sized = await self._layers.sizing.size(entry, market, state)
             if isinstance(sized, SizedEntry):
-                await self._layers.execution.open(sized)
+                await self._layers.execution.open(self._setup.run_strategy_id, sized)
                 return
             blocked = sized
         await journal.record(EngineEventRecord(EventKind.ENTRY_BLOCKED, blocked.reason, entry.market_id))

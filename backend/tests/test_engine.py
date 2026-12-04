@@ -67,7 +67,7 @@ class Book(PortfolioLayer, ExecutionLayer, EventLog):
     async def state(self, run_strategy_id: int) -> StrategyState:
         return StrategyState(run_strategy_id, Decimal("1000"), self.positions)
 
-    async def open(self, sized: SizedEntry) -> None:
+    async def open(self, run_strategy_id: int, sized: SizedEntry) -> None:
         entry = sized.entry
         position = OpenPosition(
             len(self.positions) + 10, entry.market_id, entry.side, sized.quantity, PRICE, entry.stop_price, PRICE, PRICE, NOW
