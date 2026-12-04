@@ -7,6 +7,7 @@ candles. For every minute and market, in this order (worst case first):
 3. limit orders fill all or nothing if the minute goes beyond the limit, maker fee;
 4. expired limit orders are cancelled or switched to market orders (filled at the next open);
 5. highest and lowest price of each open position are updated.
+At every midnight UTC the book keeps the equity of each strategy: the daily brakes compare with it.
 """
 
 from datetime import datetime, timedelta
@@ -16,6 +17,7 @@ from app.engine.decisions import Exit, ExpiryAction, MarketOrder, OpenPosition, 
 from app.engine.events import EngineEventRecord, EventKind
 from app.engine.layers import EventLog, ExecutionLayer, PortfolioLayer, SizedEntry, StrategyState
 from app.engine.models import Candle, Side
+from app.engine.risk.brakes import PortfolioDay
 from app.engine.simulation.ledger import Fill, Ledger
 from app.engine.simulation.prices import is_gap_liquidation, is_limit_filled, stop_exit_price, with_slippage
 from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup, OrderPurpose, SimOrder, SimPosition
@@ -23,13 +25,14 @@ from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup,
 MINUTE = timedelta(minutes=1)
 
 
-class SimulatedBook(ExecutionLayer, PortfolioLayer):
+class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
     def __init__(self, markets: dict[int, MarketSetup], capitals: dict[int, Decimal], events: EventLog, start: datetime) -> None:
         self._ledger = Ledger(markets, capitals, events)
         self._events = events
         self._orders: list[SimOrder] = []
         self._now = start  # close time of the last processed minute: orders sent now fill from the next minute
         self._next_order_id = 1
+        self._day_start = dict(capitals)  # equity of each strategy at the last midnight UTC
 
     # Portfolio layer
 
@@ -42,6 +45,24 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer):
 
     def cash(self, run_strategy_id: int) -> Decimal:
         return self._ledger.accounts[run_strategy_id].cash
+
+    # What the brakes read
+
+    async def now(self) -> datetime:
+        return self._now
+
+    async def day_start_equity(self, run_strategy_id: int | None) -> Decimal:
+        if run_strategy_id is not None:
+            return self._day_start[run_strategy_id]
+        return sum(self._day_start.values(), Decimal(0))
+
+    async def current_equity(self, run_strategy_id: int | None) -> Decimal:
+        strategy_ids = list(self._ledger.accounts) if run_strategy_id is None else [run_strategy_id]
+        return sum((self._ledger.equity(strategy_id) for strategy_id in strategy_ids), Decimal(0))
+
+    async def used_slots(self) -> int:
+        waiting_entries = sum(1 for order in self._orders if order.purpose == OrderPurpose.ENTRY)
+        return len(self._ledger.positions) + waiting_entries
 
     # Execution layer
 
@@ -66,8 +87,12 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer):
         """Processes the 1-minute candle of each market that just closed."""
         for market_id, candle in candles.items():
             await self._process(market_id, candle)
-        if candles:
-            self._now = max(candle.open_time for candle in candles.values()) + MINUTE
+        if not candles:
+            return
+        last_close = max(candle.open_time for candle in candles.values()) + MINUTE
+        if last_close.date() != self._now.date():
+            self._day_start = {strategy_id: self._ledger.equity(strategy_id) for strategy_id in self._ledger.accounts}
+        self._now = last_close
 
     async def on_funding(self, market_id: int, rate: Decimal, time: datetime) -> None:
         await self._ledger.apply_funding(market_id, rate, time)
@@ -165,5 +190,7 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer):
 
     async def _order_event(self, order: SimOrder, kind: EventKind, time: datetime) -> None:
         details = {"purpose": order.purpose.value, "order_type": "limit" if order.limit else "market"}
+        if order.sized is not None and order.sized.is_reduced:
+            details["size_reduced"] = "capital x leverage below the risk per trade"
         event = EngineEventRecord(kind, order.reason, order.market_id, order.position_id, details)
         await self._events.record(order.run_strategy_id, time, event)

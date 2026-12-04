@@ -6,9 +6,9 @@ from app.core.types import Symbol
 from app.engine.decisions import Entry, Exit, ExpiryAction, LimitOrder, StopMove
 from app.engine.events import EngineEventRecord, EventKind
 from app.engine.layers import EventLog, SizedEntry
+from app.engine.margin import liquidation_price
 from app.engine.models import Candle, Side
 from app.engine.simulation.book import SimulatedBook
-from app.engine.simulation.prices import liquidation_price
 from app.engine.simulation.records import CloseReason, MarketSetup
 
 T0 = datetime(2025, 3, 1, 10, 0, tzinfo=UTC)
