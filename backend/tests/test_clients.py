@@ -10,7 +10,7 @@ from app.clients.simulated.client import SimulatedClient
 from app.core.clock import SimulatedClock
 from app.core.errors import ExternalServiceError
 from app.core.types import Symbol, Timeframe
-from app.engine.models import Candle, OrderRequest, Side
+from app.engine.contract.models import Candle, OrderRequest, Side
 from tests.conftest import START
 
 BTC = Symbol("BTC", "USD")

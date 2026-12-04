@@ -3,10 +3,9 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from app.core.types import Symbol, Timeframe
-from app.engine.cycle import CycleLayers, StrategyCycle, StrategySetup
-from app.engine.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
-from app.engine.events import EngineEventRecord, EventKind
-from app.engine.layers import (
+from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
+from app.engine.contract.events import EngineEventRecord, EventKind
+from app.engine.contract.layers import (
     Blocked,
     EventLog,
     ExecutionLayer,
@@ -18,7 +17,8 @@ from app.engine.layers import (
     Strategy,
     StrategyState,
 )
-from app.engine.models import Candle, CandleNeed, MarketView, Side
+from app.engine.contract.models import Candle, CandleNeed, MarketView, Side
+from app.engine.cycle import CycleLayers, StrategyCycle, StrategySetup
 
 NOW = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
 SOL, BTC = 1, 2

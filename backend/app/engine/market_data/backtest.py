@@ -5,9 +5,9 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.core.types import Symbol, Timeframe
-from app.engine.backtest.series import CandleSeries
-from app.engine.layers import MarketDataLayer
-from app.engine.models import Candle, CandleNeed, MarketView
+from app.engine.contract.layers import MarketDataLayer
+from app.engine.contract.models import Candle, CandleNeed, MarketView
+from app.engine.market_data.series import CandleSeries
 
 
 class BacktestMarketData(MarketDataLayer):

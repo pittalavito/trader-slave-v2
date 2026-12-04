@@ -17,7 +17,7 @@ from pydantic import ValidationError as PydanticValidationError
 
 from app.core.errors import ExternalServiceError
 from app.core.types import Symbol
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 
 OHLCV_COLUMNS = ("timestamp", "open", "high", "low", "close", "volume")
 

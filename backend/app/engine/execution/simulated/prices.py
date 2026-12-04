@@ -4,12 +4,12 @@ Decisions behind them (engine design, 3-4/12/2026):
 - market orders fill at the open of the next minute, plus slippage, with the taker fee;
 - limit orders fill all or nothing, only if the minute goes beyond the limit (touching is not enough), maker fee;
 - a stop exits at the stop price, or at the open when the minute opens already beyond it (honest gaps);
-- liquidation loses the whole isolated margin (liquidation price in app.engine.margin).
+- liquidation loses the whole isolated margin (liquidation price in app.engine.risk.margin).
 """
 
 from decimal import Decimal
 
-from app.engine.models import Candle, Side
+from app.engine.contract.models import Candle, Side
 
 
 def with_slippage(price: Decimal, is_buy: bool, slippage: Decimal) -> Decimal:

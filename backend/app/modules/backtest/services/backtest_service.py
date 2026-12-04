@@ -13,8 +13,8 @@ from app.core.clock import Clock
 from app.core.errors import AppError, ValidationError
 from app.core.observability import observed
 from app.core.queue import MessageKind, RunControl, StopRequested
-from app.engine.backtest.plan import BacktestResult
-from app.engine.backtest.runner import BacktestRunner
+from app.engine.modes.backtest.plan import BacktestResult
+from app.engine.modes.backtest.runner import BacktestRunner
 from app.modules.backtest.services.candle_history import DatabaseHistory
 from app.modules.backtest.services.plan_builder import StoredRun, build_plan
 from app.modules.backtest.services.result_rows import data_notes, equity_row, event_row, position_row

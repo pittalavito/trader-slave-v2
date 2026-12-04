@@ -444,6 +444,7 @@ window.ROADMAP = {
 
   // Diario: una riga per ogni PR unita, dalla più recente. "phase" è il numero della fase (null = laboratorio).
   history: [
+    { date: "2026-12-04", pr: 50, phase: 4, it: "Cartella del motore ordinata per livello (contract, market_data, risk, execution) con le modalità tutte in modes/ e un README da cui partire", en: "Engine folder ordered by layer (contract, market_data, risk, execution) with all the modes in modes/ and a README to start from" },
     { date: "2026-12-04", pr: 48, phase: 4, it: "Rischio e dimensionamento: 1% di rischio per trade, leva fissa per strategia sotto il tetto di 3x, freni giornalieri al 3% e al 5%, massimo 5 posizioni aperte", en: "Risk and sizing: 1% risk per trade, fixed leverage per strategy under the 3x cap, daily brakes at 3% and 5%, at most 5 open positions" },
     { date: "2026-12-04", pr: 47, phase: 4, it: "Esecuzione simulata del motore: ordini a mercato e limite, stop onesti sui salti di prezzo, margine isolato, liquidazione e funding, tutto in memoria", en: "Simulated engine execution: market and limit orders, honest stops on price gaps, isolated margin, liquidation and funding, all in memory" },
     { date: "2026-12-04", pr: 46, phase: 4, it: "Giro del motore: la strategia dichiara le candele e dà entrate con lo stop come prezzo, uscite e spostamenti dello stop; uscite prima delle entrate, una posizione per mercato", en: "Engine cycle: the strategy declares its candles and returns entries with the stop as a price, exits and stop moves; exits before entries, one position per market" },

@@ -12,7 +12,7 @@ from app.core.clock import Clock
 from app.core.errors import ValidationError
 from app.core.observability import add_result, observed
 from app.core.types import MarketRef, MarketType, Period, Symbol
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository, price_values
 from app.modules.market.repositories.funding_repository import FundingRepository

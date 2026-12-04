@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.types import Period, Symbol, Timeframe
-from app.engine.backtest.plan import CandleHistory
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
+from app.engine.modes.backtest.plan import CandleHistory
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.models.query_params import CandlePageQuery

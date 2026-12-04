@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.queue import QueueStatus
 from app.core.types import MarketType, Symbol, Timeframe
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 from app.modules.jobs.repositories.models.tables import Job
 from app.modules.market.repositories.models.query_results import MarketSummary
 from app.modules.market.repositories.models.tables import AnomalyDetails, AnomalyKind, AnomalyStatus, DataAnomaly

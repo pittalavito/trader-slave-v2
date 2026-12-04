@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.types import MarketType, Timeframe
 from app.db.base import Base, TimestampMixin
-from app.engine.events import EventKind
+from app.engine.contract.events import EventKind
 
 # Shapes of the JSON columns. Decimal values are written as text, so the exact value survives the round trip.
 

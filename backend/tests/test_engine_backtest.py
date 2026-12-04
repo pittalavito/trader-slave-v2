@@ -6,16 +6,16 @@ import pytest
 from app.core.errors import DomainError
 from app.core.queue import Progress, StopRequested
 from app.core.types import Period, Symbol, Timeframe
-from app.engine.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrategy, CandleHistory
-from app.engine.backtest.runner import BacktestRunner
-from app.engine.backtest.series import CandleSeries
+from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit, ExpiryAction, LimitOrder, MarketOrder
+from app.engine.contract.events import EventKind
+from app.engine.contract.layers import Strategy
+from app.engine.contract.models import Candle, CandleNeed, Funding, Side
 from app.engine.cycle import StrategySetup
-from app.engine.decisions import CycleInput, Decision, Entry, Exit, ExpiryAction, LimitOrder, MarketOrder
-from app.engine.events import EventKind
-from app.engine.layers import Strategy
-from app.engine.models import Candle, CandleNeed, Funding, Side
+from app.engine.execution.simulated.records import CloseReason, MarketSetup
+from app.engine.market_data.series import CandleSeries
+from app.engine.modes.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrategy, CandleHistory
+from app.engine.modes.backtest.runner import BacktestRunner
 from app.engine.risk.limits import MarketRules, PortfolioLimits, StrategyLimits
-from app.engine.simulation.records import CloseReason, MarketSetup
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")

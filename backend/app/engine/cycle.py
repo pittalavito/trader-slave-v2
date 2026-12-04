@@ -12,9 +12,9 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.core.observability import correlation_scope, observed
-from app.engine.decisions import CycleInput, Entry, Exit, OpenPosition, StopMove
-from app.engine.events import EngineEventRecord, EventKind
-from app.engine.layers import (
+from app.engine.contract.decisions import CycleInput, Entry, Exit, OpenPosition, StopMove
+from app.engine.contract.events import EngineEventRecord, EventKind
+from app.engine.contract.layers import (
     Blocked,
     EventLog,
     ExecutionLayer,
@@ -26,7 +26,7 @@ from app.engine.layers import (
     Strategy,
     StrategyState,
 )
-from app.engine.models import MarketView, Side
+from app.engine.contract.models import MarketView, Side
 
 
 @dataclass(frozen=True, slots=True)

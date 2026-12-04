@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 
-from app.engine.models import MarketView, Side
+from app.engine.contract.models import MarketView, Side
 
 
 class ExpiryAction(StrEnum):

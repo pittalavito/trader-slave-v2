@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from app.core.clock import Clock
 from app.core.errors import DomainError
 from app.core.types import Symbol, Timeframe
-from app.engine.models import Candle, OrderRequest, Position
+from app.engine.contract.models import Candle, OrderRequest, Position
 
 
 class SimulatedClient:

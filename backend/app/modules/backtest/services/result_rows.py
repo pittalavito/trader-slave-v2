@@ -2,9 +2,9 @@
 
 from decimal import Decimal
 
-from app.engine.backtest.plan import BacktestResult, LoggedEvent
-from app.engine.models import Side
-from app.engine.simulation.records import ClosedTrade, EquityPoint
+from app.engine.contract.models import Side
+from app.engine.execution.simulated.records import ClosedTrade, EquityPoint
+from app.engine.modes.backtest.plan import BacktestResult, LoggedEvent
 from app.modules.engine_runs.repositories.models.tables import (
     CloseReason,
     EngineEquitySnapshot,

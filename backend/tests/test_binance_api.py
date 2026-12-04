@@ -9,7 +9,7 @@ from app.clients.base import HistoricalDataSource
 from app.clients.binance.api import BinanceApi
 from app.core.errors import ExternalServiceError
 from app.core.types import MarketType, Symbol
-from app.engine.models import Funding
+from app.engine.contract.models import Funding
 
 BTC = Symbol("BTC", "USDT")
 START = datetime(2026, 11, 1, tzinfo=UTC)

@@ -5,13 +5,13 @@ from decimal import Decimal
 
 from app.core.errors import ValidationError
 from app.core.types import MarketType, Period, Symbol
-from app.engine.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrategy
 from app.engine.cycle import StrategySetup
-from app.engine.registry import build_strategy
+from app.engine.execution.simulated.records import MarketSetup
+from app.engine.modes.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrategy
 from app.engine.risk.limits import MarketRules, PortfolioLimits, StrategyLimits
-from app.engine.simulation.records import MarketSetup
 from app.modules.engine_runs.repositories.models.tables import CostSnapshot, EngineRun, EngineRunStrategy
 from app.modules.market.repositories.models.tables import Market
+from app.modules.strategies.registry import build_strategy
 
 
 @dataclass(frozen=True, slots=True)
