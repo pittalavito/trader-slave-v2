@@ -16,11 +16,12 @@ from app.engine.models import CandleNeed, MarketView
 
 @dataclass(frozen=True, slots=True)
 class StrategyState:
-    """Capital and open positions of one strategy inside its run."""
+    """Capital, open positions and markets with an entry order still waiting, of one strategy inside its run."""
 
     run_strategy_id: int
     capital: Decimal
     positions: tuple[OpenPosition, ...]
+    waiting_entry_markets: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

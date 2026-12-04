@@ -10,7 +10,7 @@ from app.engine.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrat
 from app.engine.backtest.runner import BacktestRunner
 from app.engine.backtest.series import CandleSeries
 from app.engine.cycle import StrategySetup
-from app.engine.decisions import CycleInput, Decision, Entry, Exit
+from app.engine.decisions import CycleInput, Decision, Entry, Exit, ExpiryAction, LimitOrder, MarketOrder
 from app.engine.events import EventKind
 from app.engine.layers import Strategy
 from app.engine.models import Candle, CandleNeed, Funding, Side
@@ -136,3 +136,31 @@ async def test_funding_is_paid_and_progress_reported() -> None:
 async def test_stop_request_ends_the_run() -> None:
     with pytest.raises(StopRequested):
         await BacktestRunner(_plan(InAndOut(T0, T0)), ListHistory(_flat(T0, 120)), Control(is_stop_requested=True)).run()
+
+
+class SameSignal(Strategy):
+    """Gives the same long entry at every cycle, with a market or a limit order."""
+
+    name = "same_signal"
+    needs = (CandleNeed(Timeframe.M5, 1),)
+
+    def __init__(self, order: MarketOrder | LimitOrder) -> None:
+        self._order = order
+
+    def decide(self, cycle: CycleInput) -> Decision:
+        return Decision(entries=(Entry(PERP, Side.LONG, Decimal(90), "same signal", self._order),))
+
+
+@pytest.mark.parametrize(
+    ("order", "reason"),
+    [
+        (MarketOrder(), "A position is already open on this market"),
+        (LimitOrder(Decimal(95), timedelta(hours=1), ExpiryAction.CANCEL), "An entry order is already waiting on this market"),
+    ],
+)
+async def test_same_signal_again_is_blocked_with_both_order_types(order: MarketOrder | LimitOrder, reason: str) -> None:
+    result = await BacktestRunner(_plan(SameSignal(order), hours=1), ListHistory(_flat(T0, 60)), Control()).run()
+    blocked = {logged.event.reason for logged in result.events if logged.event.kind == EventKind.ENTRY_BLOCKED}
+    sent = [logged for logged in result.events if logged.event.kind == EventKind.ORDER_SENT]
+    assert blocked == {reason}
+    assert len(sent) == 1

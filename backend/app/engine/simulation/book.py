@@ -38,7 +38,8 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
 
     async def state(self, run_strategy_id: int) -> StrategyState:
         positions = tuple(position.view() for position in self._ledger.positions_of(run_strategy_id))
-        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions)
+        waiting = tuple(o.market_id for o in self._orders if o.run_strategy_id == run_strategy_id and o.purpose == OrderPurpose.ENTRY)
+        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions, waiting)
 
     def closed_trades(self, run_strategy_id: int) -> list[ClosedTrade]:
         return list(self._ledger.accounts[run_strategy_id].closed)
