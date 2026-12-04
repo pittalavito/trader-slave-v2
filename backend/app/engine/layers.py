@@ -37,6 +37,7 @@ class SizedEntry:
     entry: Entry
     quantity: Decimal
     leverage: Decimal
+    is_reduced: bool = False  # smaller than the risk per trade asked: capital x leverage was not enough
 
 
 class Strategy(ABC):
@@ -64,7 +65,7 @@ class RiskLayer(ABC):
 class SizingLayer(ABC):
     @abstractmethod
     async def size(self, entry: Entry, market: MarketView, state: StrategyState) -> SizedEntry | Blocked:
-        """Size from the risk per trade, leverage within the maximum, stop before liquidation."""
+        """Size from the risk per trade, with the strategy leverage and the stop before liquidation."""
 
 
 class ExecutionLayer(ABC):

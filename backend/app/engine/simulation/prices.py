@@ -4,14 +4,12 @@ Decisions behind them (engine design, 3-4/12/2026):
 - market orders fill at the open of the next minute, plus slippage, with the taker fee;
 - limit orders fill all or nothing, only if the minute goes beyond the limit (touching is not enough), maker fee;
 - a stop exits at the stop price, or at the open when the minute opens already beyond it (honest gaps);
-- liquidation loses the whole isolated margin; liquidation price as in the old project: entry x (1 -/+ 0.9 / leverage).
+- liquidation loses the whole isolated margin (liquidation price in app.engine.margin).
 """
 
 from decimal import Decimal
 
 from app.engine.models import Candle, Side
-
-LIQUIDATION_MARGIN_SHARE = Decimal("0.9")  # share of the margin that can be lost before liquidation
 
 
 def with_slippage(price: Decimal, is_buy: bool, slippage: Decimal) -> Decimal:
@@ -33,11 +31,6 @@ def stop_exit_price(side: Side, stop_price: Decimal, candle: Candle) -> Decimal 
     if candle.open >= stop_price:
         return candle.open
     return stop_price if candle.high >= stop_price else None
-
-
-def liquidation_price(side: Side, entry_price: Decimal, leverage: Decimal) -> Decimal:
-    share = LIQUIDATION_MARGIN_SHARE / leverage
-    return entry_price * (1 - share) if side == Side.LONG else entry_price * (1 + share)
 
 
 def is_gap_liquidation(side: Side, liquidation: Decimal, candle: Candle) -> bool:

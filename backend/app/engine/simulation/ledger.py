@@ -10,8 +10,9 @@ from decimal import Decimal
 
 from app.engine.events import EngineEventRecord, EventKind
 from app.engine.layers import EventLog, SizedEntry
+from app.engine.margin import liquidation_price
 from app.engine.models import Side
-from app.engine.simulation.prices import funding_payment, liquidation_price, price_pnl
+from app.engine.simulation.prices import funding_payment, price_pnl
 from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup, SimPosition, StrategyAccount
 
 
