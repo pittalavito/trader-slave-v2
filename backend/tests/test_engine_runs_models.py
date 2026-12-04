@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
 from app.core.types import MarketType, Timeframe
-from app.engine.events import EventKind
+from app.engine.contract.events import EventKind
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository

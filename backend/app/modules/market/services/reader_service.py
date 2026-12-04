@@ -6,7 +6,7 @@ from datetime import timedelta
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository

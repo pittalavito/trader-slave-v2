@@ -10,8 +10,8 @@ from abc import ABC, abstractmethod
 from datetime import date, datetime
 from decimal import Decimal
 
-from app.engine.decisions import Entry
-from app.engine.layers import Blocked, RiskLayer, StrategyState
+from app.engine.contract.decisions import Entry
+from app.engine.contract.layers import Blocked, RiskLayer, StrategyState
 from app.engine.risk.limits import PortfolioLimits, StrategyLimits
 
 PORTFOLIO = None  # key of the whole portfolio in the brake calendar

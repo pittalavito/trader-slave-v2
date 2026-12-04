@@ -5,15 +5,15 @@ import pytest
 
 from app.core.errors import ValidationError
 from app.core.types import Symbol
-from app.engine.decisions import Entry, ExpiryAction, LimitOrder
-from app.engine.events import EngineEventRecord
-from app.engine.layers import Blocked, EventLog, SizedEntry, StrategyState
-from app.engine.models import Candle, MarketView, Side
+from app.engine.contract.decisions import Entry, ExpiryAction, LimitOrder
+from app.engine.contract.events import EngineEventRecord
+from app.engine.contract.layers import Blocked, EventLog, SizedEntry, StrategyState
+from app.engine.contract.models import Candle, MarketView, Side
+from app.engine.execution.simulated.book import SimulatedBook
+from app.engine.execution.simulated.records import MarketSetup
 from app.engine.risk.brakes import Brakes
 from app.engine.risk.limits import MarketRules, PortfolioLimits, StrategyLimits
 from app.engine.risk.sizing import RiskSizing
-from app.engine.simulation.book import SimulatedBook
-from app.engine.simulation.records import MarketSetup
 
 T0 = datetime(2025, 3, 1, 23, 50, tzinfo=UTC)
 PERP, SPOT, OTHER_PERP = 1, 2, 3

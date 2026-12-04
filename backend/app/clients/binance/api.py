@@ -13,7 +13,7 @@ from app.clients.exchange import FundingExchange, OhlcvExchange, parse_candles, 
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
 from app.core.types import MarketType, Symbol
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 
 PAGE = 1000  # most rows Binance returns per call
 ONE_MINUTE_MS = 60_000

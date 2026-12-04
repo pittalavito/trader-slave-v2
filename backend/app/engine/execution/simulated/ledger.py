@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.events import EngineEventRecord, EventKind
-from app.engine.layers import EventLog, SizedEntry
-from app.engine.margin import liquidation_price
-from app.engine.models import Side
-from app.engine.simulation.prices import funding_payment, price_pnl
-from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup, SimPosition, StrategyAccount
+from app.engine.contract.events import EngineEventRecord, EventKind
+from app.engine.contract.layers import EventLog, SizedEntry
+from app.engine.contract.models import Side
+from app.engine.execution.simulated.prices import funding_payment, price_pnl
+from app.engine.execution.simulated.records import ClosedTrade, CloseReason, MarketSetup, SimPosition, StrategyAccount
+from app.engine.risk.margin import liquidation_price
 
 
 @dataclass(frozen=True, slots=True)

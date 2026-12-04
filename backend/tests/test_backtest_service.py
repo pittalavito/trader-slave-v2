@@ -7,10 +7,9 @@ import pytest
 from app.core.container import Container
 from app.core.queue import Progress, StopRequested
 from app.core.types import MarketType, Symbol, Timeframe
-from app.engine import registry
-from app.engine.decisions import CycleInput, Decision, Entry, Exit
-from app.engine.layers import Strategy
-from app.engine.models import Candle, CandleNeed, Side
+from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit
+from app.engine.contract.layers import Strategy
+from app.engine.contract.models import Candle, CandleNeed, Side
 from app.modules.backtest.services.backtest_service import BacktestService
 from app.modules.engine_runs.repositories.event_repository import EventRepository
 from app.modules.engine_runs.repositories.models.tables import CostSnapshot, EngineRun, EngineRunStrategy, RunKind, RunStatus
@@ -19,6 +18,7 @@ from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import Market
+from app.modules.strategies import registry
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")

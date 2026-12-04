@@ -57,7 +57,7 @@ class MarketView:
 
 
 # Position and OrderRequest are what the trading clients use today; they are replaced by the
-# engine orders when the real clients are connected to the engine (simulated execution: app.engine.simulation).
+# engine orders when the real clients are connected to the engine (simulated execution: app.engine.execution.simulated).
 
 
 @dataclass(frozen=True, slots=True)

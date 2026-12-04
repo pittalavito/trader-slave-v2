@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Protocol
 
 from app.core.types import MarketType, Symbol, Timeframe
-from app.engine.models import Candle, Funding, OrderRequest, Position
+from app.engine.contract.models import Candle, Funding, OrderRequest, Position
 
 
 class MarketDataClient(Protocol):

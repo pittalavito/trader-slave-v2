@@ -8,7 +8,7 @@ from app.cli import parse_args
 from app.core.container import Container
 from app.core.errors import NotFoundError
 from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository

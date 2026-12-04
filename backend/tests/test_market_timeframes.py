@@ -5,7 +5,7 @@ from sqlalchemy import text
 
 from app.core.container import Container
 from app.core.types import MarketRef, MarketType, Period, Symbol
-from app.engine.models import Candle
+from app.engine.contract.models import Candle
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 

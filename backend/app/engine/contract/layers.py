@@ -9,9 +9,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
-from app.engine.events import EngineEventRecord
-from app.engine.models import CandleNeed, MarketView
+from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
+from app.engine.contract.events import EngineEventRecord
+from app.engine.contract.models import CandleNeed, MarketView
 
 
 @dataclass(frozen=True, slots=True)

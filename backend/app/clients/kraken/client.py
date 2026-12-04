@@ -12,7 +12,7 @@ from app.clients.exchange import OhlcvExchange, parse_candles
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
 from app.core.types import Symbol, Timeframe
-from app.engine.models import Candle
+from app.engine.contract.models import Candle
 
 
 class KrakenFuturesClient:

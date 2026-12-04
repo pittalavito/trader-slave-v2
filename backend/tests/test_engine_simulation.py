@@ -3,13 +3,13 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from app.core.types import Symbol
-from app.engine.decisions import Entry, Exit, ExpiryAction, LimitOrder, StopMove
-from app.engine.events import EngineEventRecord, EventKind
-from app.engine.layers import EventLog, SizedEntry
-from app.engine.margin import liquidation_price
-from app.engine.models import Candle, Side
-from app.engine.simulation.book import SimulatedBook
-from app.engine.simulation.records import CloseReason, MarketSetup
+from app.engine.contract.decisions import Entry, Exit, ExpiryAction, LimitOrder, StopMove
+from app.engine.contract.events import EngineEventRecord, EventKind
+from app.engine.contract.layers import EventLog, SizedEntry
+from app.engine.contract.models import Candle, Side
+from app.engine.execution.simulated.book import SimulatedBook
+from app.engine.execution.simulated.records import CloseReason, MarketSetup
+from app.engine.risk.margin import liquidation_price
 
 T0 = datetime(2025, 3, 1, 10, 0, tzinfo=UTC)
 PERP, SPOT, STRATEGY = 1, 2, 7

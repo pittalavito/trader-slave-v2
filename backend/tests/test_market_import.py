@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.types import MarketType, Symbol
-from app.engine.models import Candle, Funding
+from app.engine.contract.models import Candle, Funding
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, DataAnomaly, FundingRate
 from app.modules.market.services.import_service import MarketImporter

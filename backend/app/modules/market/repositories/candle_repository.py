@@ -9,7 +9,7 @@ from sqlalchemy import ColumnElement, CursorResult, TableClause, column, func, s
 
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
-from app.engine.models import Candle
+from app.engine.contract.models import Candle
 from app.modules.market.repositories.models.query_params import CandlePageQuery
 from app.modules.market.repositories.models.tables import CandleRecord
 
