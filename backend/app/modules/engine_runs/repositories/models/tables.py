@@ -1,11 +1,7 @@
-"""Tables of the engine runs.
-
-A run is one backtest, simulation or real-money period. It carries its own capital and its strategies
-(each with a capital share and its markets), and everything the engine does in it points back to it:
-orders, positions, events and equity snapshots. Deleting a run deletes all of them.
-
-Trading times (`placed_at`, `opened_at`, `time`...) are engine clock times: simulated in a backtest,
-real when live. `created_at` is always the real time the row was written.
+"""Tables of the engine runs: one backtest, simulation or real-money period, with its own capital and strategies;
+orders, positions, events and equity snapshots point back to it, and deleting a run deletes all of them.
+Trading times (`placed_at`, `opened_at`, `time`...) are engine clock times (simulated in a backtest);
+`created_at` is always the real time the row was written.
 """
 
 from datetime import datetime
@@ -27,6 +23,11 @@ StrategyParams = dict[str, str]  # parameters of one strategy, e.g. {"stop_loss"
 EventDetails = dict[str, str]  # numbers of one event as text, e.g. {"price": "91230.5"}; shapes per kind come with the engine
 
 
+class QuantityRule(TypedDict):  # quantities the exchange accepts for one coin: multiples of `step`, at least `minimum`
+    step: str
+    minimum: str
+
+
 class CostSnapshot(TypedDict):
     """Copy of a cost profile taken when the run starts: later edits of the profile do not change old runs."""
 
@@ -36,14 +37,23 @@ class CostSnapshot(TypedDict):
     taker_fee: str
     default_slippage: str
     slippages: dict[str, str]  # by coin, e.g. {"BTC": "0.0003"}
+    quantity_rules: dict[str, QuantityRule]  # by coin, e.g. {"SOL": {"step": "0.01", "minimum": "0.1"}}
 
 
 class RunSettings(TypedDict):
-    """Run-wide settings: the slippage multiplier (2 = stress test) and the portfolio brakes (None = no brake)."""
+    """Run-wide settings: the slippage multiplier (2 = stress test), the leverage cap and the portfolio brakes (None = no brake)."""
 
     slippage_multiplier: str
+    leverage_cap: str
     daily_loss_limit: str | None
     max_open_positions: int | None
+
+
+class RunDataNotes(TypedDict, total=False):
+    """What the report must say about the data of a backtest. Keys are ids as text (JSON keys)."""
+
+    missing_minutes: dict[str, int]  # by market: minutes with no candle in the period
+    first_cycles: dict[str, str | None]  # by run strategy: first cycle after the warm-up (ISO time), None = never
 
 
 class RunKind(StrEnum):
@@ -142,6 +152,7 @@ class CostProfile(TimestampMixin, Base):
     taker_fee: Mapped[Decimal] = mapped_column(Numeric)
     default_slippage: Mapped[Decimal] = mapped_column(Numeric)
     slippages: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, server_default="{}")
+    quantity_rules: Mapped[dict[str, QuantityRule]] = mapped_column(JSONB, default=dict, server_default="{}")
     note: Mapped[str | None] = mapped_column(String(2000))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -163,6 +174,8 @@ class EngineRun(TimestampMixin, Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # real time
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     code_version: Mapped[str] = mapped_column(String(64))  # the commit the run used
+    error: Mapped[str | None] = mapped_column(String(1000))  # why the run failed or was stopped
+    data_notes: Mapped[RunDataNotes] = mapped_column(JSONB, default=dict, server_default="{}")
     settings: Mapped[RunSettings] = mapped_column(JSONB)
 
 
@@ -177,11 +190,9 @@ class EngineRunStrategy(Base):
     timeframe: Mapped[Timeframe] = mapped_column(_enum(Timeframe, "timeframe"))
     capital_share: Mapped[Decimal] = mapped_column(Numeric)  # fraction of the run capital, e.g. 0.6
     params: Mapped[StrategyParams] = mapped_column(JSONB, default=dict, server_default="{}")
-    risk_per_trade: Mapped[Decimal] = mapped_column(Numeric)  # loss if the stop hits, as a fraction of the share
-    max_position: Mapped[Decimal] = mapped_column(Numeric)  # largest position, as a fraction of the share
-    max_leverage: Mapped[Decimal] = mapped_column(Numeric)
+    risk_per_trade: Mapped[Decimal] = mapped_column(Numeric)  # loss if the stop hits, as a fraction of the strategy capital
+    leverage: Mapped[Decimal] = mapped_column(Numeric)  # fixed for the strategy, under the app cap; spot is always 1x
     daily_loss_limit: Mapped[Decimal | None] = mapped_column(Numeric)  # None = no daily brake
-    max_open_positions: Mapped[int | None] = mapped_column(Integer)
     costs: Mapped[CostSnapshot] = mapped_column(JSONB)
     status: Mapped[RunStrategyStatus] = mapped_column(
         _enum(RunStrategyStatus, "run_strategy_status"), default=RunStrategyStatus.ACTIVE, server_default="active"
