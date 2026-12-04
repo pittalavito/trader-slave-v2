@@ -110,3 +110,15 @@ class StrategyAccount:
 
     cash: Decimal
     closed: list[ClosedTrade] = field(default_factory=list)
+
+
+@dataclass(frozen=True, slots=True)
+class EquityPoint:
+    """Equity of one strategy (or of all of them when `run_strategy_id` is None) at one time."""
+
+    run_strategy_id: int | None
+    time: datetime
+    equity: Decimal  # cash + margins + unrealized result
+    cash: Decimal
+    unrealized_pnl: Decimal
+    open_positions: int

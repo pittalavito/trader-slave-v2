@@ -139,9 +139,11 @@ def _lowers_risk(position: OpenPosition, move: StopMove) -> bool:
 
 
 def _engine_rules(entry: Entry, market: MarketView, state: StrategyState) -> Blocked | None:
-    """Rules no layer can change: one position per market, stop on the losing side of the price."""
+    """Rules no layer can change: one position per market (an entry order still waiting counts), stop on the losing side."""
     if any(position.market_id == entry.market_id for position in state.positions):
         return Blocked("A position is already open on this market")
+    if entry.market_id in state.waiting_entry_markets:
+        return Blocked("An entry order is already waiting on this market")
     is_stop_on_losing_side = entry.stop_price < market.last_price if entry.side == Side.LONG else entry.stop_price > market.last_price
     if not is_stop_on_losing_side:
         return Blocked("Stop on the wrong side of the price")

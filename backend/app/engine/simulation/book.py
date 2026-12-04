@@ -20,7 +20,7 @@ from app.engine.models import Candle, Side
 from app.engine.risk.brakes import PortfolioDay
 from app.engine.simulation.ledger import Fill, Ledger
 from app.engine.simulation.prices import is_gap_liquidation, is_limit_filled, stop_exit_price, with_slippage
-from app.engine.simulation.records import ClosedTrade, CloseReason, MarketSetup, OrderPurpose, SimOrder, SimPosition
+from app.engine.simulation.records import ClosedTrade, CloseReason, EquityPoint, MarketSetup, OrderPurpose, SimOrder, SimPosition
 
 MINUTE = timedelta(minutes=1)
 
@@ -38,13 +38,23 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
 
     async def state(self, run_strategy_id: int) -> StrategyState:
         positions = tuple(position.view() for position in self._ledger.positions_of(run_strategy_id))
-        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions)
+        waiting = tuple(o.market_id for o in self._orders if o.run_strategy_id == run_strategy_id and o.purpose == OrderPurpose.ENTRY)
+        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions, waiting)
 
     def closed_trades(self, run_strategy_id: int) -> list[ClosedTrade]:
         return list(self._ledger.accounts[run_strategy_id].closed)
 
     def cash(self, run_strategy_id: int) -> Decimal:
         return self._ledger.accounts[run_strategy_id].cash
+
+    def equity_point(self, run_strategy_id: int | None) -> EquityPoint:
+        """Equity now, for the equity curve: one strategy, or all of them with None."""
+        strategy_ids = list(self._ledger.accounts) if run_strategy_id is None else [run_strategy_id]
+        positions = [p for sid in strategy_ids for p in self._ledger.positions_of(sid)]
+        cash = sum((self._ledger.accounts[sid].cash for sid in strategy_ids), Decimal(0))
+        equity = sum((self._ledger.equity(sid) for sid in strategy_ids), Decimal(0))
+        unrealized = equity - cash - sum((position.margin for position in positions), Decimal(0))
+        return EquityPoint(run_strategy_id, self._now, equity, cash, unrealized, len(positions))
 
     # What the brakes read
 

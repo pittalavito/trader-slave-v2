@@ -44,6 +44,7 @@ COSTS = CostSnapshot(
     taker_fee="0.0005",
     default_slippage="0.0005",
     slippages={"BTC": "0.0003"},
+    quantity_rules={"BTC": {"step": "0.0001", "minimum": "0.0001"}},
 )
 
 
@@ -63,7 +64,7 @@ async def _run_with_strategy(session: AsyncSession) -> tuple[EngineRun, EngineRu
         period_start=T0,
         period_end=datetime(2026, 3, 1, tzinfo=UTC),
         code_version="abc1234",
-        settings={"slippage_multiplier": "1", "daily_loss_limit": None, "max_open_positions": None},
+        settings={"slippage_multiplier": "1", "leverage_cap": "3", "daily_loss_limit": None, "max_open_positions": None},
     )
     session.add(run)
     await session.flush()
@@ -74,8 +75,7 @@ async def _run_with_strategy(session: AsyncSession) -> tuple[EngineRun, EngineRu
         capital_share=Decimal("1"),
         params={"stop_loss": "0.02", "take_profit": "0.04"},
         risk_per_trade=Decimal("0.01"),
-        max_position=Decimal("0.5"),
-        max_leverage=Decimal("3"),
+        leverage=Decimal("3"),
         costs=COSTS,
     )
     session.add(strategy)
