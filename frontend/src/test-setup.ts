@@ -22,3 +22,4 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView ??= () => {};

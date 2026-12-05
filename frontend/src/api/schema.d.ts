@@ -293,6 +293,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backtest/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Runs
+         * @description The latest backtests, newest first, with the progress of the running one.
+         */
+        get: operations["runs_backtest_runs_get"];
+        put?: never;
+        /**
+         * Launch
+         * @description Saves the run with its snapshot and queues it; the jobs process runs backtests one at a time.
+         */
+        post: operations["launch_backtest_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backtest/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Report
+         * @description The report, recomputed from the saved trades and equity every time.
+         */
+        get: operations["report_backtest_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete
+         * @description Deletes a finished, failed or stopped run with all its trades, events and equity.
+         */
+        delete: operations["delete_backtest_runs__run_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backtest/runs/{run_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop
+         * @description Stops a waiting run at once, a running one at the end of the day it is reading; nothing partial is saved.
+         */
+        post: operations["stop_backtest_runs__run_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backtest/cost-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cost Profiles */
+        get: operations["cost_profiles_backtest_cost_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backtest/strategies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Strategies
+         * @description The strategies the engine knows, by name.
+         */
+        get: operations["strategies_backtest_strategies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -347,6 +452,41 @@ export interface components {
          */
         AnomalyStatus: "to_review" | "filled" | "kept";
         /**
+         * BacktestIn
+         * @description The launch form: period (UTC days, end included), capital, costs and the portfolio brakes.
+         */
+        BacktestIn: {
+            /** Name */
+            name: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Starting Capital */
+            starting_capital: number | string;
+            /** Currency */
+            currency: string;
+            /** Cost Profile Id */
+            cost_profile_id: number;
+            /**
+             * Slippage Multiplier
+             * @default 1
+             */
+            slippage_multiplier: number | string;
+            /** Daily Loss Limit */
+            daily_loss_limit?: number | string | null;
+            /** Max Open Positions */
+            max_open_positions?: number | null;
+            /** Strategies */
+            strategies: components["schemas"]["StrategyIn"][];
+        };
+        /**
          * CandleOut
          * @description One candle of the chart. Prices travel as text, so the exact Decimal value is kept.
          */
@@ -369,10 +509,86 @@ export interface components {
             /** Approximated */
             approximated: boolean;
         };
+        /**
+         * CloseReason
+         * @enum {string}
+         */
+        CloseReason: "signal" | "stop" | "liquidation" | "emergency" | "end_of_run";
         /** CorrectedDetails */
         CorrectedDetails: {
             old: components["schemas"]["PriceTexts"];
             new: components["schemas"]["PriceTexts"];
+        };
+        /** CostProfileOut */
+        CostProfileOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            market_type: components["schemas"]["MarketType"];
+            /** Maker Fee */
+            maker_fee: string;
+            /** Taker Fee */
+            taker_fee: string;
+            /** Default Slippage */
+            default_slippage: string;
+            /** Slippages */
+            slippages: {
+                [key: string]: string;
+            };
+            /** Note */
+            note: string | null;
+        };
+        /** CostsOut */
+        CostsOut: {
+            /** Fees */
+            fees: string;
+            /** Funding */
+            funding: string;
+            /** Slippage */
+            slippage: string;
+        };
+        /** EquityPointOut */
+        EquityPointOut: {
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Equity */
+            equity: string;
+            /** Buy Hold */
+            buy_hold: string | null;
+            /** Drawdown */
+            drawdown: string;
+        };
+        /**
+         * EventKind
+         * @enum {string}
+         */
+        EventKind: "signal" | "entry_blocked" | "order_sent" | "order_filled" | "order_expired" | "order_to_market" | "stop_hit" | "stop_moved" | "position_closed" | "liquidation" | "brake_triggered" | "error";
+        /** EventOut */
+        EventOut: {
+            /** Id */
+            id: number;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            kind: components["schemas"]["EventKind"];
+            /** Run Strategy Id */
+            run_strategy_id: number | null;
+            /** Market Id */
+            market_id: number | null;
+            /** Position Id */
+            position_id: number | null;
+            /** Reason */
+            reason: string;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
         };
         /** FundingOut */
         FundingOut: {
@@ -471,6 +687,14 @@ export interface components {
             /** Locked Until */
             locked_until: string | null;
         };
+        /** MarketNameOut */
+        MarketNameOut: {
+            /** Id */
+            id: number;
+            /** Symbol */
+            symbol: string;
+            market_type: components["schemas"]["MarketType"];
+        };
         /**
          * MarketSummaryOut
          * @description What is stored for one market: period, candles and anomalies still waiting for a decision.
@@ -503,6 +727,44 @@ export interface components {
          */
         MarketType: "spot" | "perpetual";
         /**
+         * MetricsOut
+         * @description Numbers of the report, recomputed every time it opens.
+         */
+        MetricsOut: {
+            /** Final Equity */
+            final_equity: string;
+            /** Net Pnl */
+            net_pnl: string;
+            /** Total Return */
+            total_return: string;
+            /** Buy Hold Return */
+            buy_hold_return: string | null;
+            /** Trades */
+            trades: number;
+            /** Winning Trades */
+            winning_trades: number;
+            /** Win Rate */
+            win_rate: string | null;
+            /** Average Win */
+            average_win: string | null;
+            /** Average Loss */
+            average_loss: string | null;
+            /** Profit Factor */
+            profit_factor: string | null;
+            /** Max Drawdown */
+            max_drawdown: string;
+            /** Longest Recovery Hours */
+            longest_recovery_hours: number | null;
+            /** Liquidations */
+            liquidations: number;
+            costs: components["schemas"]["CostsOut"];
+        };
+        /**
+         * PositionSide
+         * @enum {string}
+         */
+        PositionSide: "long" | "short";
+        /**
          * PriceTexts
          * @description Prices and volume of one candle, as text.
          */
@@ -523,11 +785,115 @@ export interface components {
          * @enum {string}
          */
         QueueStatus: "pending" | "running" | "done" | "failed" | "stopped";
+        /** ReportOut */
+        ReportOut: {
+            run: components["schemas"]["RunOut"];
+            metrics: components["schemas"]["MetricsOut"] | null;
+            /** Strategies */
+            strategies: components["schemas"]["StrategyReportOut"][];
+            /** Markets */
+            markets: components["schemas"]["MarketNameOut"][];
+            /** Missing Minutes */
+            missing_minutes: {
+                [key: string]: number;
+            };
+            /** Equity */
+            equity: components["schemas"]["EquityPointOut"][];
+            /** Trades */
+            trades: components["schemas"]["TradeOut"][];
+            /** Events */
+            events: components["schemas"]["EventOut"][];
+            /** Is Events Cut */
+            is_events_cut: boolean;
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "admin" | "user" | "observer";
+        /**
+         * RunOut
+         * @description One backtest in the list: status, progress of the job while it runs, and the result when finished.
+         */
+        RunOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            status: components["schemas"]["RunStatus"];
+            /** Period Start */
+            period_start: string | null;
+            /** Period End */
+            period_end: string | null;
+            /** Starting Capital */
+            starting_capital: string;
+            /** Currency */
+            currency: string;
+            /** Final Equity */
+            final_equity: string | null;
+            /** Strategies */
+            strategies: string[];
+            /** Slippage Multiplier */
+            slippage_multiplier: string;
+            /** Progress Done */
+            progress_done: number;
+            /** Progress Total */
+            progress_total: number;
+            /** Progress Label */
+            progress_label: string | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Ended At */
+            ended_at: string | null;
+        };
+        /**
+         * RunStatus
+         * @enum {string}
+         */
+        RunStatus: "queued" | "running" | "finished" | "failed" | "stopped";
+        /**
+         * StrategyIn
+         * @description One strategy of the launch form. Fractions, not percentages: 0.01 = 1%.
+         */
+        StrategyIn: {
+            /** Strategy */
+            strategy: string;
+            timeframe: components["schemas"]["Timeframe"];
+            /** Capital Share */
+            capital_share: number | string;
+            /** Risk Per Trade */
+            risk_per_trade: number | string;
+            /** Leverage */
+            leverage: number | string;
+            /** Daily Loss Limit */
+            daily_loss_limit?: number | string | null;
+            /** Params */
+            params?: {
+                [key: string]: string;
+            };
+            /** Market Ids */
+            market_ids: number[];
+        };
+        /** StrategyReportOut */
+        StrategyReportOut: {
+            /** Run Strategy Id */
+            run_strategy_id: number;
+            /** Strategy */
+            strategy: string;
+            timeframe: components["schemas"]["Timeframe"];
+            /** Market Ids */
+            market_ids: number[];
+            metrics: components["schemas"]["MetricsOut"];
+            /** First Cycle */
+            first_cycle: string | null;
+        };
         /** SuspiciousDetails */
         SuspiciousDetails: {
             /** Open */
@@ -548,6 +914,44 @@ export interface components {
          * @enum {string}
          */
         Timeframe: "1m" | "3m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d";
+        /** TradeOut */
+        TradeOut: {
+            /** Id */
+            id: number;
+            /** Run Strategy Id */
+            run_strategy_id: number;
+            /** Market Id */
+            market_id: number;
+            side: components["schemas"]["PositionSide"];
+            /** Quantity */
+            quantity: string;
+            /** Leverage */
+            leverage: string;
+            /** Entry Price */
+            entry_price: string;
+            /** Exit Price */
+            exit_price: string | null;
+            /** Stop Price */
+            stop_price: string;
+            /** Entry Reason */
+            entry_reason: string;
+            close_reason: components["schemas"]["CloseReason"] | null;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Fees */
+            fees: string;
+            /** Funding */
+            funding: string;
+            /** Slippage */
+            slippage: string;
+            /** Net Pnl */
+            net_pnl: string | null;
+        };
         /**
          * UserOut
          * @description A user as the frontend sees it: never the password hash.
@@ -1039,6 +1443,201 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    runs_backtest_runs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_backtest_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BacktestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_backtest_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_backtest_runs__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_backtest_runs__run_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cost_profiles_backtest_cost_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostProfileOut"][];
+                };
+            };
+        };
+    };
+    strategies_backtest_strategies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };

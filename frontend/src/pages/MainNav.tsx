@@ -7,7 +7,7 @@ type Role = User["role"];
 type NavKey = "home" | "portfolios" | "strategies" | "backtest" | "marketData" | "engine" | "users" | "events" | "settings";
 
 /** A menu entry: `to` is set once its page exists; until then it is shown greyed out as "coming soon". */
-type NavItem = { key: NavKey; to?: "/" | "/market-data"; roles: readonly Role[] };
+type NavItem = { key: NavKey; to?: "/" | "/market-data" | "/backtest"; roles: readonly Role[] };
 
 const EVERYONE: readonly Role[] = ["admin", "user", "observer"];
 const ADMIN: readonly Role[] = ["admin"];
@@ -17,7 +17,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: "home", to: "/", roles: EVERYONE },
   { key: "portfolios", roles: EVERYONE },
   { key: "strategies", roles: EVERYONE },
-  { key: "backtest", roles: EVERYONE },
+  { key: "backtest", to: "/backtest", roles: ADMIN }, // only the admin, for now
   { key: "marketData", to: "/market-data", roles: ADMIN },
   { key: "engine", roles: ADMIN },
   { key: "users", roles: ADMIN },

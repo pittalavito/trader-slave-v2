@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
+    code_version: str = "dev"  # the commit of the running code, saved in every engine run; set by the image build
 
     # The database URL is built from the POSTGRES_* values, the same ones the database container reads.
     # The default host fits commands run by hand on the local PC; docker compose sets POSTGRES_HOST=db.
