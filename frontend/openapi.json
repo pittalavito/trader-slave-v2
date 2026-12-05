@@ -699,6 +699,267 @@
           }
         }
       }
+    },
+    "/backtest/runs": {
+      "get": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Runs",
+        "description": "The latest backtests, newest first, with the progress of the running one.",
+        "operationId": "runs_backtest_runs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RunOut"
+                  },
+                  "title": "Response Runs Backtest Runs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Launch",
+        "description": "Saves the run with its snapshot and queues it; the jobs process runs backtests one at a time.",
+        "operationId": "launch_backtest_runs_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backtest/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Report",
+        "description": "The report, recomputed from the saved trades and equity every time.",
+        "operationId": "report_backtest_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Delete",
+        "description": "Deletes a finished, failed or stopped run with all its trades, events and equity.",
+        "operationId": "delete_backtest_runs__run_id__delete",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backtest/runs/{run_id}/stop": {
+      "post": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Stop",
+        "description": "Stops a waiting run at once, a running one at the end of the day it is reading; nothing partial is saved.",
+        "operationId": "stop_backtest_runs__run_id__stop_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backtest/cost-profiles": {
+      "get": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Cost Profiles",
+        "operationId": "cost_profiles_backtest_cost_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CostProfileOut"
+                  },
+                  "type": "array",
+                  "title": "Response Cost Profiles Backtest Cost Profiles Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backtest/strategies": {
+      "get": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Strategies",
+        "description": "The strategies the engine knows, by name.",
+        "operationId": "strategies_backtest_strategies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Strategies Backtest Strategies Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -815,6 +1076,110 @@
         ],
         "title": "AnomalyStatus"
       },
+      "BacktestIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "starting_capital": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Starting Capital"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Currency"
+          },
+          "cost_profile_id": {
+            "type": "integer",
+            "title": "Cost Profile Id"
+          },
+          "slippage_multiplier": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Slippage Multiplier",
+            "default": "1"
+          },
+          "daily_loss_limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Loss Limit"
+          },
+          "max_open_positions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Open Positions"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Strategies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "period_start",
+          "period_end",
+          "starting_capital",
+          "currency",
+          "cost_profile_id",
+          "strategies"
+        ],
+        "title": "BacktestIn",
+        "description": "The launch form: period (UTC days, end included), capital, costs and the portfolio brakes."
+      },
       "CandleOut": {
         "properties": {
           "open_time": {
@@ -860,6 +1225,17 @@
         "title": "CandleOut",
         "description": "One candle of the chart. Prices travel as text, so the exact Decimal value is kept."
       },
+      "CloseReason": {
+        "type": "string",
+        "enum": [
+          "signal",
+          "stop",
+          "liquidation",
+          "emergency",
+          "end_of_run"
+        ],
+        "title": "CloseReason"
+      },
       "CorrectedDetails": {
         "properties": {
           "old": {
@@ -875,6 +1251,212 @@
           "new"
         ],
         "title": "CorrectedDetails"
+      },
+      "CostProfileOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "market_type": {
+            "$ref": "#/components/schemas/MarketType"
+          },
+          "maker_fee": {
+            "type": "string",
+            "title": "Maker Fee"
+          },
+          "taker_fee": {
+            "type": "string",
+            "title": "Taker Fee"
+          },
+          "default_slippage": {
+            "type": "string",
+            "title": "Default Slippage"
+          },
+          "slippages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Slippages"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "market_type",
+          "maker_fee",
+          "taker_fee",
+          "default_slippage",
+          "slippages",
+          "note"
+        ],
+        "title": "CostProfileOut"
+      },
+      "CostsOut": {
+        "properties": {
+          "fees": {
+            "type": "string",
+            "title": "Fees"
+          },
+          "funding": {
+            "type": "string",
+            "title": "Funding"
+          },
+          "slippage": {
+            "type": "string",
+            "title": "Slippage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fees",
+          "funding",
+          "slippage"
+        ],
+        "title": "CostsOut"
+      },
+      "EquityPointOut": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "equity": {
+            "type": "string",
+            "title": "Equity"
+          },
+          "buy_hold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Hold"
+          },
+          "drawdown": {
+            "type": "string",
+            "title": "Drawdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "equity",
+          "buy_hold",
+          "drawdown"
+        ],
+        "title": "EquityPointOut"
+      },
+      "EventKind": {
+        "type": "string",
+        "enum": [
+          "signal",
+          "entry_blocked",
+          "order_sent",
+          "order_filled",
+          "order_expired",
+          "order_to_market",
+          "stop_hit",
+          "stop_moved",
+          "position_closed",
+          "liquidation",
+          "brake_triggered",
+          "error"
+        ],
+        "title": "EventKind"
+      },
+      "EventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
+          "run_strategy_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Strategy Id"
+          },
+          "market_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Id"
+          },
+          "position_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "time",
+          "kind",
+          "run_strategy_id",
+          "market_id",
+          "position_id",
+          "reason",
+          "details"
+        ],
+        "title": "EventOut"
       },
       "FundingOut": {
         "properties": {
@@ -1175,6 +1757,28 @@
         ],
         "title": "MarketLockOut"
       },
+      "MarketNameOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "market_type": {
+            "$ref": "#/components/schemas/MarketType"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "symbol",
+          "market_type"
+        ],
+        "title": "MarketNameOut"
+      },
       "MarketSummaryOut": {
         "properties": {
           "market_id": {
@@ -1266,6 +1870,134 @@
         "title": "MarketType",
         "description": "Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding."
       },
+      "MetricsOut": {
+        "properties": {
+          "final_equity": {
+            "type": "string",
+            "title": "Final Equity"
+          },
+          "net_pnl": {
+            "type": "string",
+            "title": "Net Pnl"
+          },
+          "total_return": {
+            "type": "string",
+            "title": "Total Return"
+          },
+          "buy_hold_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Hold Return"
+          },
+          "trades": {
+            "type": "integer",
+            "title": "Trades"
+          },
+          "winning_trades": {
+            "type": "integer",
+            "title": "Winning Trades"
+          },
+          "win_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate"
+          },
+          "average_win": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Win"
+          },
+          "average_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Loss"
+          },
+          "profit_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Factor"
+          },
+          "max_drawdown": {
+            "type": "string",
+            "title": "Max Drawdown"
+          },
+          "longest_recovery_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Recovery Hours"
+          },
+          "liquidations": {
+            "type": "integer",
+            "title": "Liquidations"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/CostsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "final_equity",
+          "net_pnl",
+          "total_return",
+          "buy_hold_return",
+          "trades",
+          "winning_trades",
+          "win_rate",
+          "average_win",
+          "average_loss",
+          "profit_factor",
+          "max_drawdown",
+          "longest_recovery_hours",
+          "liquidations",
+          "costs"
+        ],
+        "title": "MetricsOut",
+        "description": "Numbers of the report, recomputed every time it opens."
+      },
+      "PositionSide": {
+        "type": "string",
+        "enum": [
+          "long",
+          "short"
+        ],
+        "title": "PositionSide"
+      },
       "PriceTexts": {
         "properties": {
           "open": {
@@ -1311,6 +2043,82 @@
         ],
         "title": "QueueStatus"
       },
+      "ReportOut": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/RunOut"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyReportOut"
+            },
+            "type": "array",
+            "title": "Strategies"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/MarketNameOut"
+            },
+            "type": "array",
+            "title": "Markets"
+          },
+          "missing_minutes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Missing Minutes"
+          },
+          "equity": {
+            "items": {
+              "$ref": "#/components/schemas/EquityPointOut"
+            },
+            "type": "array",
+            "title": "Equity"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeOut"
+            },
+            "type": "array",
+            "title": "Trades"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "is_events_cut": {
+            "type": "boolean",
+            "title": "Is Events Cut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "metrics",
+          "strategies",
+          "markets",
+          "missing_minutes",
+          "equity",
+          "trades",
+          "events",
+          "is_events_cut"
+        ],
+        "title": "ReportOut"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -1319,6 +2127,306 @@
           "observer"
         ],
         "title": "Role"
+      },
+      "RunOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "starting_capital": {
+            "type": "string",
+            "title": "Starting Capital"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "final_equity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Equity"
+          },
+          "strategies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strategies"
+          },
+          "slippage_multiplier": {
+            "type": "string",
+            "title": "Slippage Multiplier"
+          },
+          "progress_done": {
+            "type": "integer",
+            "title": "Progress Done"
+          },
+          "progress_total": {
+            "type": "integer",
+            "title": "Progress Total"
+          },
+          "progress_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Label"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "period_start",
+          "period_end",
+          "starting_capital",
+          "currency",
+          "final_equity",
+          "strategies",
+          "slippage_multiplier",
+          "progress_done",
+          "progress_total",
+          "progress_label",
+          "error",
+          "created_at",
+          "started_at",
+          "ended_at"
+        ],
+        "title": "RunOut",
+        "description": "One backtest in the list: status, progress of the job while it runs, and the result when finished."
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "finished",
+          "failed",
+          "stopped"
+        ],
+        "title": "RunStatus"
+      },
+      "StrategyIn": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Strategy"
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/Timeframe"
+          },
+          "capital_share": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Capital Share"
+          },
+          "risk_per_trade": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.1,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Risk Per Trade"
+          },
+          "leverage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Leverage"
+          },
+          "daily_loss_limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Loss Limit"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "market_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Market Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "timeframe",
+          "capital_share",
+          "risk_per_trade",
+          "leverage",
+          "market_ids"
+        ],
+        "title": "StrategyIn",
+        "description": "One strategy of the launch form. Fractions, not percentages: 0.01 = 1%."
+      },
+      "StrategyReportOut": {
+        "properties": {
+          "run_strategy_id": {
+            "type": "integer",
+            "title": "Run Strategy Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/Timeframe"
+          },
+          "market_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Market Ids"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/MetricsOut"
+          },
+          "first_cycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Cycle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_strategy_id",
+          "strategy",
+          "timeframe",
+          "market_ids",
+          "metrics",
+          "first_cycle"
+        ],
+        "title": "StrategyReportOut"
       },
       "SuspiciousDetails": {
         "properties": {
@@ -1378,6 +2486,127 @@
           "1d"
         ],
         "title": "Timeframe"
+      },
+      "TradeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "run_strategy_id": {
+            "type": "integer",
+            "title": "Run Strategy Id"
+          },
+          "market_id": {
+            "type": "integer",
+            "title": "Market Id"
+          },
+          "side": {
+            "$ref": "#/components/schemas/PositionSide"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "leverage": {
+            "type": "string",
+            "title": "Leverage"
+          },
+          "entry_price": {
+            "type": "string",
+            "title": "Entry Price"
+          },
+          "exit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Price"
+          },
+          "stop_price": {
+            "type": "string",
+            "title": "Stop Price"
+          },
+          "entry_reason": {
+            "type": "string",
+            "title": "Entry Reason"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloseReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "fees": {
+            "type": "string",
+            "title": "Fees"
+          },
+          "funding": {
+            "type": "string",
+            "title": "Funding"
+          },
+          "slippage": {
+            "type": "string",
+            "title": "Slippage"
+          },
+          "net_pnl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Pnl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "run_strategy_id",
+          "market_id",
+          "side",
+          "quantity",
+          "leverage",
+          "entry_price",
+          "exit_price",
+          "stop_price",
+          "entry_reason",
+          "close_reason",
+          "opened_at",
+          "closed_at",
+          "fees",
+          "funding",
+          "slippage",
+          "net_pnl"
+        ],
+        "title": "TradeOut"
       },
       "UserOut": {
         "properties": {

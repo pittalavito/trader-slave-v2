@@ -20,3 +20,13 @@ class EquitySnapshotRepository(Repository[EngineEquitySnapshot]):
             select(EngineEquitySnapshot).where(EngineEquitySnapshot.run_id == run_id, strategy_filter).order_by(EngineEquitySnapshot.time)
         )
         return list(await self._session.scalars(query))
+
+    async def last_total(self, run_id: int) -> EngineEquitySnapshot | None:
+        """The latest equity of the whole run (None before anything is saved)."""
+        query = (
+            select(EngineEquitySnapshot)
+            .where(EngineEquitySnapshot.run_id == run_id, EngineEquitySnapshot.run_strategy_id.is_(None))
+            .order_by(EngineEquitySnapshot.time.desc())
+            .limit(1)
+        )
+        return (await self._session.scalars(query)).first()

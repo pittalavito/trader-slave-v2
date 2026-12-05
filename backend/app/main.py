@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from app.api.auth import router as auth_router
+from app.api.backtest import router as backtest_router
 from app.api.errors import install_error_handlers
 from app.api.health import router as health_router
 from app.api.market import router as market_router
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.include_router(auth_router)
     app.include_router(market_router)
     app.include_router(market_chart_router)
+    app.include_router(backtest_router)
     return app
 
 

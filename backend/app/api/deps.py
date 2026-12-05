@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.container import Container
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import Role
+from app.modules.backtest.services.launch_service import BacktestLauncher
+from app.modules.backtest.services.report_service import BacktestReports
 from app.modules.jobs.services.job_service import JobService
 from app.modules.market.services.history_service import MarketHistory
 from app.modules.market.services.import_setup import quality_checker
@@ -94,3 +96,17 @@ def get_quality_checker(container: ContainerDep) -> QualityChecker:
 
 
 QualityDep = Annotated[QualityChecker, Depends(get_quality_checker)]
+
+
+def get_backtest_launcher(container: ContainerDep, jobs: JobsDep) -> BacktestLauncher:
+    return BacktestLauncher(container.session_factory, jobs, container.clock, container.settings.code_version)
+
+
+BacktestLauncherDep = Annotated[BacktestLauncher, Depends(get_backtest_launcher)]
+
+
+def get_backtest_reports(container: ContainerDep) -> BacktestReports:
+    return BacktestReports(container.session_factory)
+
+
+BacktestReportsDep = Annotated[BacktestReports, Depends(get_backtest_reports)]

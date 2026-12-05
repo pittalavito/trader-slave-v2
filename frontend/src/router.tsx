@@ -1,8 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
 import { meQuery } from "./auth/session";
+import { parseBacktestSearch } from "./backtest/search";
 import { parseMarketSearch } from "./market/search";
 import { AppLayout } from "./pages/AppLayout";
+import { BacktestPage } from "./pages/BacktestPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MarketDataPage } from "./pages/MarketDataPage";
@@ -47,7 +49,18 @@ const marketDataRoute = createRoute({
   },
 });
 
-const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute])]);
+/** Report and chosen trade live in the address, so a report can be reopened or shared. */
+const backtestRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/backtest",
+  beforeLoad: requireAdmin,
+  validateSearch: parseBacktestSearch,
+  component: function BacktestRoute() {
+    return <BacktestPage search={backtestRoute.useSearch()} />;
+  },
+});
+
+const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute, backtestRoute])]);
 
 export function buildRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient } });
