@@ -13,9 +13,10 @@ from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
-from app.core.queue import KindHandler, ListenerSetup, MessageContext, QueueListener
+from app.core.queue import ListenerSetup, MessageContext, MessageHandler, QueueListener
 from app.core.runtime import run_async, stop_event_on_signals
-from app.engine.control.commands import ALL_COMMANDS, ENGINE_QUEUE
+from app.modules.engine_commands.services.command_service import ENGINE_QUEUE
+from app.modules.engine_commands.services.models.command_models import ALL_COMMANDS
 
 log = get_logger("worker")
 
@@ -39,7 +40,7 @@ async def main() -> None:
     container = build_container(settings)
     stop = stop_event_on_signals()
     setup = ListenerSetup(container.session_factory, settings.database_url, container.clock)
-    listener = QueueListener(setup, ENGINE_QUEUE, [KindHandler(kind, log_command) for kind in ALL_COMMANDS])
+    listener = QueueListener(setup, ENGINE_QUEUE, [MessageHandler(command, log_command) for command in ALL_COMMANDS])
     log.info("engine.started", tick_seconds=settings.engine_tick_seconds)
     try:
         await asyncio.gather(listener.run(stop), heartbeat(container, stop))

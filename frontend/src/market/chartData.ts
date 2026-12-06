@@ -54,14 +54,14 @@ export function toFunding(points: ChartPoint[], rows: FundingRow[]): { time: UTC
 
 /** "B1" for the first gap, "S1" for the first suspicious candle, "C1" for the first corrected one: same labels in list and chart. */
 export function anomalyLabels(anomalies: Anomaly[]): Map<number, string> {
-  const counts: Record<Anomaly["kind"], number> = { gap: 0, suspicious: 0, corrected: 0 };
-  const prefix: Record<Anomaly["kind"], string> = { gap: "B", suspicious: "S", corrected: "C" };
-  return new Map(anomalies.map((anomaly) => [anomaly.id, `${prefix[anomaly.kind]}${++counts[anomaly.kind]}`]));
+  const counts: Record<Anomaly["anomaly_type"], number> = { gap: 0, suspicious: 0, corrected: 0 };
+  const prefix: Record<Anomaly["anomaly_type"], string> = { gap: "B", suspicious: "S", corrected: "C" };
+  return new Map(anomalies.map((anomaly) => [anomaly.id, `${prefix[anomaly.anomaly_type]}${++counts[anomaly.anomaly_type]}`]));
 }
 
 export function toBands(anomalies: Anomaly[], labels: Map<number, string>, step: number): Band[] {
   return anomalies
-    .filter((anomaly) => anomaly.kind === "gap")
+    .filter((anomaly) => anomaly.anomaly_type === "gap")
     .map((gap) => ({
       from: barOf(gap.start_time, step),
       to: (barOf(gap.end_time, step) + step) as UTCTimestamp,
@@ -71,7 +71,7 @@ export function toBands(anomalies: Anomaly[], labels: Map<number, string>, step:
 
 export function toMarkers(anomalies: Anomaly[], labels: Map<number, string>, step: number): Marker[] {
   return anomalies
-    .filter((anomaly) => anomaly.kind !== "gap")
+    .filter((anomaly) => anomaly.anomaly_type !== "gap")
     .map((anomaly) => ({ time: barOf(anomaly.start_time, step), label: labels.get(anomaly.id) ?? "" }))
     .sort((a, b) => a.time - b.time);
 }

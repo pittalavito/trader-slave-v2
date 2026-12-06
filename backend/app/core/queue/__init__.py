@@ -5,19 +5,21 @@ and a NOTIFY channel named like the table. The API writes a row with `QueueSende
 process runs it with `QueueListener`; rows stay stored, so nothing is lost if the listener is down.
 """
 
-from app.core.queue.context import MessageContext, Progress, RunControl, StopRequested
-from app.core.queue.kinds import KindHandler, MessageKind
-from app.core.queue.listener import ListenerSetup, QueueListener
-from app.core.queue.queue_table import HasProgress, QueueMessage, QueueStatus, Stoppable
+from app.core.queue.context import MessageContext, StopRequested
+from app.core.queue.enums import QueueStatus
+from app.core.queue.interfaces import RunControl
+from app.core.queue.listener import QueueListener
+from app.core.queue.models.message_models import MessageHandler, MessageType
+from app.core.queue.models.queue_models import ListenerSetup, Progress, QueueSpec, RetryPolicy
+from app.core.queue.models.tables import HasProgress, QueueMessage, Stoppable
 from app.core.queue.sender import QueueSender
-from app.core.queue.spec import QueueSpec, RetryPolicy
 
 __all__ = [
     "HasProgress",
-    "KindHandler",
     "ListenerSetup",
     "MessageContext",
-    "MessageKind",
+    "MessageHandler",
+    "MessageType",
     "Progress",
     "QueueListener",
     "QueueMessage",

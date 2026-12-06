@@ -4,8 +4,9 @@ import pytest
 from cryptography.fernet import Fernet
 
 from app.core.clock import SimulatedClock
+from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError
-from app.core.security import PasswordHasher, Role, SecretBox, TokenService
+from app.core.security import PasswordHasher, SecretBox, TokenService
 from app.core.types import UserId
 from tests.conftest import START
 
@@ -21,10 +22,10 @@ def test_password_hash_roundtrip() -> None:
 def test_token_roundtrip_and_expiry() -> None:
     clock = SimulatedClock(START)
     tokens = TokenService("s" * 32, expire_minutes=60, clock=clock)
-    token = tokens.create(UserId(7), Role.OBSERVER)
+    token = tokens.create(UserId(7), RoleType.OBSERVER)
     payload = tokens.decode(token)
     assert payload.user_id == 7
-    assert payload.role is Role.OBSERVER
+    assert payload.role is RoleType.OBSERVER
 
     clock.advance(timedelta(minutes=61))
     with pytest.raises(AuthenticationError) as err:
@@ -34,7 +35,7 @@ def test_token_roundtrip_and_expiry() -> None:
 
 def test_token_with_wrong_secret_is_rejected() -> None:
     clock = SimulatedClock(START)
-    token = TokenService("u" * 32, 60, clock).create(UserId(1), Role.ADMIN)
+    token = TokenService("u" * 32, 60, clock).create(UserId(1), RoleType.ADMIN)
     with pytest.raises(AuthenticationError):
         TokenService("d" * 32, 60, clock).decode(token)
 

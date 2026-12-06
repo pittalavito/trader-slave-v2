@@ -26,25 +26,54 @@ Le regole che valgono per ogni modifica e i controlli da fare prima di una PR. L
 - **mypy strict** su tutto: il codice non passa se un tipo non torna.
 - Soldi sempre in `Decimal`, date sempre in UTC, ora corrente solo da `Clock` (mai `datetime.now()`).
 
-## Struttura di un modulo
+## Struttura e nomi
 
-Ogni area in `backend/app/modules/<area>/` ha la stessa forma:
+Una regola sola per tutto il backend (aree, motore, clients, core): **in ogni cartella i file di logica, accanto `models/` per i dati, `enums.py` per le scelte fisse e `interfaces.py` per le interfacce**. Nessuna classe di dati dentro un file di logica.
+
+### Un'area
 
 ```
 modules/<area>/
-├── schemas.py                 dati in entrata e uscita da API e service
-├── services/*_service.py      solo logica, nessuna query
+├── enums.py                         enum dell'area, usati da tutti i livelli (tabelle comprese)
+├── controllers/                     le due porte d'ingresso dell'area
+│   ├── <argomento>_controller.py    endpoint dell'API (uno o più per area, uno per argomento)
+│   ├── <area>_job_controller.py     lavori in coda: quale service esegue ogni lavoro
+│   └── models/
+│       ├── requests.py              cosa riceve l'API: classi `...Request`
+│       └── responses.py             cosa restituisce l'API: classi `...Response`
+├── services/
+│   ├── <nome>_service.py            solo logica, una classe `<Nome>Service`; nessuna query
+│   ├── helpers/                     pezzi usati dai service, col nome del service davanti
+│   └── models/<nome>_models.py      dati di un service; i lavori in coda finiscono in `...Job`
 └── repositories/
-    ├── *_repository.py        tutte le query, un repository per tabella
-    └── models/                creati solo se servono, sempre con questi nomi
-        ├── tables.py          tabelle (e TypedDict delle colonne JSON)
-        ├── query_params.py    parametri delle query
-        └── query_results.py   risultati che non sono una tabella
+    ├── *_repository.py              tutte le query, un repository per tabella
+    └── models/                      creati solo se servono, sempre con questi nomi
+        ├── tables.py                solo tabelle
+        ├── columns.py               forma delle colonne: TypedDict dei JSON e simili
+        ├── query_params.py          parametri delle query
+        └── query_results.py         risultati che non sono una tabella
 ```
 
-- Gli endpoint in `app/api/` e i comandi della CLI chiamano **solo i service**.
-- I service usano i repository e decidono dove inizia e finisce la transazione.
-- I repository **non usano mai** i service né `schemas.py`; ereditano `Repository[Modello]` da `app/db/repository.py`.
+- Chi entra nell'area (API, processo dei lavori, CLI) chiama **solo i service**.
+- I service usano i repository e decidono dove inizia e finisce la transazione. Possono usare i dati di `controllers/models/` (ricevono una `...Request`, restituiscono una `...Response`), **mai** i file controller.
+- I repository **non usano mai** service né controller; ereditano `Repository[Modello]` da `app/db/repository.py` (controllato da `tests/test_architecture.py`).
+- **Ogni tabella** sta in `modules/<area>/repositories/models/tables.py`, anche quelle delle code (`jobs`, `engine_commands`); il motore non ha tabelle.
+- `app/api/` tiene solo i pezzi comuni: dipendenze, errori, salute dell'app, login. `jobs_worker.py` raccoglie i `*_job_controller.py` delle aree.
+
+### Il motore
+
+`app/engine/` è **chiuso**: importa solo se stesso e tipi, enum, errori e log di `app/core` (controllato da `tests/test_architecture.py`). Stessa forma: `enums.py`, `interfaces.py` (i livelli), `models/` per i dati comuni, e in ogni sottocartella `models/<nome>_models.py` e, se serve, `interfaces.py`.
+
+### Nomi
+
+| Cosa | Nome |
+| --- | --- |
+| Enum | finisce in `...Type` (che cos'è) o `...Status` (a che punto è): `RunType`, `DirectionType`, `OrderStatus` |
+| Colonna con un enum "tipo" | nome completo, mai solo `type` o `kind`: `run_type`, `event_type`, `message_type` |
+| Long/short | `DirectionType`, colonna `direction`; buy/sell resta `OrderSideType`, colonna `side`, come negli exchange |
+| Dati dell'API | `...Request` in `requests.py`, `...Response` in `responses.py` |
+| Lavoro in coda | `...Job`, nel models del service che lo esegue |
+| Service | la classe ha il nome del file: `launch_service.py` → `LaunchService` |
 
 I dettagli sono in [architettura/backend.md](../architettura/backend.md#struttura-delle-cartelle).
 

@@ -5,9 +5,9 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.observability import observed
-from app.core.queue.kinds import MessageKind
-from app.core.queue.queue_table import QueueMessage
-from app.core.queue.spec import QueueSpec
+from app.core.queue.models.message_models import MessageType
+from app.core.queue.models.queue_models import QueueSpec
+from app.core.queue.models.tables import QueueMessage
 
 
 class QueueSender[RowT: QueueMessage]:
@@ -15,7 +15,7 @@ class QueueSender[RowT: QueueMessage]:
         self._spec = spec
 
     @observed(name="queue.send")
-    async def send[PayloadT: BaseModel](self, session: AsyncSession, kind: MessageKind[PayloadT], payload: PayloadT) -> RowT:
+    async def send[PayloadT: BaseModel](self, session: AsyncSession, message_type: MessageType[PayloadT], payload: PayloadT) -> RowT:
         """Stores a message and notifies the listener.
 
         Call it inside a transaction: the listener sees the message only after the commit.
@@ -24,7 +24,7 @@ class QueueSender[RowT: QueueMessage]:
             The stored row, with its id.
         """
         row = self._spec.table()
-        row.kind = kind.name
+        row.message_type = message_type.name
         row.payload = payload.model_dump(mode="json")
         session.add(row)
         await session.flush()

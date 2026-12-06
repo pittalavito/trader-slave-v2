@@ -3,29 +3,29 @@
 The report numbers are recomputed from the saved positions and equity every time (see report_metrics).
 """
 
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.types import Period, Symbol, Timeframe
-from app.modules.backtest.schemas import (
-    CostProfileOut,
-    EventOut,
-    MarketNameOut,
-    MetricsOut,
-    ReportOut,
-    RunOut,
-    StrategyReportOut,
-    TradeOut,
+from app.modules.backtest.controllers.models.responses import (
+    CostProfileResponse,
+    EventResponse,
+    MarketNameResponse,
+    MetricsResponse,
+    ReportResponse,
+    RunResponse,
+    StrategyReportResponse,
+    TradeResponse,
 )
-from app.modules.backtest.services import report_metrics
-from app.modules.backtest.services.report_metrics import EquityPoint
+from app.modules.backtest.services.helpers import report_metrics
+from app.modules.backtest.services.models.report_models import EquityValue, RunRows
+from app.modules.engine_runs.enums import RunType
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
-from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EnginePosition, EngineRun, EngineRunStrategy, RunKind
+from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
@@ -33,40 +33,30 @@ from app.modules.engine_runs.repositories.run_strategy_repository import RunStra
 from app.modules.jobs.repositories.job_repository import JobRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies.registry import STRATEGIES
 
 MAX_REPORT_EVENTS = 2000  # the report lists the first ones; the rest stay in the table
 HOUR = timedelta(hours=1)
 
 
-@dataclass(frozen=True, slots=True)
-class _RunRows:
-    run: EngineRun
-    strategies: list[EngineRunStrategy]
-    market_ids: dict[int, list[int]]  # by run strategy
-    markets: dict[int, Market]
-    positions: list[EnginePosition]
-
-
-class BacktestReports:
+class ReportService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
 
-    async def runs(self, limit: int) -> list[RunOut]:
+    async def runs(self, limit: int) -> list[RunResponse]:
         """The latest backtests, newest first."""
         async with self._session_factory() as session:
-            return [await _run_out(session, run) for run in await RunRepository(session).latest(RunKind.BACKTEST, limit)]
+            return [await _run_out(session, run) for run in await RunRepository(session).latest(RunType.BACKTEST, limit)]
 
-    async def cost_profiles(self) -> list[CostProfileOut]:
+    async def cost_profiles(self) -> list[CostProfileResponse]:
         async with self._session_factory() as session:
-            return [CostProfileOut.from_profile(profile) for profile in await CostProfileRepository(session).all_by_name()]
+            return [CostProfileResponse.from_profile(profile) for profile in await CostProfileRepository(session).all_by_name()]
 
     @staticmethod
     def strategy_names() -> list[str]:
         return sorted(STRATEGIES)
 
-    async def report(self, run_id: int) -> ReportOut:
+    async def report(self, run_id: int) -> ReportResponse:
         """The full report of one backtest (numbers only once it has finished).
 
         Raises:
@@ -79,20 +69,20 @@ class BacktestReports:
             events = await EventRepository(session).of_run(run_id, MAX_REPORT_EVENTS + 1)
             strategies = [await _strategy_report(session, rows, item) for item in rows.strategies]
             run_out = await _run_out(session, rows.run)
-        return ReportOut(
+        return ReportResponse(
             run=run_out,
             metrics=_run_metrics(rows, equity, buy_hold),
             strategies=strategies,
-            markets=[MarketNameOut(id=m.id, symbol=m.symbol, market_type=m.market_type) for m in rows.markets.values()],
+            markets=[MarketNameResponse(id=m.id, symbol=m.symbol, market_type=m.market_type) for m in rows.markets.values()],
             missing_minutes={int(key): value for key, value in rows.run.data_notes.get("missing_minutes", {}).items()},
             equity=report_metrics.equity_line(_points(equity), buy_hold),
-            trades=[TradeOut.model_validate(position, from_attributes=True) for position in rows.positions],
-            events=[EventOut.model_validate(event, from_attributes=True) for event in events[:MAX_REPORT_EVENTS]],
+            trades=[TradeResponse.model_validate(position, from_attributes=True) for position in rows.positions],
+            events=[EventResponse.model_validate(event, from_attributes=True) for event in events[:MAX_REPORT_EVENTS]],
             is_events_cut=len(events) > MAX_REPORT_EVENTS,
         )
 
 
-async def _read_rows(session: AsyncSession, run_id: int) -> _RunRows:
+async def _read_rows(session: AsyncSession, run_id: int) -> RunRows:
     run = await RunRepository(session).get_one(run_id)
     strategies = await RunStrategyRepository(session).of_run(run_id)
     links = RunStrategyMarketRepository(session)
@@ -100,10 +90,10 @@ async def _read_rows(session: AsyncSession, run_id: int) -> _RunRows:
     markets_repository = MarketRepository(session)
     markets = {m: await markets_repository.get_one(m) for ids in market_ids.values() for m in ids}
     positions = await PositionRepository(session).of_run(run_id)
-    return _RunRows(run, strategies, market_ids, markets, positions)
+    return RunRows(run, strategies, market_ids, markets, positions)
 
 
-def _run_metrics(rows: _RunRows, equity: list[EngineEquitySnapshot], buy_hold: dict[datetime, Decimal]) -> MetricsOut | None:
+def _run_metrics(rows: RunRows, equity: list[EngineEquitySnapshot], buy_hold: dict[datetime, Decimal]) -> MetricsResponse | None:
     if not equity:
         return None
     result = report_metrics.metrics(rows.run.starting_capital, rows.positions, _points(equity))
@@ -113,12 +103,12 @@ def _run_metrics(rows: _RunRows, equity: list[EngineEquitySnapshot], buy_hold: d
     return result
 
 
-async def _strategy_report(session: AsyncSession, rows: _RunRows, strategy: EngineRunStrategy) -> StrategyReportOut:
+async def _strategy_report(session: AsyncSession, rows: RunRows, strategy: EngineRunStrategy) -> StrategyReportResponse:
     equity = await EquitySnapshotRepository(session).series(rows.run.id, strategy.id)
     positions = [position for position in rows.positions if position.run_strategy_id == strategy.id]
     capital = rows.run.starting_capital * strategy.capital_share
     first_cycles = rows.run.data_notes.get("first_cycles", {})
-    return StrategyReportOut(
+    return StrategyReportResponse(
         run_strategy_id=strategy.id,
         strategy=strategy.strategy,
         timeframe=strategy.timeframe,
@@ -128,7 +118,7 @@ async def _strategy_report(session: AsyncSession, rows: _RunRows, strategy: Engi
     )
 
 
-async def _buy_and_hold(session: AsyncSession, rows: _RunRows, times: list[datetime]) -> dict[datetime, Decimal]:
+async def _buy_and_hold(session: AsyncSession, rows: RunRows, times: list[datetime]) -> dict[datetime, Decimal]:
     """Value of the capital split equally among the run coins and held, from the hourly closes."""
     run = rows.run
     if not times or run.period_start is None or run.period_end is None:
@@ -144,11 +134,11 @@ async def _buy_and_hold(session: AsyncSession, rows: _RunRows, times: list[datet
     return report_metrics.buy_and_hold(run.starting_capital, closes_by_market, times)
 
 
-async def _run_out(session: AsyncSession, run: EngineRun) -> RunOut:
+async def _run_out(session: AsyncSession, run: EngineRun) -> RunResponse:
     job = None if run.job_id is None else await JobRepository(session).get(run.job_id)
     last = await EquitySnapshotRepository(session).last_total(run.id)
     strategies = await RunStrategyRepository(session).of_run(run.id)
-    return RunOut(
+    return RunResponse(
         id=run.id,
         name=run.name,
         status=run.status,
@@ -169,5 +159,5 @@ async def _run_out(session: AsyncSession, run: EngineRun) -> RunOut:
     )
 
 
-def _points(equity: list[EngineEquitySnapshot]) -> list[EquityPoint]:
-    return [EquityPoint(row.time, row.equity) for row in equity]
+def _points(equity: list[EngineEquitySnapshot]) -> list[EquityValue]:
+    return [EquityValue(row.time, row.equity) for row in equity]

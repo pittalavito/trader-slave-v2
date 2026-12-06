@@ -9,26 +9,19 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
+from app.core.enums import MarketType
 from app.core.errors import DomainError, ValidationError
 from app.core.observability import observed
-from app.core.queue import QueueSender
-from app.core.types import MarketType
-from app.modules.backtest.schemas import BacktestIn, StrategyIn
-from app.modules.backtest.services.backtest_service import BACKTEST, BacktestRequest
+from app.modules.backtest.controllers.models.requests import BacktestRequest, StrategyRequest
+from app.modules.backtest.services.models.backtest_models import BACKTEST, BacktestJob
+from app.modules.engine_runs.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
-from app.modules.engine_runs.repositories.models.tables import (
-    CostProfile,
-    CostSnapshot,
-    EngineRun,
-    EngineRunStrategy,
-    RunKind,
-    RunSettings,
-    RunStatus,
-)
+from app.modules.engine_runs.repositories.models.columns import CostSnapshot, RunSettings
+from app.modules.engine_runs.repositories.models.tables import CostProfile, EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
 from app.modules.engine_runs.repositories.run_strategy_repository import RunStrategyRepository
-from app.modules.jobs.services.job_service import JOBS_QUEUE, JobService
+from app.modules.jobs.services.job_service import JobService
 from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.strategies.registry import build_strategy
 
@@ -37,7 +30,7 @@ LEVERAGE_CAP = 3
 ACTIVE_STATUSES = (RunStatus.QUEUED, RunStatus.RUNNING)
 
 
-class BacktestLauncher:
+class LaunchService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession], jobs: JobService, clock: Clock, code_version: str) -> None:
         self._session_factory = session_factory
         self._jobs = jobs
@@ -45,7 +38,7 @@ class BacktestLauncher:
         self._code_version = code_version
 
     @observed(name="backtest.launch", level="info")
-    async def launch(self, request: BacktestIn, user_id: int) -> int:
+    async def launch(self, request: BacktestRequest, user_id: int) -> int:
         """Saves the run and queues its job; returns the run id.
 
         Raises:
@@ -62,7 +55,7 @@ class BacktestLauncher:
             RunRepository(session).add(run)
             await session.flush()
             await _add_strategies(session, run.id, request.strategies, _snapshot(profile))
-            job = await QueueSender(JOBS_QUEUE).send(session, BACKTEST, BacktestRequest(run_id=run.id))
+            job = await self._jobs.submit_in(session, BACKTEST, BacktestJob(run_id=run.id))
             run.job_id = job.id
             return run.id
 
@@ -97,7 +90,7 @@ class BacktestLauncher:
                 raise DomainError("Stop the backtest before deleting it", code="run_active", details={"id": run_id})
             await runs.delete(run_id)
 
-    def _new_run(self, request: BacktestIn, user_id: int) -> EngineRun:
+    def _new_run(self, request: BacktestRequest, user_id: int) -> EngineRun:
         settings: RunSettings = {
             "slippage_multiplier": str(request.slippage_multiplier),
             "leverage_cap": str(LEVERAGE_CAP),
@@ -105,7 +98,7 @@ class BacktestLauncher:
             "max_open_positions": request.max_open_positions,
         }
         return EngineRun(
-            kind=RunKind.BACKTEST,
+            run_type=RunType.BACKTEST,
             created_by=user_id,
             name=request.name,
             starting_capital=request.starting_capital,
@@ -122,7 +115,7 @@ def _check_period(period_end: date, today: date) -> None:
         raise ValidationError("A backtest must end before today", code="period_not_past")
 
 
-async def _check_strategy(session: AsyncSession, item: StrategyIn, market_type: MarketType) -> None:
+async def _check_strategy(session: AsyncSession, item: StrategyRequest, market_type: MarketType) -> None:
     build_strategy(item.strategy, item.params)  # unknown name or bad parameters raise here, not in the job
     if item.leverage > LEVERAGE_CAP:
         raise ValidationError(f"Leverage cannot exceed {LEVERAGE_CAP}x", code="leverage_out_of_range")
@@ -134,7 +127,7 @@ async def _check_strategy(session: AsyncSession, item: StrategyIn, market_type: 
             raise ValidationError("Every market must be of the cost profile type", code="market_type_mismatch", details={"id": market_id})
 
 
-async def _add_strategies(session: AsyncSession, run_id: int, items: list[StrategyIn], costs: CostSnapshot) -> None:
+async def _add_strategies(session: AsyncSession, run_id: int, items: list[StrategyRequest], costs: CostSnapshot) -> None:
     strategies = RunStrategyRepository(session)
     links = RunStrategyMarketRepository(session)
     for item in items:

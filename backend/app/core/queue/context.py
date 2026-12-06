@@ -1,35 +1,16 @@
 """What a handler can do with the message it is running: report progress and check for a stop request."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
-from typing import Protocol
+from dataclasses import dataclass
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.queue.queue_table import MAX_PROGRESS_LABEL_LENGTH, HasProgress, QueueMessage, Stoppable
+from app.core.queue.models.queue_models import Progress
+from app.core.queue.models.tables import MAX_PROGRESS_LABEL_LENGTH, HasProgress, QueueMessage, Stoppable
 
 
 class StopRequested(Exception):  # a signal, not an error: the message ends as "stopped"
     """Raised by `check_stop` when someone asked to stop; the listener marks the message stopped."""
-
-
-@dataclass(frozen=True, slots=True)
-class Progress:
-    """How much is done, e.g. Progress(14, 36, "BTC/USDT perpetual 2026-03", {"candles_written": 600000})."""
-
-    done: int
-    total: int
-    label: str
-    counts: Mapping[str, int] = field(default_factory=dict)
-
-
-class RunControl(Protocol):
-    """What long work needs from whoever runs it: a queue message (MessageContext) or a terminal command."""
-
-    async def report_progress(self, progress: Progress) -> None: ...
-
-    async def check_stop(self) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)

@@ -45,7 +45,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "$ref": "#/components/schemas/UserResponse"
                 }
               }
             }
@@ -90,7 +90,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "$ref": "#/components/schemas/UserResponse"
                 }
               }
             }
@@ -112,7 +112,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/MarketSummaryOut"
+                    "$ref": "#/components/schemas/MarketSummaryResponse"
                   },
                   "type": "array",
                   "title": "Response Summary Market Summary Get"
@@ -138,7 +138,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ImportJobOut"
+                    "$ref": "#/components/schemas/ImportJobResponse"
                   },
                   "type": "array",
                   "title": "Response Recent Imports Market Imports Get"
@@ -171,7 +171,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportJobOut"
+                  "$ref": "#/components/schemas/ImportJobResponse"
                 }
               }
             }
@@ -214,7 +214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportJobOut"
+                  "$ref": "#/components/schemas/ImportJobResponse"
                 }
               }
             }
@@ -257,7 +257,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportJobOut"
+                  "$ref": "#/components/schemas/ImportJobResponse"
                 }
               }
             }
@@ -300,7 +300,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketLockOut"
+                  "$ref": "#/components/schemas/MarketLockResponse"
                 }
               }
             }
@@ -342,7 +342,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketLockOut"
+                  "$ref": "#/components/schemas/MarketLockResponse"
                 }
               }
             }
@@ -441,7 +441,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CandleOut"
+                    "$ref": "#/components/schemas/CandleResponse"
                   },
                   "title": "Response Candles Market  Market Id  Candles Get"
                 }
@@ -508,7 +508,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/FundingOut"
+                    "$ref": "#/components/schemas/FundingResponse"
                   },
                   "title": "Response Funding Market  Market Id  Funding Get"
                 }
@@ -576,7 +576,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnomalyPageOut"
+                  "$ref": "#/components/schemas/AnomalyPageResponse"
                 }
               }
             }
@@ -618,7 +618,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AnomalyDecisionIn"
+                "$ref": "#/components/schemas/AnomalyDecisionRequest"
               }
             }
           }
@@ -629,7 +629,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnomalyOut"
+                  "$ref": "#/components/schemas/AnomalyResponse"
                 }
               }
             }
@@ -671,7 +671,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AnomalyDecisionIn"
+                "$ref": "#/components/schemas/AnomalyDecisionRequest"
               }
             }
           }
@@ -682,7 +682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnomalyOut"
+                  "$ref": "#/components/schemas/AnomalyResponse"
                 }
               }
             }
@@ -730,7 +730,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunOut"
+                    "$ref": "#/components/schemas/RunResponse"
                   },
                   "title": "Response Runs Backtest Runs Get"
                 }
@@ -761,7 +761,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BacktestIn"
+                "$ref": "#/components/schemas/BacktestRequest"
               }
             }
           }
@@ -772,7 +772,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportOut"
+                  "$ref": "#/components/schemas/ReportResponse"
                 }
               }
             }
@@ -815,7 +815,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportOut"
+                  "$ref": "#/components/schemas/ReportResponse"
                 }
               }
             }
@@ -892,7 +892,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportOut"
+                  "$ref": "#/components/schemas/ReportResponse"
                 }
               }
             }
@@ -924,7 +924,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CostProfileOut"
+                    "$ref": "#/components/schemas/CostProfileResponse"
                   },
                   "type": "array",
                   "title": "Response Cost Profiles Backtest Cost Profiles Get"
@@ -964,7 +964,7 @@
   },
   "components": {
     "schemas": {
-      "AnomalyDecisionIn": {
+      "AnomalyDecisionRequest": {
         "properties": {
           "note": {
             "type": "string",
@@ -974,25 +974,37 @@
           }
         },
         "type": "object",
-        "title": "AnomalyDecisionIn"
+        "title": "AnomalyDecisionRequest"
       },
-      "AnomalyKind": {
-        "type": "string",
-        "enum": [
-          "gap",
-          "suspicious",
-          "corrected"
+      "AnomalyPageResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnomalyResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
         ],
-        "title": "AnomalyKind"
+        "title": "AnomalyPageResponse"
       },
-      "AnomalyOut": {
+      "AnomalyResponse": {
         "properties": {
           "id": {
             "type": "integer",
             "title": "Id"
           },
-          "kind": {
-            "$ref": "#/components/schemas/AnomalyKind"
+          "anomaly_type": {
+            "$ref": "#/components/schemas/AnomalyType"
           },
           "status": {
             "$ref": "#/components/schemas/AnomalyStatus"
@@ -1036,36 +1048,15 @@
         "type": "object",
         "required": [
           "id",
-          "kind",
+          "anomaly_type",
           "status",
           "start_time",
           "end_time",
           "details",
           "note"
         ],
-        "title": "AnomalyOut",
+        "title": "AnomalyResponse",
         "description": "One anomaly to review: a gap (start-end both missing) or an odd candle (start = end)."
-      },
-      "AnomalyPageOut": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/AnomalyOut"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "total": {
-            "type": "integer",
-            "title": "Total"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items",
-          "total"
-        ],
-        "title": "AnomalyPageOut"
       },
       "AnomalyStatus": {
         "type": "string",
@@ -1076,7 +1067,16 @@
         ],
         "title": "AnomalyStatus"
       },
-      "BacktestIn": {
+      "AnomalyType": {
+        "type": "string",
+        "enum": [
+          "gap",
+          "suspicious",
+          "corrected"
+        ],
+        "title": "AnomalyType"
+      },
+      "BacktestRequest": {
         "properties": {
           "name": {
             "type": "string",
@@ -1160,7 +1160,7 @@
           },
           "strategies": {
             "items": {
-              "$ref": "#/components/schemas/StrategyIn"
+              "$ref": "#/components/schemas/StrategyRequest"
             },
             "type": "array",
             "minItems": 1,
@@ -1177,10 +1177,10 @@
           "cost_profile_id",
           "strategies"
         ],
-        "title": "BacktestIn",
+        "title": "BacktestRequest",
         "description": "The launch form: period (UTC days, end included), capital, costs and the portfolio brakes."
       },
-      "CandleOut": {
+      "CandleResponse": {
         "properties": {
           "open_time": {
             "type": "string",
@@ -1222,10 +1222,10 @@
           "volume",
           "approximated"
         ],
-        "title": "CandleOut",
+        "title": "CandleResponse",
         "description": "One candle of the chart. Prices travel as text, so the exact Decimal value is kept."
       },
-      "CloseReason": {
+      "CloseReasonType": {
         "type": "string",
         "enum": [
           "signal",
@@ -1234,7 +1234,7 @@
           "emergency",
           "end_of_run"
         ],
-        "title": "CloseReason"
+        "title": "CloseReasonType"
       },
       "CorrectedDetails": {
         "properties": {
@@ -1252,7 +1252,7 @@
         ],
         "title": "CorrectedDetails"
       },
-      "CostProfileOut": {
+      "CostProfileResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -1307,9 +1307,9 @@
           "slippages",
           "note"
         ],
-        "title": "CostProfileOut"
+        "title": "CostProfileResponse"
       },
-      "CostsOut": {
+      "CostsResponse": {
         "properties": {
           "fees": {
             "type": "string",
@@ -1330,9 +1330,18 @@
           "funding",
           "slippage"
         ],
-        "title": "CostsOut"
+        "title": "CostsResponse"
       },
-      "EquityPointOut": {
+      "DirectionType": {
+        "type": "string",
+        "enum": [
+          "long",
+          "short"
+        ],
+        "title": "DirectionType",
+        "description": "Direction of a position: it gains when the price goes up (long) or down (short)."
+      },
+      "EquityPointResponse": {
         "properties": {
           "time": {
             "type": "string",
@@ -1366,27 +1375,9 @@
           "buy_hold",
           "drawdown"
         ],
-        "title": "EquityPointOut"
+        "title": "EquityPointResponse"
       },
-      "EventKind": {
-        "type": "string",
-        "enum": [
-          "signal",
-          "entry_blocked",
-          "order_sent",
-          "order_filled",
-          "order_expired",
-          "order_to_market",
-          "stop_hit",
-          "stop_moved",
-          "position_closed",
-          "liquidation",
-          "brake_triggered",
-          "error"
-        ],
-        "title": "EventKind"
-      },
-      "EventOut": {
+      "EventResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -1397,8 +1388,8 @@
             "format": "date-time",
             "title": "Time"
           },
-          "kind": {
-            "$ref": "#/components/schemas/EventKind"
+          "event_type": {
+            "$ref": "#/components/schemas/EventType"
           },
           "run_strategy_id": {
             "anyOf": [
@@ -1449,16 +1440,35 @@
         "required": [
           "id",
           "time",
-          "kind",
+          "event_type",
           "run_strategy_id",
           "market_id",
           "position_id",
           "reason",
           "details"
         ],
-        "title": "EventOut"
+        "title": "EventResponse"
       },
-      "FundingOut": {
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "signal",
+          "entry_blocked",
+          "order_sent",
+          "order_filled",
+          "order_expired",
+          "order_to_market",
+          "stop_hit",
+          "stop_moved",
+          "position_closed",
+          "liquidation",
+          "brake_triggered",
+          "error"
+        ],
+        "title": "EventType",
+        "description": "Facts written in the run log."
+      },
+      "FundingResponse": {
         "properties": {
           "time": {
             "type": "string",
@@ -1475,7 +1485,7 @@
           "time",
           "rate"
         ],
-        "title": "FundingOut"
+        "title": "FundingResponse"
       },
       "GapDetails": {
         "properties": {
@@ -1503,16 +1513,16 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "ImportCoin": {
+      "ImportCoinType": {
         "type": "string",
         "enum": [
           "SOL",
           "BTC",
           "ETH"
         ],
-        "title": "ImportCoin"
+        "title": "ImportCoinType"
       },
-      "ImportJobOut": {
+      "ImportJobResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -1522,7 +1532,7 @@
             "$ref": "#/components/schemas/QueueStatus"
           },
           "request": {
-            "$ref": "#/components/schemas/MarketImportRequest"
+            "$ref": "#/components/schemas/MarketImportJob"
           },
           "attempts": {
             "type": "integer",
@@ -1673,7 +1683,7 @@
           "finished_at",
           "retry_at"
         ],
-        "title": "ImportJobOut",
+        "title": "ImportJobResponse",
         "description": "One market import as the page sees it: request, status, progress and result."
       },
       "LoginRequest": {
@@ -1698,11 +1708,44 @@
         ],
         "title": "LoginRequest"
       },
+      "MarketImportJob": {
+        "properties": {
+          "coins": {
+            "items": {
+              "$ref": "#/components/schemas/ImportCoinType"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Coins"
+          },
+          "market_types": {
+            "items": {
+              "$ref": "#/components/schemas/MarketType"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Market Types"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "title": "Since"
+          }
+        },
+        "type": "object",
+        "required": [
+          "coins",
+          "market_types",
+          "since"
+        ],
+        "title": "MarketImportJob",
+        "description": "What to import: coins, spot and/or perpetual, from which day (UTC) up to now."
+      },
       "MarketImportRequest": {
         "properties": {
           "coins": {
             "items": {
-              "$ref": "#/components/schemas/ImportCoin"
+              "$ref": "#/components/schemas/ImportCoinType"
             },
             "type": "array",
             "minItems": 1,
@@ -1729,9 +1772,9 @@
           "since"
         ],
         "title": "MarketImportRequest",
-        "description": "What to import: coins, spot and/or perpetual, from which day (UTC) up to now."
+        "description": "The import form: the same fields as the job it queues (coins, market types, start day)."
       },
-      "MarketLockOut": {
+      "MarketLockResponse": {
         "properties": {
           "market_id": {
             "type": "integer",
@@ -1755,9 +1798,9 @@
           "market_id",
           "locked_until"
         ],
-        "title": "MarketLockOut"
+        "title": "MarketLockResponse"
       },
-      "MarketNameOut": {
+      "MarketNameResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -1777,9 +1820,9 @@
           "symbol",
           "market_type"
         ],
-        "title": "MarketNameOut"
+        "title": "MarketNameResponse"
       },
-      "MarketSummaryOut": {
+      "MarketSummaryResponse": {
         "properties": {
           "market_id": {
             "type": "integer",
@@ -1858,7 +1901,7 @@
           "suspicious_to_review",
           "locked_until"
         ],
-        "title": "MarketSummaryOut",
+        "title": "MarketSummaryResponse",
         "description": "What is stored for one market: period, candles and anomalies still waiting for a decision."
       },
       "MarketType": {
@@ -1870,7 +1913,7 @@
         "title": "MarketType",
         "description": "Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding."
       },
-      "MetricsOut": {
+      "MetricsResponse": {
         "properties": {
           "final_equity": {
             "type": "string",
@@ -1967,7 +2010,7 @@
             "title": "Liquidations"
           },
           "costs": {
-            "$ref": "#/components/schemas/CostsOut"
+            "$ref": "#/components/schemas/CostsResponse"
           }
         },
         "type": "object",
@@ -1987,16 +2030,8 @@
           "liquidations",
           "costs"
         ],
-        "title": "MetricsOut",
+        "title": "MetricsResponse",
         "description": "Numbers of the report, recomputed every time it opens."
-      },
-      "PositionSide": {
-        "type": "string",
-        "enum": [
-          "long",
-          "short"
-        ],
-        "title": "PositionSide"
       },
       "PriceTexts": {
         "properties": {
@@ -2043,15 +2078,15 @@
         ],
         "title": "QueueStatus"
       },
-      "ReportOut": {
+      "ReportResponse": {
         "properties": {
           "run": {
-            "$ref": "#/components/schemas/RunOut"
+            "$ref": "#/components/schemas/RunResponse"
           },
           "metrics": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/MetricsOut"
+                "$ref": "#/components/schemas/MetricsResponse"
               },
               {
                 "type": "null"
@@ -2060,14 +2095,14 @@
           },
           "strategies": {
             "items": {
-              "$ref": "#/components/schemas/StrategyReportOut"
+              "$ref": "#/components/schemas/StrategyReportResponse"
             },
             "type": "array",
             "title": "Strategies"
           },
           "markets": {
             "items": {
-              "$ref": "#/components/schemas/MarketNameOut"
+              "$ref": "#/components/schemas/MarketNameResponse"
             },
             "type": "array",
             "title": "Markets"
@@ -2081,21 +2116,21 @@
           },
           "equity": {
             "items": {
-              "$ref": "#/components/schemas/EquityPointOut"
+              "$ref": "#/components/schemas/EquityPointResponse"
             },
             "type": "array",
             "title": "Equity"
           },
           "trades": {
             "items": {
-              "$ref": "#/components/schemas/TradeOut"
+              "$ref": "#/components/schemas/TradeResponse"
             },
             "type": "array",
             "title": "Trades"
           },
           "events": {
             "items": {
-              "$ref": "#/components/schemas/EventOut"
+              "$ref": "#/components/schemas/EventResponse"
             },
             "type": "array",
             "title": "Events"
@@ -2117,18 +2152,18 @@
           "events",
           "is_events_cut"
         ],
-        "title": "ReportOut"
+        "title": "ReportResponse"
       },
-      "Role": {
+      "RoleType": {
         "type": "string",
         "enum": [
           "admin",
           "user",
           "observer"
         ],
-        "title": "Role"
+        "title": "RoleType"
       },
-      "RunOut": {
+      "RunResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -2275,7 +2310,7 @@
           "started_at",
           "ended_at"
         ],
-        "title": "RunOut",
+        "title": "RunResponse",
         "description": "One backtest in the list: status, progress of the job while it runs, and the result when finished."
       },
       "RunStatus": {
@@ -2289,7 +2324,53 @@
         ],
         "title": "RunStatus"
       },
-      "StrategyIn": {
+      "StrategyReportResponse": {
+        "properties": {
+          "run_strategy_id": {
+            "type": "integer",
+            "title": "Run Strategy Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/Timeframe"
+          },
+          "market_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Market Ids"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/MetricsResponse"
+          },
+          "first_cycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Cycle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_strategy_id",
+          "strategy",
+          "timeframe",
+          "market_ids",
+          "metrics",
+          "first_cycle"
+        ],
+        "title": "StrategyReportResponse"
+      },
+      "StrategyRequest": {
         "properties": {
           "strategy": {
             "type": "string",
@@ -2379,54 +2460,8 @@
           "leverage",
           "market_ids"
         ],
-        "title": "StrategyIn",
+        "title": "StrategyRequest",
         "description": "One strategy of the launch form. Fractions, not percentages: 0.01 = 1%."
-      },
-      "StrategyReportOut": {
-        "properties": {
-          "run_strategy_id": {
-            "type": "integer",
-            "title": "Run Strategy Id"
-          },
-          "strategy": {
-            "type": "string",
-            "title": "Strategy"
-          },
-          "timeframe": {
-            "$ref": "#/components/schemas/Timeframe"
-          },
-          "market_ids": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Market Ids"
-          },
-          "metrics": {
-            "$ref": "#/components/schemas/MetricsOut"
-          },
-          "first_cycle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "First Cycle"
-          }
-        },
-        "type": "object",
-        "required": [
-          "run_strategy_id",
-          "strategy",
-          "timeframe",
-          "market_ids",
-          "metrics",
-          "first_cycle"
-        ],
-        "title": "StrategyReportOut"
       },
       "SuspiciousDetails": {
         "properties": {
@@ -2487,7 +2522,7 @@
         ],
         "title": "Timeframe"
       },
-      "TradeOut": {
+      "TradeResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -2501,8 +2536,8 @@
             "type": "integer",
             "title": "Market Id"
           },
-          "side": {
-            "$ref": "#/components/schemas/PositionSide"
+          "direction": {
+            "$ref": "#/components/schemas/DirectionType"
           },
           "quantity": {
             "type": "string",
@@ -2538,7 +2573,7 @@
           "close_reason": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CloseReason"
+                "$ref": "#/components/schemas/CloseReasonType"
               },
               {
                 "type": "null"
@@ -2591,7 +2626,7 @@
           "id",
           "run_strategy_id",
           "market_id",
-          "side",
+          "direction",
           "quantity",
           "leverage",
           "entry_price",
@@ -2606,9 +2641,9 @@
           "slippage",
           "net_pnl"
         ],
-        "title": "TradeOut"
+        "title": "TradeResponse"
       },
-      "UserOut": {
+      "UserResponse": {
         "properties": {
           "id": {
             "type": "integer",
@@ -2619,7 +2654,7 @@
             "title": "Email"
           },
           "role": {
-            "$ref": "#/components/schemas/Role"
+            "$ref": "#/components/schemas/RoleType"
           }
         },
         "type": "object",
@@ -2628,7 +2663,7 @@
           "email",
           "role"
         ],
-        "title": "UserOut",
+        "title": "UserResponse",
         "description": "A user as the frontend sees it: never the password hash."
       },
       "ValidationError": {

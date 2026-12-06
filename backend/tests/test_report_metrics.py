@@ -1,14 +1,16 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from app.modules.backtest.services.report_metrics import EquityPoint, buy_and_hold, drawdown_of, equity_line, metrics
-from app.modules.engine_runs.repositories.models.tables import EnginePosition, PositionStatus
+from app.engine.enums import PositionStatus
+from app.modules.backtest.services.helpers.report_metrics import buy_and_hold, drawdown_of, equity_line, metrics
+from app.modules.backtest.services.models.report_models import EquityValue
+from app.modules.engine_runs.repositories.models.tables import EnginePosition
 
 T0 = datetime(2025, 1, 1, tzinfo=UTC)
 
 
-def _line(*values: int) -> list[EquityPoint]:
-    return [EquityPoint(T0 + timedelta(hours=i), Decimal(value)) for i, value in enumerate(values)]
+def _line(*values: int) -> list[EquityValue]:
+    return [EquityValue(T0 + timedelta(hours=i), Decimal(value)) for i, value in enumerate(values)]
 
 
 def _position(net: str, status: PositionStatus = PositionStatus.CLOSED) -> EnginePosition:

@@ -3,8 +3,9 @@
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 
+from app.core.enums import MarketType
 from app.core.errors import DomainError, NotFoundError
-from app.core.types import MarketRef, MarketType
+from app.core.types import MarketRef
 from app.db.repository import Repository
 from app.modules.market.repositories.models.query_results import MarketSummary
 from app.modules.market.repositories.models.tables import Market
@@ -13,8 +14,10 @@ from app.modules.market.repositories.models.tables import Market
 # over the candles hypertable reads clearer than its SQLAlchemy translation.
 _SUMMARY = text("""
     SELECT m.id, m.source, m.market_type, m.symbol, c.first_time, c.last_time, coalesce(c.candles, 0) AS candles,
-           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind = 'gap' AND a.status = 'to_review') AS gaps,
-           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.kind <> 'gap' AND a.status = 'to_review') AS suspicious,
+           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.anomaly_type = 'gap'
+                AND a.status = 'to_review') AS gaps,
+           (SELECT count(*) FROM data_anomalies a WHERE a.market_id = m.id AND a.anomaly_type <> 'gap'
+                AND a.status = 'to_review') AS suspicious,
            m.locked_until
     FROM markets m
     LEFT JOIN LATERAL (SELECT min(open_time) AS first_time, max(open_time) AS last_time, count(*) AS candles

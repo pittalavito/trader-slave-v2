@@ -13,6 +13,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import NewType
 
+from app.core.enums import MarketType
 from app.core.errors import DomainError, ValidationError
 
 # One id type per entity: for mypy a UserId is not a PortfolioId.
@@ -91,13 +92,6 @@ class Symbol:
 
     def __str__(self) -> str:
         return f"{self.base}/{self.quote}"
-
-
-class MarketType(StrEnum):
-    """Spot: the real coin is bought and sold. Perpetual: futures with leverage, long and short, with funding."""
-
-    SPOT = "spot"
-    PERPETUAL = "perpetual"
 
 
 @dataclass(frozen=True, slots=True)

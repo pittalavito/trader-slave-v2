@@ -6,33 +6,15 @@
   other, so the first to send its entry takes the place; in the same minute, the order they were added in.
 """
 
-from abc import ABC, abstractmethod
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 
-from app.engine.contract.decisions import Entry
-from app.engine.contract.layers import Blocked, RiskLayer, StrategyState
-from app.engine.risk.limits import PortfolioLimits, StrategyLimits
+from app.engine.interfaces import RiskLayer
+from app.engine.models.decisions import Blocked, Entry, StrategyState
+from app.engine.risk.interfaces import PortfolioDay
+from app.engine.risk.models.risk_models import PortfolioLimits, StrategyLimits
 
 PORTFOLIO = None  # key of the whole portfolio in the brake calendar
-
-
-class PortfolioDay(ABC):
-    """What the brakes read from the portfolio. run_strategy_id None means the whole portfolio."""
-
-    @abstractmethod
-    async def now(self) -> datetime: ...
-
-    @abstractmethod
-    async def day_start_equity(self, run_strategy_id: int | None) -> Decimal:
-        """Equity at the last midnight UTC (or at the start, on the first day)."""
-
-    @abstractmethod
-    async def current_equity(self, run_strategy_id: int | None) -> Decimal: ...
-
-    @abstractmethod
-    async def used_slots(self) -> int:
-        """Open positions plus entry orders still waiting, in the whole portfolio."""
 
 
 class Brakes(RiskLayer):

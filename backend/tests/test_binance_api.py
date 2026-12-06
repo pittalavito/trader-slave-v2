@@ -5,11 +5,12 @@ from typing import Any
 import ccxt.async_support as ccxt
 import pytest
 
-from app.clients.base import HistoricalDataSource
 from app.clients.binance.api import BinanceApi
+from app.clients.interfaces import HistoricalDataSource
+from app.core.enums import MarketType
 from app.core.errors import ExternalServiceError
-from app.core.types import MarketType, Symbol
-from app.engine.contract.models import Funding
+from app.core.types import Symbol
+from app.engine.models.market import Funding
 
 BTC = Symbol("BTC", "USDT")
 START = datetime(2026, 11, 1, tzinfo=UTC)

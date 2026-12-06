@@ -6,12 +6,12 @@ from httpx import AsyncClient
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
+from app.core.enums import MarketType, RoleType
 from app.core.queue import Progress, StopRequested
-from app.core.security import Role
-from app.core.types import MarketType, Symbol
-from app.modules.market.services.import_run_service import MarketImportRunner
-from app.modules.market.services.import_service import MarketImporter
-from app.modules.market.services.import_setup import quality_checker
+from app.core.types import Symbol
+from app.modules.market.services.helpers.import_setup import quality_service
+from app.modules.market.services.import_run_service import ImportRunService
+from app.modules.market.services.import_service import ImportService
 from app.modules.users.services.user_service import UserService
 from tests.test_market_import import FakeSource
 
@@ -33,10 +33,10 @@ class RecordingControl:
             raise StopRequested
 
 
-def _runner(container: Container, clock: SimulatedClock) -> MarketImportRunner:
+def _runner(container: Container, clock: SimulatedClock) -> ImportRunService:
     clock.set(NOW)
-    importer = MarketImporter(container.session_factory, FakeSource(), FakeSource(), clock)
-    return MarketImportRunner(importer, quality_checker(container), clock)
+    importer = ImportService(container.session_factory, FakeSource(), FakeSource(), clock)
+    return ImportRunService(importer, quality_service(container), clock)
 
 
 async def test_run_reports_each_month_and_the_final_totals(container: Container, clock: SimulatedClock) -> None:
@@ -63,7 +63,7 @@ async def test_run_stops_after_the_month_in_progress(container: Container, clock
     assert [report.label for report in control.reports] == ["BTC/USDT spot 2026-01", "BTC/USDT spot 2026-02"]
 
 
-async def _login_as(container: Container, client: AsyncClient, role: Role) -> None:
+async def _login_as(container: Container, client: AsyncClient, role: RoleType) -> None:
     email = f"{role.value}@example.com"
     await UserService(container.session_factory, container.passwords).create(email, PASSWORD, role)
     response = await client.post("/auth/login", json={"email": email, "password": PASSWORD})
@@ -74,7 +74,7 @@ IMPORT = {"coins": ["SOL", "BTC"], "market_types": ["spot", "perpetual"], "since
 
 
 async def test_admin_queues_lists_and_stops_an_import(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     created = await client.post("/market/imports", json=IMPORT)
     assert created.status_code == 201
@@ -90,7 +90,7 @@ async def test_admin_queues_lists_and_stops_an_import(container: Container, clie
 
 
 async def test_import_request_is_checked(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     assert (await client.post("/market/imports", json={**IMPORT, "coins": []})).status_code == 422
     assert (await client.post("/market/imports", json={**IMPORT, "coins": ["DOGE"]})).status_code == 422
@@ -100,7 +100,7 @@ async def test_import_request_is_checked(container: Container, client: AsyncClie
 
 
 async def test_only_admins_see_market_data(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.OBSERVER)
+    await _login_as(container, client, RoleType.OBSERVER)
 
     assert (await client.get("/market/summary")).status_code == 403
     assert (await client.post("/market/imports", json=IMPORT)).status_code == 403
@@ -108,7 +108,7 @@ async def test_only_admins_see_market_data(container: Container, client: AsyncCl
 
 async def test_summary_lists_the_stored_markets(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
     await _runner(container, clock).run([(BTC, MarketType.PERPETUAL)], date(2026, 1, 1), RecordingControl())
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     summary = (await client.get("/market/summary")).json()
 

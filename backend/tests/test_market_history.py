@@ -7,10 +7,10 @@ from sqlalchemy import select
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.security import Role
-from app.core.types import MarketType, Symbol
+from app.core.enums import MarketType, RoleType
+from app.core.types import Symbol
 from app.modules.market.repositories.models.tables import CandleRecord, Market
-from app.modules.market.services.import_service import MarketImporter
+from app.modules.market.services.import_service import ImportService
 from tests.test_market_import import FakeSource
 from tests.test_market_import_run import IMPORT, RecordingControl, _login_as, _runner
 
@@ -46,13 +46,13 @@ async def _lock(container: Container, market_id: int, until: datetime) -> None:
 
 async def test_import_never_writes_inside_the_locked_history(container: Container, clock: SimulatedClock) -> None:
     clock.set(datetime(2026, 3, 10, tzinfo=UTC))
-    await MarketImporter(container.session_factory, FakeSource(), FakeSource(), clock).import_history(BTC, MarketType.SPOT, JAN, FEB)
+    await ImportService(container.session_factory, FakeSource(), FakeSource(), clock).import_history(BTC, MarketType.SPOT, JAN, FEB)
     market_id = await _only_market_id(container)
     after_jan_candle = datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
     await _lock(container, market_id, after_jan_candle)
     archive = FakeSource(close="200")
 
-    await MarketImporter(container.session_factory, archive, FakeSource(), clock).import_history(
+    await ImportService(container.session_factory, archive, FakeSource(), clock).import_history(
         BTC, MarketType.SPOT, datetime(2025, 12, 1, tzinfo=UTC), FEB
     )
 
@@ -64,7 +64,7 @@ async def test_import_never_writes_inside_the_locked_history(container: Containe
 
 async def test_lock_needs_every_anomaly_decided(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
     market_id = await _import_btc_spot(container, clock)
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     refused = await client.post(f"/market/{market_id}/lock")
     assert refused.json()["error"]["code"] == "anomalies_to_review"
@@ -79,7 +79,7 @@ async def test_lock_needs_every_anomaly_decided(container: Container, client: As
 async def test_locked_market_is_only_updated(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
     market_id = await _import_btc_spot(container, clock)
     await _lock(container, market_id, datetime(2026, 3, 1, 0, 1, tzinfo=UTC))
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     refused = (await client.post("/market/imports", json=BTC_SPOT)).json()
     assert (refused["error"]["code"], refused["error"]["details"]) == ("market_locked", {"markets": ["BTC/USDT spot"]})
@@ -92,14 +92,14 @@ async def test_locked_market_is_only_updated(container: Container, client: Async
 async def test_unlock_allows_imports_again(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
     market_id = await _import_btc_spot(container, clock)
     await _lock(container, market_id, MAR)
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     assert (await client.post(f"/market/{market_id}/unlock")).json() == {"market_id": market_id, "locked_until": None}
     assert (await client.post("/market/imports", json=BTC_SPOT)).status_code == 201
 
 
 async def test_queue_takes_one_import_waiting_and_no_duplicates(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
 
     assert (await client.post("/market/imports", json=IMPORT)).status_code == 201
     duplicate = await client.post("/market/imports", json=IMPORT)
@@ -111,7 +111,7 @@ async def test_queue_takes_one_import_waiting_and_no_duplicates(container: Conta
 
 async def test_no_lock_while_an_import_is_active(container: Container, client: AsyncClient, clock: SimulatedClock) -> None:
     market_id = await _import_btc_spot(container, clock)
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     await _keep_all_anomalies(client, market_id)
     await client.post("/market/imports", json=IMPORT)
 
@@ -122,7 +122,7 @@ async def test_anomaly_inside_the_locked_history_cannot_be_decided(
     container: Container, client: AsyncClient, clock: SimulatedClock
 ) -> None:
     market_id = await _import_btc_spot(container, clock)
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     [first_gap, *_] = (await client.get(f"/market/{market_id}/anomalies")).json()["items"]
     await _lock(container, market_id, MAR)
 

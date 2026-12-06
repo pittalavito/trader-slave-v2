@@ -46,7 +46,7 @@ const trade: Trade = {
   id: 21,
   run_strategy_id: 5,
   market_id: 7,
-  side: "long",
+  direction: "long",
   quantity: "20.9",
   leverage: "2",
   entry_price: "99.72",
@@ -91,7 +91,7 @@ const report: Report = {
     {
       id: 1,
       time: "2025-03-12T10:05:00Z",
-      kind: "signal",
+      event_type: "signal",
       run_strategy_id: 5,
       market_id: 7,
       position_id: 21,

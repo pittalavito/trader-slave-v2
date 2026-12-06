@@ -4,26 +4,16 @@ Isolated margin: opening moves margin and fee out of the strategy cash; closing 
 plus the price result minus the fee; a liquidation keeps the margin. Funding moves cash while open.
 """
 
-from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.contract.events import EngineEventRecord, EventKind
-from app.engine.contract.layers import EventLog, SizedEntry
-from app.engine.contract.models import Side
+from app.engine.enums import CloseReasonType, DirectionType, EventType
+from app.engine.execution.simulated.models.book_models import ClosedTrade, Fill, MarketSetup, SimPosition, StrategyAccount
 from app.engine.execution.simulated.prices import funding_payment, price_pnl
-from app.engine.execution.simulated.records import ClosedTrade, CloseReason, MarketSetup, SimPosition, StrategyAccount
+from app.engine.interfaces import EventLog
+from app.engine.models.decisions import SizedEntry
+from app.engine.models.events import EngineEventRecord
 from app.engine.risk.margin import liquidation_price
-
-
-@dataclass(frozen=True, slots=True)
-class Fill:
-    """Where an order was filled: price after slippage, fee rate, slippage per unit and time."""
-
-    price: Decimal
-    fee_rate: Decimal
-    slippage_per_unit: Decimal
-    time: datetime
 
 
 class Ledger:
@@ -56,7 +46,7 @@ class Ledger:
     async def open(self, run_strategy_id: int, sized: SizedEntry, fill: Fill) -> None:
         entry = sized.entry
         market = self.markets[entry.market_id]
-        if entry.side == Side.SHORT and not market.is_perpetual:
+        if entry.direction == DirectionType.SHORT and not market.is_perpetual:
             await self._error(run_strategy_id, fill.time, "Short entries need a perpetual market", entry.market_id)
             return
         leverage = sized.leverage if market.is_perpetual else Decimal(1)
@@ -71,11 +61,11 @@ class Ledger:
         position.fees, position.slippage = fee, fill.slippage_per_unit * sized.quantity
         self.positions[position.position_id] = position
         details = {"price": str(fill.price), "quantity": str(sized.quantity), "leverage": str(leverage), "fee": str(fee)}
-        await self._record(position, fill.time, EngineEventRecord(EventKind.ORDER_FILLED, entry.reason, details=details))
+        await self._record(position, fill.time, EngineEventRecord(EventType.ORDER_FILLED, entry.reason, details=details))
 
-    async def close(self, position: SimPosition, fill: Fill, reason: CloseReason, *, is_ambiguous: bool = False) -> None:
+    async def close(self, position: SimPosition, fill: Fill, reason: CloseReasonType, *, is_ambiguous: bool = False) -> None:
         fee = position.quantity * fill.price * fill.fee_rate
-        gross = price_pnl(position.side, position.quantity, position.entry_price, fill.price)
+        gross = price_pnl(position.direction, position.quantity, position.entry_price, fill.price)
         self.accounts[position.run_strategy_id].cash += position.margin + gross - fee
         position.fees += fee
         position.slippage += fill.slippage_per_unit * position.quantity
@@ -89,9 +79,9 @@ class Ledger:
         fee = position.quantity * price * taker_fee
         self.accounts[position.run_strategy_id].cash -= fee
         position.fees += fee
-        await self._record(position, time, EngineEventRecord(EventKind.LIQUIDATION, "Price beyond the liquidation price"))
+        await self._record(position, time, EngineEventRecord(EventType.LIQUIDATION, "Price beyond the liquidation price"))
         await self._finish(
-            position, ClosedTrade(position, price, time, CloseReason.LIQUIDATION, -position.margin - position.fees - position.funding)
+            position, ClosedTrade(position, price, time, CloseReasonType.LIQUIDATION, -position.margin - position.fees - position.funding)
         )
 
     async def apply_funding(self, market_id: int, rate: Decimal, time: datetime) -> None:
@@ -99,7 +89,7 @@ class Ledger:
             return
         for position in self.on_market(market_id):
             notional = position.quantity * self.last_prices.get(market_id, position.entry_price)
-            payment = funding_payment(position.side, notional, rate)
+            payment = funding_payment(position.direction, notional, rate)
             position.funding += payment
             self.accounts[position.run_strategy_id].cash -= payment
 
@@ -112,12 +102,12 @@ class Ledger:
             position_id=position_id,
             run_strategy_id=run_strategy_id,
             market_id=entry.market_id,
-            side=entry.side,
+            direction=entry.direction,
             quantity=sized.quantity,
             entry_price=fill.price,
             leverage=leverage,
             margin=margin,
-            liquidation_price=liquidation_price(entry.side, fill.price, leverage) if is_perpetual else None,
+            liquidation_price=liquidation_price(entry.direction, fill.price, leverage) if is_perpetual else None,
             stop_price=entry.stop_price,
             entry_reason=entry.reason,
             opened_at=fill.time,
@@ -127,18 +117,18 @@ class Ledger:
 
     def _unrealized(self, position: SimPosition) -> Decimal:
         price = self.last_prices.get(position.market_id, position.entry_price)
-        return price_pnl(position.side, position.quantity, position.entry_price, price)
+        return price_pnl(position.direction, position.quantity, position.entry_price, price)
 
     async def _finish(self, position: SimPosition, trade: ClosedTrade) -> None:
         del self.positions[position.position_id]
         self.accounts[position.run_strategy_id].closed.append(trade)
         details = {"exit_price": str(trade.exit_price), "net_pnl": str(trade.net_pnl)}
-        event = EngineEventRecord(EventKind.POSITION_CLOSED, trade.close_reason.value, details=details)
+        event = EngineEventRecord(EventType.POSITION_CLOSED, trade.close_reason.value, details=details)
         await self._record(position, trade.closed_at, event)
 
     async def _record(self, position: SimPosition, time: datetime, event: EngineEventRecord) -> None:
-        located = EngineEventRecord(event.kind, event.reason, position.market_id, position.position_id, event.details)
+        located = EngineEventRecord(event.event_type, event.reason, position.market_id, position.position_id, event.details)
         await self._events.record(position.run_strategy_id, time, located)
 
     async def _error(self, run_strategy_id: int, time: datetime, reason: str, market_id: int) -> None:
-        await self._events.record(run_strategy_id, time, EngineEventRecord(EventKind.ERROR, reason, market_id))
+        await self._events.record(run_strategy_id, time, EngineEventRecord(EventType.ERROR, reason, market_id))

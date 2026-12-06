@@ -16,16 +16,16 @@ from datetime import date
 
 from app.core.config import get_settings
 from app.core.container import Container, build_container
+from app.core.enums import MarketType, RoleType
 from app.core.errors import AppError
 from app.core.observability import configure_observability
 from app.core.queue import Progress
 from app.core.runtime import run_async
-from app.core.security import Role
-from app.core.types import MarketType, Symbol
-from app.modules.market.repositories.models.tables import AnomalyStatus
-from app.modules.market.schemas import CANDLES_WRITTEN
-from app.modules.market.services.import_setup import open_import_runner, quality_checker
-from app.modules.market.services.reader_service import MarketDataReader
+from app.core.types import Symbol
+from app.modules.market.enums import AnomalyStatus
+from app.modules.market.services.helpers.import_setup import open_import_run_service, quality_service
+from app.modules.market.services.models.import_run_models import CANDLES_WRITTEN
+from app.modules.market.services.reader_service import ReaderService
 from app.modules.users.services.user_service import UserService
 
 DEFAULT_SYMBOLS = ["SOL/USDT", "BTC/USDT", "ETH/USDT"]
@@ -47,7 +47,7 @@ async def _create_user(args: argparse.Namespace, container: Container) -> None:
     password = getpass.getpass("Password: ")
     if getpass.getpass("Repeat password: ") != password:
         raise SystemExit("Error: the two passwords are different")
-    user = await UserService(container.session_factory, container.passwords).create(args.email, password, Role(args.role))
+    user = await UserService(container.session_factory, container.passwords).create(args.email, password, RoleType(args.role))
     print(f"User #{user.id} {user.email} created with role {user.role.value}")
 
 
@@ -55,7 +55,7 @@ async def _import(args: argparse.Namespace, container: Container) -> None:
     market_types = [MarketType(args.type)] if args.type else list(MarketType)
     symbols = [Symbol.parse(value) for value in args.symbol or DEFAULT_SYMBOLS]
     markets = [(symbol, market_type) for symbol in symbols for market_type in market_types]
-    async with open_import_runner(container) as runner:
+    async with open_import_run_service(container) as runner:
         totals = await runner.run(markets, date.fromisoformat(args.since), ConsoleControl())
     print(f"Done: {totals.candles_written} candles written, {totals.anomalies_found} new anomalies")
 
@@ -72,7 +72,7 @@ class ConsoleControl:
 
 
 async def _summary(_: argparse.Namespace, container: Container) -> None:
-    for summary in await MarketDataReader(container.session_factory).summary():
+    for summary in await ReaderService(container.session_factory).summary():
         has_data = summary.first_time is not None and summary.last_time is not None
         period = f"{summary.first_time:%Y-%m-%d} -> {summary.last_time:%Y-%m-%d %H:%M}" if has_data else "no data"
         print(
@@ -82,13 +82,13 @@ async def _summary(_: argparse.Namespace, container: Container) -> None:
 
 
 async def _anomalies(args: argparse.Namespace, container: Container) -> None:
-    for anomaly in await quality_checker(container).list_anomalies(AnomalyStatus(args.status), args.limit):
+    for anomaly in await quality_service(container).list_anomalies(AnomalyStatus(args.status), args.limit):
         period = f"{anomaly.start_time:%Y-%m-%d %H:%M} -> {anomaly.end_time:%H:%M}"
-        print(f"#{anomaly.id} market {anomaly.market_id} {anomaly.kind.value} {period} {anomaly.details}")
+        print(f"#{anomaly.id} market {anomaly.market_id} {anomaly.anomaly_type.value} {period} {anomaly.details}")
 
 
 async def _decide(args: argparse.Namespace, container: Container) -> None:
-    await quality_checker(container).decide(args.anomaly_id, AnomalyStatus(args.status), args.note)
+    await quality_service(container).decide(args.anomaly_id, AnomalyStatus(args.status), args.note)
     print(f"Anomaly #{args.anomaly_id}: {args.status}")
 
 
@@ -106,7 +106,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     commands = parser.add_subparsers(dest="command", required=True)
     create_user = commands.add_parser("create-user", help="create a user; the password is asked on screen")
     create_user.add_argument("--email", required=True)
-    create_user.add_argument("--role", required=True, choices=[role.value for role in Role])
+    create_user.add_argument("--role", required=True, choices=[role.value for role in RoleType])
     imp = commands.add_parser("import", help="download history from Binance, then run the quality checks")
     imp.add_argument("--since", required=True, help="start date, e.g. 2021-12-01 (UTC)")
     imp.add_argument("--symbol", action="append", help="e.g. BTC/USDT, repeatable; default SOL, BTC, ETH")

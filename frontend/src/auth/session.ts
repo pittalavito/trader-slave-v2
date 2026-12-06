@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { ApiError, api, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 
-export type User = components["schemas"]["UserOut"];
+export type User = components["schemas"]["UserResponse"];
 
 /** The logged-in user, or null when there is no valid session. The token itself lives in an httpOnly cookie. */
 export const meQuery = queryOptions({

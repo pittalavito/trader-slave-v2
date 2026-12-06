@@ -12,15 +12,17 @@ saved here: the result is handed back and saved only if the run ends well.
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 
-from app.core.queue import Progress, RunControl
 from app.core.types import Period, Timeframe
-from app.engine.contract.models import Candle, Funding
-from app.engine.cycle import CycleLayers, StrategyCycle
+from app.engine.cycle import StrategyCycle
 from app.engine.execution.simulated.book import SimulatedBook
 from app.engine.market_data.backtest import BacktestMarketData
 from app.engine.market_data.series import MINUTE, is_bucket_close
+from app.engine.models.cycle_models import CycleLayers
+from app.engine.models.market import Candle, Funding
 from app.engine.modes.backtest.gaps import GapTracker
-from app.engine.modes.backtest.plan import BacktestPlan, BacktestResult, BacktestStrategy, CandleHistory, MemoryLog
+from app.engine.modes.backtest.interfaces import CandleHistory, RunWatcher
+from app.engine.modes.backtest.memory_log import MemoryLog
+from app.engine.modes.backtest.models.backtest_models import BacktestPlan, BacktestProgress, BacktestResult, BacktestStrategy
 from app.engine.risk.brakes import Brakes
 from app.engine.risk.sizing import RiskSizing
 
@@ -28,10 +30,10 @@ DAY = timedelta(days=1)
 
 
 class BacktestRunner:
-    def __init__(self, plan: BacktestPlan, history: CandleHistory, control: RunControl) -> None:
+    def __init__(self, plan: BacktestPlan, history: CandleHistory, watcher: RunWatcher) -> None:
         self._plan = plan
         self._history = history
-        self._control = control
+        self._watcher = watcher
         self._log = MemoryLog()
         capitals = {s.setup.run_strategy_id: s.capital for s in plan.strategies}
         self._book = SimulatedBook({m: market.setup for m, market in plan.markets.items()}, capitals, self._log, plan.period.start)
@@ -42,12 +44,12 @@ class BacktestRunner:
         self._closed_count = 0
 
     async def run(self) -> BacktestResult:
-        """Raises StopRequested when stopped, DomainError on a gap over 24 hours; a strategy error goes up as it is."""
+        """Lets the watcher's stop signal go up when stopped, DomainError on a gap over 24 hours; a strategy error goes up as it is."""
         await self._load_warmup()
         days = list(_days(self._plan.period))
         for number, day in enumerate(days):
-            await self._control.check_stop()
-            await self._control.report_progress(Progress(number, len(days), f"{day.start:%Y-%m-%d}", {"trades": self._closed_count}))
+            await self._watcher.check_stop()
+            await self._watcher.report_progress(BacktestProgress(number, len(days), f"{day.start:%Y-%m-%d}", self._closed_count))
             await self._run_day(day)
         self._gaps.finish(self._plan.period.end)
         await self._book.close_all()

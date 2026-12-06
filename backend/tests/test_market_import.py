@@ -5,11 +5,13 @@ from sqlalchemy import func, select
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.types import MarketType, Symbol
-from app.engine.contract.models import Candle, Funding
+from app.core.enums import MarketType
+from app.core.types import Symbol
+from app.engine.models.market import Candle, Funding
+from app.modules.market.enums import AnomalyType
 from app.modules.market.repositories.candle_repository import CandleRepository
-from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, DataAnomaly, FundingRate
-from app.modules.market.services.import_service import MarketImporter
+from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly, FundingRate
+from app.modules.market.services.import_service import ImportService
 
 BTC = Symbol("BTC", "USDT")
 JAN = datetime(2026, 1, 1, tzinfo=UTC)
@@ -34,10 +36,10 @@ class FakeSource:
         return [] if self.empty else [Funding(symbol, start, Decimal("0.0001"))]
 
 
-def _importer(container: Container, archive: FakeSource, api: FakeSource) -> MarketImporter:
+def _importer(container: Container, archive: FakeSource, api: FakeSource) -> ImportService:
     assert isinstance(container.clock, SimulatedClock)
     container.clock.set(NOW)
-    return MarketImporter(container.session_factory, archive, api, container.clock)
+    return ImportService(container.session_factory, archive, api, container.clock)
 
 
 async def _count(container: Container, model: type[CandleRecord] | type[FundingRate] | type[DataAnomaly]) -> int:
@@ -101,7 +103,7 @@ async def test_changed_candle_is_overwritten_and_recorded(container: Container) 
         anomaly = await session.scalar(select(DataAnomaly))
         candle = await session.scalar(select(CandleRecord))
     assert anomaly is not None and candle is not None
-    assert anomaly.kind == AnomalyKind.CORRECTED
+    assert anomaly.anomaly_type == AnomalyType.CORRECTED
     assert anomaly.details["old"]["close"] == "100.5"  # the equal re-import did not rewrite the stored candle
     assert anomaly.details["new"]["close"] == "105"
     assert candle.close == Decimal(105)

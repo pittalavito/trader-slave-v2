@@ -402,27 +402,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AnomalyDecisionIn */
-        AnomalyDecisionIn: {
+        /** AnomalyDecisionRequest */
+        AnomalyDecisionRequest: {
             /**
              * Note
              * @default
              */
             note: string;
         };
+        /** AnomalyPageResponse */
+        AnomalyPageResponse: {
+            /** Items */
+            items: components["schemas"]["AnomalyResponse"][];
+            /** Total */
+            total: number;
+        };
         /**
-         * AnomalyKind
-         * @enum {string}
-         */
-        AnomalyKind: "gap" | "suspicious" | "corrected";
-        /**
-         * AnomalyOut
+         * AnomalyResponse
          * @description One anomaly to review: a gap (start-end both missing) or an odd candle (start = end).
          */
-        AnomalyOut: {
+        AnomalyResponse: {
             /** Id */
             id: number;
-            kind: components["schemas"]["AnomalyKind"];
+            anomaly_type: components["schemas"]["AnomalyType"];
             status: components["schemas"]["AnomalyStatus"];
             /**
              * Start Time
@@ -439,23 +441,21 @@ export interface components {
             /** Note */
             note: string | null;
         };
-        /** AnomalyPageOut */
-        AnomalyPageOut: {
-            /** Items */
-            items: components["schemas"]["AnomalyOut"][];
-            /** Total */
-            total: number;
-        };
         /**
          * AnomalyStatus
          * @enum {string}
          */
         AnomalyStatus: "to_review" | "filled" | "kept";
         /**
-         * BacktestIn
+         * AnomalyType
+         * @enum {string}
+         */
+        AnomalyType: "gap" | "suspicious" | "corrected";
+        /**
+         * BacktestRequest
          * @description The launch form: period (UTC days, end included), capital, costs and the portfolio brakes.
          */
-        BacktestIn: {
+        BacktestRequest: {
             /** Name */
             name: string;
             /**
@@ -484,13 +484,13 @@ export interface components {
             /** Max Open Positions */
             max_open_positions?: number | null;
             /** Strategies */
-            strategies: components["schemas"]["StrategyIn"][];
+            strategies: components["schemas"]["StrategyRequest"][];
         };
         /**
-         * CandleOut
+         * CandleResponse
          * @description One candle of the chart. Prices travel as text, so the exact Decimal value is kept.
          */
-        CandleOut: {
+        CandleResponse: {
             /**
              * Open Time
              * Format: date-time
@@ -510,17 +510,17 @@ export interface components {
             approximated: boolean;
         };
         /**
-         * CloseReason
+         * CloseReasonType
          * @enum {string}
          */
-        CloseReason: "signal" | "stop" | "liquidation" | "emergency" | "end_of_run";
+        CloseReasonType: "signal" | "stop" | "liquidation" | "emergency" | "end_of_run";
         /** CorrectedDetails */
         CorrectedDetails: {
             old: components["schemas"]["PriceTexts"];
             new: components["schemas"]["PriceTexts"];
         };
-        /** CostProfileOut */
-        CostProfileOut: {
+        /** CostProfileResponse */
+        CostProfileResponse: {
             /** Id */
             id: number;
             /** Name */
@@ -539,8 +539,8 @@ export interface components {
             /** Note */
             note: string | null;
         };
-        /** CostsOut */
-        CostsOut: {
+        /** CostsResponse */
+        CostsResponse: {
             /** Fees */
             fees: string;
             /** Funding */
@@ -548,8 +548,14 @@ export interface components {
             /** Slippage */
             slippage: string;
         };
-        /** EquityPointOut */
-        EquityPointOut: {
+        /**
+         * DirectionType
+         * @description Direction of a position: it gains when the price goes up (long) or down (short).
+         * @enum {string}
+         */
+        DirectionType: "long" | "short";
+        /** EquityPointResponse */
+        EquityPointResponse: {
             /**
              * Time
              * Format: date-time
@@ -562,13 +568,8 @@ export interface components {
             /** Drawdown */
             drawdown: string;
         };
-        /**
-         * EventKind
-         * @enum {string}
-         */
-        EventKind: "signal" | "entry_blocked" | "order_sent" | "order_filled" | "order_expired" | "order_to_market" | "stop_hit" | "stop_moved" | "position_closed" | "liquidation" | "brake_triggered" | "error";
-        /** EventOut */
-        EventOut: {
+        /** EventResponse */
+        EventResponse: {
             /** Id */
             id: number;
             /**
@@ -576,7 +577,7 @@ export interface components {
              * Format: date-time
              */
             time: string;
-            kind: components["schemas"]["EventKind"];
+            event_type: components["schemas"]["EventType"];
             /** Run Strategy Id */
             run_strategy_id: number | null;
             /** Market Id */
@@ -590,8 +591,14 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** FundingOut */
-        FundingOut: {
+        /**
+         * EventType
+         * @description Facts written in the run log.
+         * @enum {string}
+         */
+        EventType: "signal" | "entry_blocked" | "order_sent" | "order_filled" | "order_expired" | "order_to_market" | "stop_hit" | "stop_moved" | "position_closed" | "liquidation" | "brake_triggered" | "error";
+        /** FundingResponse */
+        FundingResponse: {
             /**
              * Time
              * Format: date-time
@@ -611,19 +618,19 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
-         * ImportCoin
+         * ImportCoinType
          * @enum {string}
          */
-        ImportCoin: "SOL" | "BTC" | "ETH";
+        ImportCoinType: "SOL" | "BTC" | "ETH";
         /**
-         * ImportJobOut
+         * ImportJobResponse
          * @description One market import as the page sees it: request, status, progress and result.
          */
-        ImportJobOut: {
+        ImportJobResponse: {
             /** Id */
             id: number;
             status: components["schemas"]["QueueStatus"];
-            request: components["schemas"]["MarketImportRequest"];
+            request: components["schemas"]["MarketImportJob"];
             /** Attempts */
             attempts: number;
             /** Is Stop Requested */
@@ -666,12 +673,12 @@ export interface components {
             password: string;
         };
         /**
-         * MarketImportRequest
+         * MarketImportJob
          * @description What to import: coins, spot and/or perpetual, from which day (UTC) up to now.
          */
-        MarketImportRequest: {
+        MarketImportJob: {
             /** Coins */
-            coins: components["schemas"]["ImportCoin"][];
+            coins: components["schemas"]["ImportCoinType"][];
             /** Market Types */
             market_types: components["schemas"]["MarketType"][];
             /**
@@ -680,15 +687,30 @@ export interface components {
              */
             since: string;
         };
-        /** MarketLockOut */
-        MarketLockOut: {
+        /**
+         * MarketImportRequest
+         * @description The import form: the same fields as the job it queues (coins, market types, start day).
+         */
+        MarketImportRequest: {
+            /** Coins */
+            coins: components["schemas"]["ImportCoinType"][];
+            /** Market Types */
+            market_types: components["schemas"]["MarketType"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+        };
+        /** MarketLockResponse */
+        MarketLockResponse: {
             /** Market Id */
             market_id: number;
             /** Locked Until */
             locked_until: string | null;
         };
-        /** MarketNameOut */
-        MarketNameOut: {
+        /** MarketNameResponse */
+        MarketNameResponse: {
             /** Id */
             id: number;
             /** Symbol */
@@ -696,10 +718,10 @@ export interface components {
             market_type: components["schemas"]["MarketType"];
         };
         /**
-         * MarketSummaryOut
+         * MarketSummaryResponse
          * @description What is stored for one market: period, candles and anomalies still waiting for a decision.
          */
-        MarketSummaryOut: {
+        MarketSummaryResponse: {
             /** Market Id */
             market_id: number;
             /** Source */
@@ -727,10 +749,10 @@ export interface components {
          */
         MarketType: "spot" | "perpetual";
         /**
-         * MetricsOut
+         * MetricsResponse
          * @description Numbers of the report, recomputed every time it opens.
          */
-        MetricsOut: {
+        MetricsResponse: {
             /** Final Equity */
             final_equity: string;
             /** Net Pnl */
@@ -757,13 +779,8 @@ export interface components {
             longest_recovery_hours: number | null;
             /** Liquidations */
             liquidations: number;
-            costs: components["schemas"]["CostsOut"];
+            costs: components["schemas"]["CostsResponse"];
         };
-        /**
-         * PositionSide
-         * @enum {string}
-         */
-        PositionSide: "long" | "short";
         /**
          * PriceTexts
          * @description Prices and volume of one candle, as text.
@@ -785,37 +802,37 @@ export interface components {
          * @enum {string}
          */
         QueueStatus: "pending" | "running" | "done" | "failed" | "stopped";
-        /** ReportOut */
-        ReportOut: {
-            run: components["schemas"]["RunOut"];
-            metrics: components["schemas"]["MetricsOut"] | null;
+        /** ReportResponse */
+        ReportResponse: {
+            run: components["schemas"]["RunResponse"];
+            metrics: components["schemas"]["MetricsResponse"] | null;
             /** Strategies */
-            strategies: components["schemas"]["StrategyReportOut"][];
+            strategies: components["schemas"]["StrategyReportResponse"][];
             /** Markets */
-            markets: components["schemas"]["MarketNameOut"][];
+            markets: components["schemas"]["MarketNameResponse"][];
             /** Missing Minutes */
             missing_minutes: {
                 [key: string]: number;
             };
             /** Equity */
-            equity: components["schemas"]["EquityPointOut"][];
+            equity: components["schemas"]["EquityPointResponse"][];
             /** Trades */
-            trades: components["schemas"]["TradeOut"][];
+            trades: components["schemas"]["TradeResponse"][];
             /** Events */
-            events: components["schemas"]["EventOut"][];
+            events: components["schemas"]["EventResponse"][];
             /** Is Events Cut */
             is_events_cut: boolean;
         };
         /**
-         * Role
+         * RoleType
          * @enum {string}
          */
-        Role: "admin" | "user" | "observer";
+        RoleType: "admin" | "user" | "observer";
         /**
-         * RunOut
+         * RunResponse
          * @description One backtest in the list: status, progress of the job while it runs, and the result when finished.
          */
-        RunOut: {
+        RunResponse: {
             /** Id */
             id: number;
             /** Name */
@@ -858,11 +875,24 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "finished" | "failed" | "stopped";
+        /** StrategyReportResponse */
+        StrategyReportResponse: {
+            /** Run Strategy Id */
+            run_strategy_id: number;
+            /** Strategy */
+            strategy: string;
+            timeframe: components["schemas"]["Timeframe"];
+            /** Market Ids */
+            market_ids: number[];
+            metrics: components["schemas"]["MetricsResponse"];
+            /** First Cycle */
+            first_cycle: string | null;
+        };
         /**
-         * StrategyIn
+         * StrategyRequest
          * @description One strategy of the launch form. Fractions, not percentages: 0.01 = 1%.
          */
-        StrategyIn: {
+        StrategyRequest: {
             /** Strategy */
             strategy: string;
             timeframe: components["schemas"]["Timeframe"];
@@ -880,19 +910,6 @@ export interface components {
             };
             /** Market Ids */
             market_ids: number[];
-        };
-        /** StrategyReportOut */
-        StrategyReportOut: {
-            /** Run Strategy Id */
-            run_strategy_id: number;
-            /** Strategy */
-            strategy: string;
-            timeframe: components["schemas"]["Timeframe"];
-            /** Market Ids */
-            market_ids: number[];
-            metrics: components["schemas"]["MetricsOut"];
-            /** First Cycle */
-            first_cycle: string | null;
         };
         /** SuspiciousDetails */
         SuspiciousDetails: {
@@ -914,15 +931,15 @@ export interface components {
          * @enum {string}
          */
         Timeframe: "1m" | "3m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d";
-        /** TradeOut */
-        TradeOut: {
+        /** TradeResponse */
+        TradeResponse: {
             /** Id */
             id: number;
             /** Run Strategy Id */
             run_strategy_id: number;
             /** Market Id */
             market_id: number;
-            side: components["schemas"]["PositionSide"];
+            direction: components["schemas"]["DirectionType"];
             /** Quantity */
             quantity: string;
             /** Leverage */
@@ -935,7 +952,7 @@ export interface components {
             stop_price: string;
             /** Entry Reason */
             entry_reason: string;
-            close_reason: components["schemas"]["CloseReason"] | null;
+            close_reason: components["schemas"]["CloseReasonType"] | null;
             /**
              * Opened At
              * Format: date-time
@@ -953,15 +970,15 @@ export interface components {
             net_pnl: string | null;
         };
         /**
-         * UserOut
+         * UserResponse
          * @description A user as the frontend sees it: never the password hash.
          */
-        UserOut: {
+        UserResponse: {
             /** Id */
             id: number;
             /** Email */
             email: string;
-            role: components["schemas"]["Role"];
+            role: components["schemas"]["RoleType"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1024,7 +1041,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1071,7 +1088,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["UserResponse"];
                 };
             };
         };
@@ -1091,7 +1108,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MarketSummaryOut"][];
+                    "application/json": components["schemas"]["MarketSummaryResponse"][];
                 };
             };
         };
@@ -1111,7 +1128,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportJobOut"][];
+                    "application/json": components["schemas"]["ImportJobResponse"][];
                 };
             };
         };
@@ -1135,7 +1152,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportJobOut"];
+                    "application/json": components["schemas"]["ImportJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1166,7 +1183,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportJobOut"];
+                    "application/json": components["schemas"]["ImportJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1197,7 +1214,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportJobOut"];
+                    "application/json": components["schemas"]["ImportJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1228,7 +1245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MarketLockOut"];
+                    "application/json": components["schemas"]["MarketLockResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1259,7 +1276,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MarketLockOut"];
+                    "application/json": components["schemas"]["MarketLockResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1295,7 +1312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandleOut"][];
+                    "application/json": components["schemas"]["CandleResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -1329,7 +1346,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FundingOut"][];
+                    "application/json": components["schemas"]["FundingResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -1363,7 +1380,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnomalyPageOut"];
+                    "application/json": components["schemas"]["AnomalyPageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1388,7 +1405,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AnomalyDecisionIn"];
+                "application/json": components["schemas"]["AnomalyDecisionRequest"];
             };
         };
         responses: {
@@ -1398,7 +1415,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnomalyOut"];
+                    "application/json": components["schemas"]["AnomalyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1423,7 +1440,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AnomalyDecisionIn"];
+                "application/json": components["schemas"]["AnomalyDecisionRequest"];
             };
         };
         responses: {
@@ -1433,7 +1450,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnomalyOut"];
+                    "application/json": components["schemas"]["AnomalyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1464,7 +1481,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RunOut"][];
+                    "application/json": components["schemas"]["RunResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -1487,7 +1504,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BacktestIn"];
+                "application/json": components["schemas"]["BacktestRequest"];
             };
         };
         responses: {
@@ -1497,7 +1514,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportOut"];
+                    "application/json": components["schemas"]["ReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1528,7 +1545,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportOut"];
+                    "application/json": components["schemas"]["ReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1588,7 +1605,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportOut"];
+                    "application/json": components["schemas"]["ReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1617,7 +1634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CostProfileOut"][];
+                    "application/json": components["schemas"]["CostProfileResponse"][];
                 };
             };
         };

@@ -7,15 +7,15 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
+from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, PermissionDeniedError
-from app.core.security import Role
-from app.modules.backtest.services.launch_service import BacktestLauncher
-from app.modules.backtest.services.report_service import BacktestReports
+from app.modules.backtest.services.launch_service import LaunchService
+from app.modules.backtest.services.report_service import ReportService
 from app.modules.jobs.services.job_service import JobService
-from app.modules.market.services.history_service import MarketHistory
-from app.modules.market.services.import_setup import quality_checker
-from app.modules.market.services.quality_service import QualityChecker
-from app.modules.market.services.reader_service import MarketDataReader
+from app.modules.market.services.helpers.import_setup import quality_service
+from app.modules.market.services.history_service import HistoryService
+from app.modules.market.services.quality_service import QualityService
+from app.modules.market.services.reader_service import ReaderService
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.services.user_service import UserService
 
@@ -39,14 +39,14 @@ async def get_session(container: ContainerDep) -> AsyncIterator[AsyncSession]:
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
-def get_users(container: ContainerDep) -> UserService:
+def get_user_service(container: ContainerDep) -> UserService:
     return UserService(container.session_factory, container.passwords)
 
 
-UsersDep = Annotated[UserService, Depends(get_users)]
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 
-async def get_current_user(request: Request, container: ContainerDep, users: UsersDep) -> User:
+async def get_current_user(request: Request, container: ContainerDep, users: UserServiceDep) -> User:
     token = request.cookies.get(ACCESS_COOKIE)
     if not token:
         raise AuthenticationError("Not logged in", code="not_authenticated")
@@ -57,8 +57,8 @@ async def get_current_user(request: Request, container: ContainerDep, users: Use
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def require_role(*roles: Role) -> Any:
-    """Dependency that lets through only the given roles, e.g. `dependencies=[require_role(Role.ADMIN)]`."""
+def require_role(*roles: RoleType) -> Any:
+    """Dependency that lets through only the given roles, e.g. `dependencies=[require_role(RoleType.ADMIN)]`."""
 
     async def check(user: CurrentUser) -> User:
         if user.role not in roles:
@@ -70,43 +70,43 @@ def require_role(*roles: Role) -> Any:
     return Depends(check)
 
 
-def get_jobs(container: ContainerDep) -> JobService:
+def get_job_service(container: ContainerDep) -> JobService:
     return JobService(container.session_factory, container.clock)
 
 
-JobsDep = Annotated[JobService, Depends(get_jobs)]
+JobServiceDep = Annotated[JobService, Depends(get_job_service)]
 
 
-def get_market_reader(container: ContainerDep) -> MarketDataReader:
-    return MarketDataReader(container.session_factory)
+def get_reader_service(container: ContainerDep) -> ReaderService:
+    return ReaderService(container.session_factory)
 
 
-MarketReaderDep = Annotated[MarketDataReader, Depends(get_market_reader)]
+ReaderServiceDep = Annotated[ReaderService, Depends(get_reader_service)]
 
 
-def get_market_history(container: ContainerDep, jobs: JobsDep) -> MarketHistory:
-    return MarketHistory(container.session_factory, jobs, container.clock)
+def get_history_service(container: ContainerDep, jobs: JobServiceDep) -> HistoryService:
+    return HistoryService(container.session_factory, jobs, container.clock)
 
 
-MarketHistoryDep = Annotated[MarketHistory, Depends(get_market_history)]
+HistoryServiceDep = Annotated[HistoryService, Depends(get_history_service)]
 
 
-def get_quality_checker(container: ContainerDep) -> QualityChecker:
-    return quality_checker(container)
+def get_quality_service(container: ContainerDep) -> QualityService:
+    return quality_service(container)
 
 
-QualityDep = Annotated[QualityChecker, Depends(get_quality_checker)]
+QualityServiceDep = Annotated[QualityService, Depends(get_quality_service)]
 
 
-def get_backtest_launcher(container: ContainerDep, jobs: JobsDep) -> BacktestLauncher:
-    return BacktestLauncher(container.session_factory, jobs, container.clock, container.settings.code_version)
+def get_launch_service(container: ContainerDep, jobs: JobServiceDep) -> LaunchService:
+    return LaunchService(container.session_factory, jobs, container.clock, container.settings.code_version)
 
 
-BacktestLauncherDep = Annotated[BacktestLauncher, Depends(get_backtest_launcher)]
+LaunchServiceDep = Annotated[LaunchService, Depends(get_launch_service)]
 
 
-def get_backtest_reports(container: ContainerDep) -> BacktestReports:
-    return BacktestReports(container.session_factory)
+def get_report_service(container: ContainerDep) -> ReportService:
+    return ReportService(container.session_factory)
 
 
-BacktestReportsDep = Annotated[BacktestReports, Depends(get_backtest_reports)]
+ReportServiceDep = Annotated[ReportService, Depends(get_report_service)]

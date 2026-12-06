@@ -4,8 +4,10 @@ from sqlalchemy import select
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.queue import KindHandler, ListenerSetup, MessageContext, QueueListener, QueueStatus
-from app.engine.control.commands import ENGINE_QUEUE, START_PORTFOLIO, STOP_PORTFOLIO, EngineCommand, PortfolioCommand, send_command
+from app.core.queue import ListenerSetup, MessageContext, MessageHandler, QueueListener, QueueStatus
+from app.modules.engine_commands.repositories.models.tables import EngineCommand
+from app.modules.engine_commands.services.command_service import ENGINE_QUEUE, send_command
+from app.modules.engine_commands.services.models.command_models import START_PORTFOLIO, STOP_PORTFOLIO, PortfolioCommand
 
 
 def _setup(container: Container, clock: SimulatedClock) -> ListenerSetup:
@@ -20,7 +22,7 @@ async def test_command_reaches_listener_via_notify(container: Container, clock: 
         received.append(payload)
         handled.set()
 
-    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [KindHandler(STOP_PORTFOLIO, stop_portfolio)])
+    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [MessageHandler(STOP_PORTFOLIO, stop_portfolio)])
     stop = asyncio.Event()
     task = asyncio.create_task(listener.run(stop))
     await asyncio.sleep(0.5)  # give the listener time to start
@@ -47,7 +49,7 @@ async def test_failed_command_is_not_retried(container: Container, clock: Simula
     async with container.session_factory() as session, session.begin():
         await send_command(session, START_PORTFOLIO, PortfolioCommand(portfolio_id=7))
 
-    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [KindHandler(START_PORTFOLIO, start_portfolio)])
+    listener = QueueListener(_setup(container, clock), ENGINE_QUEUE, [MessageHandler(START_PORTFOLIO, start_portfolio)])
     assert await listener.process_pending() == 1
 
     async with container.session_factory() as session:

@@ -2,8 +2,8 @@ import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from 
 import { api, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 
-export type Candle = components["schemas"]["CandleOut"];
-export type Anomaly = components["schemas"]["AnomalyOut"];
+export type Candle = components["schemas"]["CandleResponse"];
+export type Anomaly = components["schemas"]["AnomalyResponse"];
 export type Timeframe = components["schemas"]["Timeframe"];
 
 export const TIMEFRAMES: Timeframe[] = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"];

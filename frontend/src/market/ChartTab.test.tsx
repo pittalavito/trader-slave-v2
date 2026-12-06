@@ -38,7 +38,7 @@ function candle(openTime: string): Candle {
 
 const gap: Anomaly = {
   id: 11,
-  kind: "gap",
+  anomaly_type: "gap",
   status: "to_review",
   start_time: "2026-11-01T02:00:00Z",
   end_time: "2026-11-01T03:59:00Z",
@@ -47,7 +47,7 @@ const gap: Anomaly = {
 };
 const odd: Anomaly = {
   id: 12,
-  kind: "suspicious",
+  anomaly_type: "suspicious",
   status: "to_review",
   start_time: "2026-11-01T04:00:00Z",
   end_time: "2026-11-01T04:00:00Z",

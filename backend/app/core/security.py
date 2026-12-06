@@ -1,24 +1,18 @@
 """Passwords, access tokens and encryption of user secrets."""
 
 from datetime import UTC, datetime, timedelta
-from enum import StrEnum
 
 import jwt
 from cryptography.fernet import Fernet, InvalidToken
 from pwdlib import PasswordHash
-from pydantic import BaseModel, ConfigDict
 
 from app.core.clock import Clock
+from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError
+from app.core.models.security_models import TokenPayload
 from app.core.types import UserId
 
 _JWT_ALGORITHM = "HS256"
-
-
-class Role(StrEnum):
-    ADMIN = "admin"
-    USER = "user"
-    OBSERVER = "observer"
 
 
 class PasswordHasher:
@@ -34,14 +28,6 @@ class PasswordHasher:
         return self._hasher.verify(password, password_hash)
 
 
-class TokenPayload(BaseModel):
-    model_config = ConfigDict(strict=True, frozen=True)
-
-    user_id: UserId
-    role: Role
-    expires_at: datetime
-
-
 class TokenService:
     """Creates and verifies JWT access tokens."""
 
@@ -50,7 +36,7 @@ class TokenService:
         self._expire = timedelta(minutes=expire_minutes)
         self._clock = clock
 
-    def create(self, user_id: UserId, role: Role) -> str:
+    def create(self, user_id: UserId, role: RoleType) -> str:
         now = self._clock.now()
         claims = {"sub": str(user_id), "role": role.value, "iat": now, "exp": now + self._expire}
         return jwt.encode(claims, self._secret, algorithm=_JWT_ALGORITHM)
@@ -71,7 +57,7 @@ class TokenService:
             )
             payload = TokenPayload(
                 user_id=UserId(int(claims["sub"])),
-                role=Role(claims["role"]),
+                role=RoleType(claims["role"]),
                 expires_at=datetime.fromtimestamp(claims["exp"], tz=UTC),
             )
         except (jwt.PyJWTError, ValueError, KeyError) as exc:

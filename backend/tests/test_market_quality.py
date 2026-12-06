@@ -6,21 +6,17 @@ import pytest
 from sqlalchemy import select, text
 
 from app.core.container import Container
+from app.core.enums import MarketType
 from app.core.errors import DomainError
-from app.core.types import MarketRef, MarketType, Period, Symbol
-from app.engine.contract.models import Candle
+from app.core.types import MarketRef, Period, Symbol
+from app.engine.models.market import Candle
+from app.modules.market.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
+from app.modules.market.repositories.models.columns import GapDetails, SuspiciousDetails
 from app.modules.market.repositories.models.query_params import QualityThresholds
-from app.modules.market.repositories.models.tables import (
-    AnomalyKind,
-    AnomalyStatus,
-    CandleRecord,
-    DataAnomaly,
-    GapDetails,
-    SuspiciousDetails,
-)
-from app.modules.market.services.quality_service import QualityChecker
+from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly
+from app.modules.market.services.quality_service import QualityService
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -33,11 +29,11 @@ def _candle(minute: int, close: str = "100", volume: str = "1") -> Candle:
     return Candle(BTC, T0 + timedelta(minutes=minute), price, price, price, price, Decimal(volume))
 
 
-async def _setup(container: Container, candles: list[Candle]) -> tuple[QualityChecker, int]:
+async def _setup(container: Container, candles: list[Candle]) -> tuple[QualityService, int]:
     async with container.session_factory.begin() as session:
         market_id = await MarketRepository(session).get_or_create(MarketRef("binance", MarketType.SPOT, BTC))
         await CandleRepository(session).upsert(market_id, candles)
-    return QualityChecker(container.session_factory, THRESHOLDS), market_id
+    return QualityService(container.session_factory, THRESHOLDS), market_id
 
 
 async def _anomalies(container: Container) -> list[DataAnomaly]:
@@ -52,7 +48,7 @@ async def test_gap_is_found_once(container: Container) -> None:
     assert await checker.check(market_id, DAY) == 0  # already recorded
 
     [gap] = await _anomalies(container)
-    assert (gap.kind, gap.status) == (AnomalyKind.GAP, AnomalyStatus.TO_REVIEW)
+    assert (gap.anomaly_type, gap.status) == (AnomalyType.GAP, AnomalyStatus.TO_REVIEW)
     assert (gap.start_time, gap.end_time) == (T0 + timedelta(minutes=2), T0 + timedelta(minutes=4))
     assert cast(GapDetails, gap.details) == {"missing_minutes": 3}
 
@@ -64,7 +60,7 @@ async def test_spike_and_zero_volume_move_are_suspicious(container: Container) -
     assert await checker.check(market_id, DAY) == 3
 
     anomalies = await _anomalies(container)
-    assert [a.kind for a in anomalies] == [AnomalyKind.SUSPICIOUS] * 3
+    assert [a.anomaly_type for a in anomalies] == [AnomalyType.SUSPICIOUS] * 3
     assert [a.start_time for a in anomalies] == [T0 + timedelta(minutes=m) for m in (1, 2, 3)]
     spike = cast(SuspiciousDetails, anomalies[0].details)
     assert (spike["close"], spike["previous_close"]) == ("150", "100")  # text: the exact Decimal value is kept

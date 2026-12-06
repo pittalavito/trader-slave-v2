@@ -3,13 +3,14 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError, ValidationError
 from app.core.observability import observed
-from app.core.security import PasswordHasher, Role
+from app.core.security import PasswordHasher
 from app.core.types import UserId
+from app.modules.users.controllers.models.requests import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.repositories.user_repository import UserRepository
-from app.modules.users.schemas import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 
 
 class UserService:
@@ -18,7 +19,7 @@ class UserService:
         self._passwords = passwords
 
     @observed(name="users.create", fields=["email", "role"], level="info")
-    async def create(self, email: str, password: str, role: Role) -> User:
+    async def create(self, email: str, password: str, role: RoleType) -> User:
         """Creates an active user; the email is stored trimmed and lowercase, the password as an argon2 hash.
 
         Raises:

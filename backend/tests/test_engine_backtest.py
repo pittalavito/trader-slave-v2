@@ -4,18 +4,18 @@ from decimal import Decimal
 import pytest
 
 from app.core.errors import DomainError
-from app.core.queue import Progress, StopRequested
 from app.core.types import Period, Symbol, Timeframe
-from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit, ExpiryAction, LimitOrder, MarketOrder
-from app.engine.contract.events import EventKind
-from app.engine.contract.layers import Strategy
-from app.engine.contract.models import Candle, CandleNeed, Funding, Side
-from app.engine.cycle import StrategySetup
-from app.engine.execution.simulated.records import CloseReason, MarketSetup
+from app.engine.enums import CloseReasonType, DirectionType, EventType, ExpiryType
+from app.engine.execution.simulated.models.book_models import MarketSetup
+from app.engine.interfaces import Strategy
 from app.engine.market_data.series import CandleSeries
-from app.engine.modes.backtest.plan import BacktestMarket, BacktestPlan, BacktestStrategy, CandleHistory
+from app.engine.models.cycle_models import StrategySetup
+from app.engine.models.decisions import CycleInput, Decision, Entry, Exit, LimitOrder, MarketOrder
+from app.engine.models.market import Candle, CandleNeed, Funding
+from app.engine.modes.backtest.interfaces import CandleHistory, RunWatcher
+from app.engine.modes.backtest.models.backtest_models import BacktestMarket, BacktestPlan, BacktestProgress, BacktestStrategy
 from app.engine.modes.backtest.runner import BacktestRunner
-from app.engine.risk.limits import MarketRules, PortfolioLimits, StrategyLimits
+from app.engine.risk.models.risk_models import MarketRules, PortfolioLimits, StrategyLimits
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")
@@ -49,17 +49,21 @@ class ListHistory(CandleHistory):
         return [f for f in self._funding if period.start <= f.time < period.end]
 
 
-class Control:
+class Stopped(Exception):
+    pass
+
+
+class Control(RunWatcher):
     def __init__(self, *, is_stop_requested: bool = False) -> None:
-        self.progress: list[Progress] = []
+        self.progress: list[BacktestProgress] = []
         self._is_stop_requested = is_stop_requested
 
-    async def report_progress(self, progress: Progress) -> None:
+    async def report_progress(self, progress: BacktestProgress) -> None:
         self.progress.append(progress)
 
     async def check_stop(self) -> None:
         if self._is_stop_requested:
-            raise StopRequested
+            raise Stopped
 
 
 class InAndOut(Strategy):
@@ -73,7 +77,7 @@ class InAndOut(Strategy):
 
     def decide(self, cycle: CycleInput) -> Decision:
         if cycle.now == self._entry_at:
-            return Decision(entries=(Entry(PERP, Side.LONG, Decimal(90), "test entry"),))
+            return Decision(entries=(Entry(PERP, DirectionType.LONG, Decimal(90), "test entry"),))
         if cycle.now == self._exit_at and cycle.positions:
             return Decision(exits=(Exit(cycle.positions[0].position_id, "test exit"),))
         return Decision()
@@ -99,9 +103,9 @@ async def test_trade_round_trip_with_events_and_equity() -> None:
     history = ListHistory(_flat(T0, 15) + _flat(T0 + timedelta(minutes=15), 105, "110"))
     result = await BacktestRunner(_plan(strategy), history, Control()).run()
     (trade,) = result.trades
-    assert (trade.position.entry_price, trade.exit_price, trade.close_reason) == (Decimal(100), Decimal(110), CloseReason.SIGNAL)
+    assert (trade.position.entry_price, trade.exit_price, trade.close_reason) == (Decimal(100), Decimal(110), CloseReasonType.SIGNAL)
     assert trade.net_pnl == Decimal(100)  # 1% of 10000 at a 10 stop distance = 10 units
-    assert EventKind.POSITION_CLOSED in [logged.event.kind for logged in result.events]
+    assert EventType.POSITION_CLOSED in [logged.event.event_type for logged in result.events]
     totals = [point for point in result.equity if point.run_strategy_id is None]
     assert totals[-1].equity == Decimal(10100)
     assert result.first_cycles[STRATEGY] == T0 + timedelta(minutes=10)  # two 5m candles needed
@@ -134,7 +138,7 @@ async def test_funding_is_paid_and_progress_reported() -> None:
 
 
 async def test_stop_request_ends_the_run() -> None:
-    with pytest.raises(StopRequested):
+    with pytest.raises(Stopped):
         await BacktestRunner(_plan(InAndOut(T0, T0)), ListHistory(_flat(T0, 120)), Control(is_stop_requested=True)).run()
 
 
@@ -148,19 +152,19 @@ class SameSignal(Strategy):
         self._order = order
 
     def decide(self, cycle: CycleInput) -> Decision:
-        return Decision(entries=(Entry(PERP, Side.LONG, Decimal(90), "same signal", self._order),))
+        return Decision(entries=(Entry(PERP, DirectionType.LONG, Decimal(90), "same signal", self._order),))
 
 
 @pytest.mark.parametrize(
     ("order", "reason"),
     [
         (MarketOrder(), "A position is already open on this market"),
-        (LimitOrder(Decimal(95), timedelta(hours=1), ExpiryAction.CANCEL), "An entry order is already waiting on this market"),
+        (LimitOrder(Decimal(95), timedelta(hours=1), ExpiryType.CANCEL), "An entry order is already waiting on this market"),
     ],
 )
 async def test_same_signal_again_is_blocked_with_both_order_types(order: MarketOrder | LimitOrder, reason: str) -> None:
     result = await BacktestRunner(_plan(SameSignal(order), hours=1), ListHistory(_flat(T0, 60)), Control()).run()
-    blocked = {logged.event.reason for logged in result.events if logged.event.kind == EventKind.ENTRY_BLOCKED}
-    sent = [logged for logged in result.events if logged.event.kind == EventKind.ORDER_SENT]
+    blocked = {logged.event.reason for logged in result.events if logged.event.event_type == EventType.ENTRY_BLOCKED}
+    sent = [logged for logged in result.events if logged.event.event_type == EventType.ORDER_SENT]
     assert blocked == {reason}
     assert len(sent) == 1

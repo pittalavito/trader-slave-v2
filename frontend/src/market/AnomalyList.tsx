@@ -23,8 +23,8 @@ export function AnomalyList({ anomalies, total, isLocked, selectedId, onSelect }
           style={{ borderRadius: 8, background: anomaly.id === selectedId ? "var(--mantine-color-blue-light)" : undefined }}
         >
           <Group justify="space-between" wrap="nowrap" gap="xs">
-            <Badge color={anomaly.kind === "gap" ? "red" : "orange"} variant="light" style={{ flexShrink: 0 }}>
-              {labels.get(anomaly.id)} · {t(`chart.kinds.${anomaly.kind}`)}
+            <Badge color={anomaly.anomaly_type === "gap" ? "red" : "orange"} variant="light" style={{ flexShrink: 0 }}>
+              {labels.get(anomaly.id)} · {t(`chart.kinds.${anomaly.anomaly_type}`)}
             </Badge>
             <Text size="sm">{periodText(anomaly, i18n.language)}</Text>
           </Group>
@@ -60,7 +60,7 @@ function Decision({ anomaly }: { anomaly?: Anomaly }) {
         onChange={(e) => setNote(e.currentTarget.value)}
       />
       <Group gap="xs">
-        {anomaly.kind === "gap" && (
+        {anomaly.anomaly_type === "gap" && (
           <Button size="xs" loading={decide.isPending} onClick={() => send("fill")}>
             {t("chart.fill")}
           </Button>

@@ -2,15 +2,16 @@
 
 from fastapi import APIRouter, Response
 
-from app.api.deps import ACCESS_COOKIE, ContainerDep, CurrentUser, UsersDep
+from app.api.deps import ACCESS_COOKIE, ContainerDep, CurrentUser, UserServiceDep
 from app.core.types import UserId
-from app.modules.users.schemas import LoginRequest, UserOut
+from app.modules.users.controllers.models.requests import LoginRequest
+from app.modules.users.controllers.models.responses import UserResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login")
-async def login(body: LoginRequest, response: Response, container: ContainerDep, users: UsersDep) -> UserOut:
+async def login(body: LoginRequest, response: Response, container: ContainerDep, users: UserServiceDep) -> UserResponse:
     user = await users.authenticate(body.email, body.password)
     settings = container.settings
     response.set_cookie(
@@ -22,7 +23,7 @@ async def login(body: LoginRequest, response: Response, container: ContainerDep,
         samesite="strict",  # not sent by requests coming from other sites (basic CSRF protection)
         path="/",
     )
-    return UserOut.model_validate(user)
+    return UserResponse.model_validate(user)
 
 
 @router.post("/logout", status_code=204)
@@ -31,5 +32,5 @@ async def logout(response: Response) -> None:
 
 
 @router.get("/me")
-async def me(user: CurrentUser) -> UserOut:
-    return UserOut.model_validate(user)
+async def me(user: CurrentUser) -> UserResponse:
+    return UserResponse.model_validate(user)

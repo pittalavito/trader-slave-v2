@@ -8,55 +8,15 @@ Market caps belong to the coin (base asset), not to a market.
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import TypedDict
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.types import MarketType
+from app.core.enums import MarketType
 from app.db.base import Base, TimestampMixin
-
-# Shape of the JSON `details` column of `data_anomalies`, one per anomaly kind.
-# Prices are written as text, so the exact Decimal value survives the round trip.
-
-
-class PriceTexts(TypedDict):
-    """Prices and volume of one candle, as text."""
-
-    open: str
-    high: str
-    low: str
-    close: str
-    volume: str
-
-
-class GapDetails(TypedDict):
-    missing_minutes: int
-
-
-class SuspiciousDetails(PriceTexts):
-    previous_close: str | None  # None for the first candle of the checked period
-
-
-class CorrectedDetails(TypedDict):
-    old: PriceTexts
-    new: PriceTexts
-
-
-AnomalyDetails = GapDetails | SuspiciousDetails | CorrectedDetails
-
-
-class AnomalyKind(StrEnum):
-    GAP = "gap"  # missing candles
-    SUSPICIOUS = "suspicious"  # real but odd candles, e.g. a flash crash
-    CORRECTED = "corrected"  # a candle the source changed after we stored it
-
-
-class AnomalyStatus(StrEnum):
-    TO_REVIEW = "to_review"
-    FILLED = "filled"  # gap filled with approximated candles
-    KEPT = "kept"  # left as it is
+from app.modules.market.enums import AnomalyStatus, AnomalyType
+from app.modules.market.repositories.models.columns import AnomalyDetails
 
 
 def _values(enum: type[StrEnum]) -> list[str]:
@@ -104,7 +64,7 @@ class DataAnomaly(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     market_id: Mapped[int] = mapped_column(ForeignKey("markets.id"), index=True)
-    kind: Mapped[AnomalyKind] = mapped_column(Enum(AnomalyKind, name="anomaly_kind", values_callable=_values))
+    anomaly_type: Mapped[AnomalyType] = mapped_column(Enum(AnomalyType, name="anomaly_type", values_callable=_values))
     status: Mapped[AnomalyStatus] = mapped_column(
         Enum(AnomalyStatus, name="anomaly_status", values_callable=_values),
         default=AnomalyStatus.TO_REVIEW,

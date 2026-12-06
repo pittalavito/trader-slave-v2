@@ -52,12 +52,14 @@ backend/
 │   │   ├── observability.py  decoratore @observed, log e tracce
 │   │   ├── errors.py         gerarchia delle eccezioni
 │   │   ├── types.py          Money, Symbol, Timeframe, id per entità
+│   │   ├── enums.py          scelte fisse comuni (MarketType, RoleType)
+│   │   ├── models/           dati comuni (es. contenuto del token)
 │   │   ├── clock.py          orologio vero e orologio del backtest
 │   │   ├── security.py       JWT, password, cifratura dei segreti
-│   │   ├── queue/            base comune delle code salvate (sender, listener, colonne)
+│   │   ├── queue/            base comune delle code salvate (sender, listener; enums, interfaces, models)
 │   │   └── container.py      assemblaggio dei componenti per API e motore
 │   ├── db/                   connessione e classe base dei modelli
-│   ├── api/                  endpoint HTTP, uno per area, solo traduzione richiesta/risposta
+│   ├── api/                  solo i pezzi comuni dell'API: dipendenze, errori, salute, login
 │   ├── modules/              la logica, divisa per area
 │   │   ├── users/            utenti, ruoli, inviti degli osservatori
 │   │   ├── portfolios/       portafogli, strategie attive, limiti di rischio, operazioni
@@ -66,32 +68,42 @@ backend/
 │   │   ├── strategies/       le strategie (livello segnale), una per file
 │   │   ├── backtest/         esecuzione e report dei backtest
 │   │   └── notifications/    Telegram
-│   ├── engine/               i sei livelli e il ciclo del motore
-│   └── clients/              collegamenti al mondo esterno, stessa interfaccia
+│   ├── engine/               i sei livelli e il ciclo del motore, chiuso (vedi engine/README.md)
+│   └── clients/              collegamenti al mondo esterno: interfaces.py, models/, un client per cartella
 │       ├── kraken/           dati e ordini sui futures perpetui (ccxt)
 │       ├── solana/           wallet e scambi (libreria da decidere)
-│       └── simulated/        esecuzione simulata per backtest e paper trading
+│       └── simulated/        candele finte per i test (l'esecuzione simulata è nel motore)
 └── tests/
 ```
 
-Ogni modulo in `modules/` ha la stessa forma, con le responsabilità separate:
+Ogni modulo in `modules/` ha la stessa forma, con le responsabilità separate (le regole complete e i nomi sono in [regole-codice.md](../sviluppo/regole-codice.md#struttura-e-nomi)):
 
 ```
 modules/market/
-├── schemas.py            dati in entrata e uscita da API e service (quando servono)
-├── repositories/         tutto quello che tocca il database
-│   ├── models/
-│   │   ├── tables.py         le tabelle, con la forma delle loro colonne JSON
-│   │   ├── query_params.py   parametri delle query che non sono semplici valori
-│   │   └── query_results.py  risultati delle query che non sono una tabella
-│   └── *_repository.py   tutte le query, un repository per tabella
-└── services/
-    └── *_service.py      solo logica, nessuna query
+├── enums.py                       enum dell'area, usati da tutti i livelli (tabelle comprese)
+├── controllers/                   le porte d'ingresso: API e lavori in coda
+│   ├── market_controller.py       endpoint dei mercati e dei caricamenti
+│   ├── chart_controller.py        endpoint del grafico
+│   ├── market_job_controller.py   il lavoro "market_import" → ImportRunService
+│   └── models/
+│       ├── requests.py            ...Request: cosa riceve l'API
+│       └── responses.py           ...Response: cosa restituisce l'API
+├── services/
+│   ├── *_service.py               solo logica, nessuna query; classe col nome del file
+│   ├── helpers/                   pezzi usati dai service
+│   └── models/*_models.py         dati dei service, compresi i lavori in coda (...Job)
+└── repositories/                  tutto quello che tocca il database
+    ├── models/
+    │   ├── tables.py              solo le tabelle
+    │   ├── columns.py             la forma delle colonne (TypedDict dei JSON, prezzi delle candele)
+    │   ├── query_params.py        parametri delle query che non sono semplici valori
+    │   └── query_results.py       risultati delle query che non sono una tabella
+    └── *_repository.py            tutte le query, un repository per tabella
 ```
 
-I service usano i repository; i repository non usano mai i service né `schemas.py`.
+Le dipendenze vanno in un verso solo: controller → service → repository. I service possono usare i dati di `controllers/models/`, mai i file controller; i repository non usano mai service né controller. `tests/test_architecture.py` controlla le regole che si possono controllare in automatico.
 
-I file di `models/` hanno sempre questi nomi in ogni modulo e si creano solo quando servono. Gli endpoint in `api/` e i comandi della CLI chiamano solo i service.
+I file di `models/` hanno sempre questi nomi in ogni modulo e si creano solo quando servono.
 
 Ogni repository eredita `Repository[Modello]` (`app/db/repository.py`), che dà già `get`, `get_one`, `find_one`, `find_all` (filtri per uguaglianza, ordine, limite), `count`, `add` e `add_all`, senza scrivere SQL. Il repository aggiunge solo le query sue; quelle complesse (finestre su milioni di candele) restano SQL scritto a mano dentro il repository. Il repository lavora nella sessione che riceve: è il service a decidere dove inizia e finisce la transazione, così più repository scrivono nella stessa.
 

@@ -3,22 +3,13 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from app.core.types import Symbol, Timeframe
-from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit, OpenPosition, StopMove
-from app.engine.contract.events import EngineEventRecord, EventKind
-from app.engine.contract.layers import (
-    Blocked,
-    EventLog,
-    ExecutionLayer,
-    MarketDataLayer,
-    PortfolioLayer,
-    RiskLayer,
-    SizedEntry,
-    SizingLayer,
-    Strategy,
-    StrategyState,
-)
-from app.engine.contract.models import Candle, CandleNeed, MarketView, Side
-from app.engine.cycle import CycleLayers, StrategyCycle, StrategySetup
+from app.engine.cycle import StrategyCycle
+from app.engine.enums import DirectionType, EventType
+from app.engine.interfaces import EventLog, ExecutionLayer, MarketDataLayer, PortfolioLayer, RiskLayer, SizingLayer, Strategy
+from app.engine.models.cycle_models import CycleLayers, StrategySetup
+from app.engine.models.decisions import Blocked, CycleInput, Decision, Entry, Exit, OpenPosition, SizedEntry, StopMove, StrategyState
+from app.engine.models.events import EngineEventRecord
+from app.engine.models.market import Candle, CandleNeed, MarketView
 
 NOW = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
 SOL, BTC = 1, 2
@@ -70,7 +61,7 @@ class Book(PortfolioLayer, ExecutionLayer, EventLog):
     async def open(self, run_strategy_id: int, sized: SizedEntry) -> None:
         entry = sized.entry
         position = OpenPosition(
-            len(self.positions) + 10, entry.market_id, entry.side, sized.quantity, PRICE, entry.stop_price, PRICE, PRICE, NOW
+            len(self.positions) + 10, entry.market_id, entry.direction, sized.quantity, PRICE, entry.stop_price, PRICE, PRICE, NOW
         )
         self.positions = (*self.positions, position)
 
@@ -83,12 +74,12 @@ class Book(PortfolioLayer, ExecutionLayer, EventLog):
     async def record(self, run_strategy_id: int, time: datetime, event: EngineEventRecord) -> None:
         self.events.append(event)
 
-    def kinds(self) -> list[EventKind]:
-        return [event.kind for event in self.events]
+    def kinds(self) -> list[EventType]:
+        return [event.event_type for event in self.events]
 
 
 def _long_position(position_id: int = 1, market_id: int = SOL, stop: str = "95") -> OpenPosition:
-    return OpenPosition(position_id, market_id, Side.LONG, Decimal("1"), PRICE, Decimal(stop), PRICE, PRICE, NOW)
+    return OpenPosition(position_id, market_id, DirectionType.LONG, Decimal("1"), PRICE, Decimal(stop), PRICE, PRICE, NOW)
 
 
 async def _run(decision: Decision, book: Book, risk: RiskLayer | None = None) -> FixedStrategy:
@@ -110,39 +101,39 @@ async def test_strategy_sees_all_its_markets_and_positions() -> None:
 
 async def test_entry_opens_a_position_and_writes_the_signal() -> None:
     book = Book()
-    await _run(Decision(entries=(Entry(BTC, Side.SHORT, Decimal("105"), "double top"),)), book)
-    assert [(p.market_id, p.side) for p in book.positions] == [(BTC, Side.SHORT)]
-    assert book.kinds() == [EventKind.SIGNAL]
+    await _run(Decision(entries=(Entry(BTC, DirectionType.SHORT, Decimal("105"), "double top"),)), book)
+    assert [(p.market_id, p.direction) for p in book.positions] == [(BTC, DirectionType.SHORT)]
+    assert book.kinds() == [EventType.SIGNAL]
     assert book.events[0].reason == "double top"
 
 
 async def test_brakes_block_the_entry_with_their_reason() -> None:
     book = Book()
-    await _run(Decision(entries=(Entry(SOL, Side.LONG, Decimal("95"), "breakout"),)), book, Brakes("daily loss -3.1%"))
+    await _run(Decision(entries=(Entry(SOL, DirectionType.LONG, Decimal("95"), "breakout"),)), book, Brakes("daily loss -3.1%"))
     assert book.positions == ()
-    assert book.kinds() == [EventKind.SIGNAL, EventKind.ENTRY_BLOCKED]
+    assert book.kinds() == [EventType.SIGNAL, EventType.ENTRY_BLOCKED]
     assert book.events[1].reason == "daily loss -3.1%"
 
 
 async def test_stop_on_the_wrong_side_is_blocked() -> None:
     book = Book()
-    await _run(Decision(entries=(Entry(SOL, Side.LONG, Decimal("101"), "breakout"),)), book)
+    await _run(Decision(entries=(Entry(SOL, DirectionType.LONG, Decimal("101"), "breakout"),)), book)
     assert book.positions == ()
     assert book.events[1].reason == "Stop on the wrong side of the price"
 
 
 async def test_one_position_per_market() -> None:
     book = Book((_long_position(),))
-    await _run(Decision(entries=(Entry(SOL, Side.LONG, Decimal("95"), "again"),)), book)
+    await _run(Decision(entries=(Entry(SOL, DirectionType.LONG, Decimal("95"), "again"),)), book)
     assert len(book.positions) == 1
     assert book.events[1].reason == "A position is already open on this market"
 
 
 async def test_opposite_signal_closes_then_opens_in_the_same_cycle() -> None:
     book = Book((_long_position(),))
-    decision = Decision(entries=(Entry(SOL, Side.SHORT, Decimal("105"), "reversal"),), exits=(Exit(1, "reversal"),))
+    decision = Decision(entries=(Entry(SOL, DirectionType.SHORT, Decimal("105"), "reversal"),), exits=(Exit(1, "reversal"),))
     await _run(decision, book)
-    assert [(p.market_id, p.side) for p in book.positions] == [(SOL, Side.SHORT)]
+    assert [(p.market_id, p.direction) for p in book.positions] == [(SOL, DirectionType.SHORT)]
 
 
 async def test_stop_moves_only_towards_less_risk() -> None:
@@ -150,12 +141,14 @@ async def test_stop_moves_only_towards_less_risk() -> None:
     moves = (StopMove(1, Decimal("99"), "break even"), StopMove(2, Decimal("90"), "wider"))
     await _run(Decision(stop_moves=moves), book)
     assert [p.stop_price for p in book.positions] == [Decimal("99"), Decimal("95")]
-    assert book.kinds() == [EventKind.STOP_MOVED, EventKind.ERROR]
+    assert book.kinds() == [EventType.STOP_MOVED, EventType.ERROR]
     assert book.events[0].details == {"old_stop": "95", "new_stop": "99"}
 
 
 async def test_unknown_positions_and_markets_are_logged_as_errors() -> None:
     book = Book()
-    decision = Decision(entries=(Entry(99, Side.LONG, Decimal("95"), "x"),), exits=(Exit(5, "x"),), stop_moves=(StopMove(6, PRICE, "x"),))
+    decision = Decision(
+        entries=(Entry(99, DirectionType.LONG, Decimal("95"), "x"),), exits=(Exit(5, "x"),), stop_moves=(StopMove(6, PRICE, "x"),)
+    )
     await _run(decision, book)
-    assert book.kinds() == [EventKind.ERROR, EventKind.ERROR, EventKind.ERROR]
+    assert book.kinds() == [EventType.ERROR, EventType.ERROR, EventType.ERROR]
