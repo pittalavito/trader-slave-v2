@@ -9,7 +9,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from app.core.types import Timeframe
-from app.engine.contract.models import Candle
+from app.engine.models.market import Candle
 
 MINUTE = timedelta(minutes=1)
 

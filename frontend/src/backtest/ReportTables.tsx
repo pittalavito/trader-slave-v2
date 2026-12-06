@@ -124,7 +124,7 @@ export function TradesTable({ report, selectedId, onPick }: TradesProps) {
   );
 }
 
-const EVENT_KINDS: EngineEvent["kind"][] = [
+const EVENT_KINDS: EngineEvent["event_type"][] = [
   "signal",
   "entry_blocked",
   "order_sent",
@@ -143,7 +143,7 @@ const EVENT_KINDS: EngineEvent["kind"][] = [
 export function EventsTable({ report }: { report: Report }) {
   const { t, i18n } = useTranslation();
   const [kind, setKind] = useState<string>("all");
-  const events = report.events.filter((event) => kind === "all" || event.kind === kind);
+  const events = report.events.filter((event) => kind === "all" || event.event_type === kind);
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="xs">
@@ -179,7 +179,7 @@ export function EventsTable({ report }: { report: Report }) {
               {events.map((event) => (
                 <Table.Tr key={event.id}>
                   <Table.Td>{formatDateTime(event.time, i18n.language)}</Table.Td>
-                  <Table.Td>{t(`backtest.events.kinds.${event.kind}`)}</Table.Td>
+                  <Table.Td>{t(`backtest.events.kinds.${event.event_type}`)}</Table.Td>
                   <Table.Td>{strategyName(report, event.run_strategy_id)}</Table.Td>
                   <Table.Td>{marketName(report, event.market_id)}</Table.Td>
                   <Table.Td>{event.reason}</Table.Td>

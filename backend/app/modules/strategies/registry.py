@@ -7,7 +7,7 @@ strategy arrives with engine part 7; tests register their own.
 from collections.abc import Callable
 
 from app.core.errors import ValidationError
-from app.engine.contract.layers import Strategy
+from app.engine.interfaces import Strategy
 
 type StrategyFactory = Callable[[dict[str, str]], Strategy]
 

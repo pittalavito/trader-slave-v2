@@ -5,8 +5,9 @@ from datetime import timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
-from app.engine.contract.models import Candle, Funding
+from app.core.enums import MarketType
+from app.core.types import MarketRef, Period, Symbol, Timeframe
+from app.engine.models.market import Candle, Funding
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
@@ -17,7 +18,7 @@ from app.modules.market.repositories.models.query_results import MarketSummary
 DEFAULT_BLOCK = timedelta(days=30)
 
 
-class MarketDataReader:
+class ReaderService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
 

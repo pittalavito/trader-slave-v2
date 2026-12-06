@@ -2,34 +2,28 @@
 
 import time
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.clients.base import HistoricalDataSource
+from app.clients.interfaces import HistoricalDataSource
 from app.core.clock import Clock
+from app.core.enums import MarketType
 from app.core.errors import ValidationError
 from app.core.observability import add_result, observed
-from app.core.types import MarketRef, MarketType, Period, Symbol
-from app.engine.contract.models import Candle, Funding
+from app.core.types import MarketRef, Period, Symbol
+from app.engine.models.market import Candle, Funding
+from app.modules.market.enums import AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
-from app.modules.market.repositories.candle_repository import CandleRepository, price_values
+from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.tables import AnomalyKind, CandleRecord, CorrectedDetails, DataAnomaly, PriceTexts
+from app.modules.market.repositories.models.columns import CorrectedDetails, PriceTexts, price_values
+from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly
+from app.modules.market.services.models.import_models import ImportedMonth
 
 
-@dataclass(frozen=True, slots=True)
-class ImportedMonth:
-    """One month saved: its first moment (UTC) and how many candles were written."""
-
-    market_id: int
-    month: datetime
-    candles: int
-
-
-class MarketImporter:
+class ImportService:
     """Downloads candles (and funding for perpetuals) and stores them month by month.
 
     Closed months come from the archive, the current month from the API. Every month
@@ -166,7 +160,7 @@ def _corrections(market_id: int, stored: dict[datetime, CandleRecord], candles: 
             anomalies.append(
                 DataAnomaly(
                     market_id=market_id,
-                    kind=AnomalyKind.CORRECTED,
+                    anomaly_type=AnomalyType.CORRECTED,
                     start_time=candle.open_time,
                     end_time=candle.open_time,
                     details=CorrectedDetails(old=_price_texts(old), new=_price_texts(candle)),

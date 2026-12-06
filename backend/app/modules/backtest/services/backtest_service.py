@@ -6,21 +6,22 @@ status "failed" with the reason. Relaunching starts from scratch with the same s
 (e.g. a strategy bug) marks the run failed and goes up: the jobs queue may try it again from scratch.
 """
 
-from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
 from app.core.errors import AppError, ValidationError
 from app.core.observability import observed
-from app.core.queue import MessageKind, RunControl, StopRequested
-from app.engine.modes.backtest.plan import BacktestResult
+from app.core.queue import RunControl, StopRequested
+from app.engine.modes.backtest.models.backtest_models import BacktestResult
 from app.engine.modes.backtest.runner import BacktestRunner
-from app.modules.backtest.services.candle_history import DatabaseHistory
-from app.modules.backtest.services.plan_builder import StoredRun, build_plan
-from app.modules.backtest.services.result_rows import data_notes, equity_row, event_row, position_row
+from app.modules.backtest.services.helpers.backtest_history import DatabaseHistory
+from app.modules.backtest.services.helpers.backtest_plan import build_plan
+from app.modules.backtest.services.helpers.backtest_rows import data_notes, equity_row, event_row, position_row
+from app.modules.backtest.services.helpers.backtest_watcher import QueueWatcher
+from app.modules.backtest.services.models.backtest_models import StoredRun
+from app.modules.engine_runs.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
-from app.modules.engine_runs.repositories.models.tables import RunKind, RunStatus
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
@@ -29,13 +30,6 @@ from app.modules.market.repositories.market_repository import MarketRepository
 
 STOPPED_REASON = "Stopped by a person"
 UNEXPECTED_REASON = "Unexpected error: see the jobs log"
-
-
-class BacktestRequest(BaseModel):
-    run_id: int
-
-
-BACKTEST = MessageKind("backtest", BacktestRequest)
 
 
 class BacktestService:
@@ -68,7 +62,7 @@ class BacktestService:
     async def _start(self, run_id: int) -> StoredRun:
         async with self._session_factory.begin() as session:
             run = await RunRepository(session).get_one(run_id)
-            if run.kind is not RunKind.BACKTEST:
+            if run.run_type is not RunType.BACKTEST:
                 raise ValidationError("Only backtest runs can be run here", code="not_a_backtest")
             run.status, run.started_at, run.error = RunStatus.RUNNING, self._clock.now(), None
             strategies = await RunStrategyRepository(session).of_run(run_id)
@@ -82,7 +76,7 @@ class BacktestService:
         plan = build_plan(stored)
         async with self._session_factory() as session:
             history = DatabaseHistory(session, {market_id: market.symbol for market_id, market in plan.markets.items()})
-            return await BacktestRunner(plan, history, control).run()
+            return await BacktestRunner(plan, history, QueueWatcher(control)).run()
 
     async def _save(self, run_id: int, result: BacktestResult) -> None:
         async with self._session_factory.begin() as session:

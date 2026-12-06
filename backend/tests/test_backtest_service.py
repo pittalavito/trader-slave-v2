@@ -5,14 +5,18 @@ from decimal import Decimal
 import pytest
 
 from app.core.container import Container
+from app.core.enums import MarketType
 from app.core.queue import Progress, StopRequested
-from app.core.types import MarketType, Symbol, Timeframe
-from app.engine.contract.decisions import CycleInput, Decision, Entry, Exit
-from app.engine.contract.layers import Strategy
-from app.engine.contract.models import Candle, CandleNeed, Side
+from app.core.types import Symbol, Timeframe
+from app.engine.enums import DirectionType
+from app.engine.interfaces import Strategy
+from app.engine.models.decisions import CycleInput, Decision, Entry, Exit
+from app.engine.models.market import Candle, CandleNeed
 from app.modules.backtest.services.backtest_service import BacktestService
+from app.modules.engine_runs.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.event_repository import EventRepository
-from app.modules.engine_runs.repositories.models.tables import CostSnapshot, EngineRun, EngineRunStrategy, RunKind, RunStatus
+from app.modules.engine_runs.repositories.models.columns import CostSnapshot
+from app.modules.engine_runs.repositories.models.tables import EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
@@ -40,7 +44,7 @@ class BuyThenSell(Strategy):
     def decide(self, cycle: CycleInput) -> Decision:
         market = cycle.markets[0]
         if cycle.now == T0 + timedelta(minutes=10):
-            return Decision(entries=(Entry(market.market_id, Side.LONG, Decimal(90), "buy"),))
+            return Decision(entries=(Entry(market.market_id, DirectionType.LONG, Decimal(90), "buy"),))
         if cycle.now == T0 + timedelta(minutes=40) and cycle.positions:
             return Decision(exits=(Exit(cycle.positions[0].position_id, "sell"),))
         return Decision()
@@ -73,7 +77,7 @@ async def _stored_run(container: Container, costs: CostSnapshot = COSTS) -> int:
         minutes = [_minute(i, "100" if i < 20 else "110") for i in range(120)]
         await CandleRepository(session).upsert(market.id, minutes)
         run = EngineRun(
-            kind=RunKind.BACKTEST,
+            run_type=RunType.BACKTEST,
             name="Test",
             starting_capital=Decimal(10000),
             currency="USDT",

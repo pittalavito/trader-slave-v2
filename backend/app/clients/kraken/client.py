@@ -8,11 +8,12 @@ from datetime import datetime
 
 import ccxt.async_support as ccxt
 
-from app.clients.exchange import OhlcvExchange, parse_candles
+from app.clients.exchange import parse_candles
+from app.clients.interfaces import OhlcvExchange
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
 from app.core.types import Symbol, Timeframe
-from app.engine.contract.models import Candle
+from app.engine.models.market import Candle
 
 
 class KrakenFuturesClient:

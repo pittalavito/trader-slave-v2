@@ -4,8 +4,9 @@ from decimal import Decimal
 from sqlalchemy import text
 
 from app.core.container import Container
-from app.core.types import MarketRef, MarketType, Period, Symbol
-from app.engine.contract.models import Candle
+from app.core.enums import MarketType
+from app.core.types import MarketRef, Period, Symbol
+from app.engine.models.market import Candle
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 

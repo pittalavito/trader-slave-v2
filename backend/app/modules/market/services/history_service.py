@@ -14,25 +14,25 @@ from app.core.observability import observed
 from app.core.types import MarketRef
 from app.modules.jobs.repositories.models.tables import Job
 from app.modules.jobs.services.job_service import JobService
+from app.modules.market.enums import AnomalyStatus, ImportCoinType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.tables import AnomalyStatus, Market
-from app.modules.market.schemas import IMPORT_SOURCE, ImportCoin, MarketImportRequest
-from app.modules.market.services.import_run_service import MARKET_IMPORT
+from app.modules.market.repositories.models.tables import Market
+from app.modules.market.services.models.import_run_models import IMPORT_SOURCE, MARKET_IMPORT, MarketImportJob
 
 # One import running and at most one more waiting: a long queue of imports would keep the jobs process busy for hours.
 MAX_ACTIVE_IMPORTS = 2
 
 
-class MarketHistory:
+class HistoryService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession], jobs: JobService, clock: Clock) -> None:
         self._session_factory = session_factory
         self._jobs = jobs
         self._clock = clock
 
     @observed(name="market.submit_import", level="info")
-    async def submit_import(self, request: MarketImportRequest) -> Job:
+    async def submit_import(self, request: MarketImportJob) -> Job:
         """Queues an import of markets that are not locked.
 
         Raises:
@@ -61,7 +61,7 @@ class MarketHistory:
         if last is None:
             raise DomainError("The market has no candles to update from", code="market_empty", details={"id": market_id})
         since = (market.locked_until or last).date()  # the importer skips whatever is still locked on that day
-        request = MarketImportRequest(coins=[ImportCoin(market.base_asset)], market_types=[market.market_type], since=since)
+        request = MarketImportJob(coins=[ImportCoinType(market.base_asset)], market_types=[market.market_type], since=since)
         return await self._jobs.submit_limited(MARKET_IMPORT, request, MAX_ACTIVE_IMPORTS)
 
     @observed(name="market.lock_history", fields=["market_id"], level="info")
@@ -98,7 +98,7 @@ class MarketHistory:
             market = await MarketRepository(session).get_one(market_id)
             market.locked_until = None
 
-    async def _locked_symbols(self, request: MarketImportRequest) -> list[str]:
+    async def _locked_symbols(self, request: MarketImportJob) -> list[str]:
         """The requested markets that are locked, e.g. ["SOL/USDT perpetual"]."""
         locked: list[str] = []
         async with self._session_factory() as session:

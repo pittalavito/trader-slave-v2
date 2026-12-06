@@ -3,10 +3,10 @@ import { api, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 import { isActive } from "./flow";
 
-export type ImportJob = components["schemas"]["ImportJobOut"];
+export type ImportJob = components["schemas"]["ImportJobResponse"];
 export type ImportRequest = components["schemas"]["MarketImportRequest"];
-export type MarketSummary = components["schemas"]["MarketSummaryOut"];
-export type Coin = components["schemas"]["ImportCoin"];
+export type MarketSummary = components["schemas"]["MarketSummaryResponse"];
+export type Coin = components["schemas"]["ImportCoinType"];
 export type MarketType = components["schemas"]["MarketType"];
 
 export const COINS: Coin[] = ["SOL", "BTC", "ETH"];

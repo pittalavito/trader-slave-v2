@@ -6,15 +6,17 @@ from sqlalchemy import text
 
 from app.cli import parse_args
 from app.core.container import Container
+from app.core.enums import MarketType
 from app.core.errors import NotFoundError
-from app.core.types import MarketRef, MarketType, Period, Symbol, Timeframe
-from app.engine.contract.models import Candle, Funding
+from app.core.types import MarketRef, Period, Symbol, Timeframe
+from app.engine.models.market import Candle, Funding
+from app.modules.market.enums import AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.tables import AnomalyKind, DataAnomaly
-from app.modules.market.services.reader_service import MarketDataReader, complete_candles
+from app.modules.market.repositories.models.tables import DataAnomaly
+from app.modules.market.services.reader_service import ReaderService, complete_candles
 
 BTC = Symbol("BTC", "USDT")
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -28,7 +30,7 @@ async def _store(container: Container, minutes: int) -> int:
         await CandleRepository(session).upsert(market_id, candles)
         await FundingRepository(session).upsert(market_id, [Funding(BTC, T0, Decimal("0.0001"))])
         await session.execute(text("UPDATE candles SET approximated = true WHERE open_time = :t"), {"t": T0})
-        AnomalyRepository(session).add(DataAnomaly(market_id=market_id, kind=AnomalyKind.GAP, start_time=T0, end_time=T0))
+        AnomalyRepository(session).add(DataAnomaly(market_id=market_id, anomaly_type=AnomalyType.GAP, start_time=T0, end_time=T0))
     async with container.session_factory() as session:
         await CandleRepository(session).refresh_timeframes(Period(T0, T0 + timedelta(minutes=minutes)))
     return market_id
@@ -36,7 +38,7 @@ async def _store(container: Container, minutes: int) -> int:
 
 async def test_candles_come_in_blocks_in_time_order(container: Container) -> None:
     await _store(container, 90)
-    reader = MarketDataReader(container.session_factory)
+    reader = ReaderService(container.session_factory)
 
     blocks = [b async for b in reader.candles(MARKET, Timeframe.M1, Period(T0, T0 + timedelta(hours=2)), timedelta(minutes=40))]
 
@@ -47,7 +49,7 @@ async def test_candles_come_in_blocks_in_time_order(container: Container) -> Non
 
 async def test_derived_timeframe_is_read_from_its_view(container: Container) -> None:
     await _store(container, 90)
-    reader = MarketDataReader(container.session_factory)
+    reader = ReaderService(container.session_factory)
 
     [hours] = [b async for b in reader.candles(MARKET, Timeframe.H1, Period(T0, T0 + timedelta(days=1)))]
 
@@ -60,7 +62,7 @@ async def test_derived_timeframe_is_read_from_its_view(container: Container) -> 
 
 async def test_candle_not_finished_at_the_end_of_the_period_is_left_out(container: Container) -> None:
     await _store(container, 90)
-    reader = MarketDataReader(container.session_factory)
+    reader = ReaderService(container.session_factory)
 
     # Until 01:30: the 01:00-02:00 hour is not finished yet.
     [hours] = [b async for b in reader.candles(MARKET, Timeframe.H1, Period(T0, T0 + timedelta(minutes=90)))]
@@ -70,7 +72,7 @@ async def test_candle_not_finished_at_the_end_of_the_period_is_left_out(containe
 
 async def test_funding_and_summary(container: Container) -> None:
     market_id = await _store(container, 3)
-    reader = MarketDataReader(container.session_factory)
+    reader = ReaderService(container.session_factory)
 
     assert await reader.funding("binance", BTC, Period(T0, T0 + timedelta(days=1))) == [Funding(BTC, T0, Decimal("0.0001"))]
     [summary] = await reader.summary()
@@ -79,7 +81,7 @@ async def test_funding_and_summary(container: Container) -> None:
 
 
 async def test_unknown_market_is_not_found(container: Container) -> None:
-    reader = MarketDataReader(container.session_factory)
+    reader = ReaderService(container.session_factory)
 
     with pytest.raises(NotFoundError):
         await reader.funding("binance", Symbol("DOGE", "USDT"), Period(T0, T0))

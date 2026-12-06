@@ -8,15 +8,15 @@ from httpx import AsyncClient
 from app.api.deps import ACCESS_COOKIE, require_role
 from app.core.clock import SimulatedClock
 from app.core.container import Container
+from app.core.enums import RoleType
 from app.core.errors import AppError
-from app.core.security import Role
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.services.user_service import UserService
 
 PASSWORD = "password-lunga-di-prova"
 
 
-async def _create(container: Container, email: str = "admin@example.com", role: Role = Role.ADMIN) -> User:
+async def _create(container: Container, email: str = "admin@example.com", role: RoleType = RoleType.ADMIN) -> User:
     return await UserService(container.session_factory, container.passwords).create(email, PASSWORD, role)
 
 
@@ -69,18 +69,18 @@ async def test_logout_removes_the_cookie(container: Container, client: AsyncClie
 async def test_require_role_lets_through_only_the_given_roles(app: FastAPI, container: Container, client: AsyncClient) -> None:
     router = APIRouter()
 
-    @router.get("/admin-only", dependencies=[require_role(Role.ADMIN)])
+    @router.get("/admin-only", dependencies=[require_role(RoleType.ADMIN)])
     async def admin_only() -> dict[str, bool]:
         return {"ok": True}
 
     app.include_router(router)
-    await _create(container, "osservatore@example.com", Role.OBSERVER)
+    await _create(container, "osservatore@example.com", RoleType.OBSERVER)
     await _login(client, "osservatore@example.com")
     response = await client.get("/admin-only")
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "role_not_allowed"
 
-    await _create(container, "admin@example.com", Role.ADMIN)
+    await _create(container, "admin@example.com", RoleType.ADMIN)
     await _login(client, "admin@example.com")
     assert (await client.get("/admin-only")).json() == {"ok": True}
 
@@ -95,7 +95,7 @@ async def test_require_role_lets_through_only_the_given_roles(app: FastAPI, cont
 )
 async def test_create_user_checks_email_and_password(container: Container, email: str, password: str, code: str) -> None:
     with pytest.raises(AppError) as error:
-        await UserService(container.session_factory, container.passwords).create(email, password, Role.USER)
+        await UserService(container.session_factory, container.passwords).create(email, password, RoleType.USER)
     assert error.value.code == code
 
 

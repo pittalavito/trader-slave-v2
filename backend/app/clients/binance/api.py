@@ -9,11 +9,13 @@ from typing import Any
 
 import ccxt.async_support as ccxt
 
-from app.clients.exchange import FundingExchange, OhlcvExchange, parse_candles, parse_funding
+from app.clients.exchange import parse_candles, parse_funding
+from app.clients.interfaces import FundingExchange, OhlcvExchange
+from app.core.enums import MarketType
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
-from app.core.types import MarketType, Symbol
-from app.engine.contract.models import Candle, Funding
+from app.core.types import Symbol
+from app.engine.models.market import Candle, Funding
 
 PAGE = 1000  # most rows Binance returns per call
 ONE_MINUTE_MS = 60_000

@@ -2,14 +2,14 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { ApiError, type ApiErrorBody, api, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 
-export type Run = components["schemas"]["RunOut"];
-export type Report = components["schemas"]["ReportOut"];
-export type Metrics = components["schemas"]["MetricsOut"];
-export type Trade = components["schemas"]["TradeOut"];
-export type EngineEvent = components["schemas"]["EventOut"];
-export type BacktestForm = components["schemas"]["BacktestIn"];
-export type StrategyForm = components["schemas"]["StrategyIn"];
-export type CostProfile = components["schemas"]["CostProfileOut"];
+export type Run = components["schemas"]["RunResponse"];
+export type Report = components["schemas"]["ReportResponse"];
+export type Metrics = components["schemas"]["MetricsResponse"];
+export type Trade = components["schemas"]["TradeResponse"];
+export type EngineEvent = components["schemas"]["EventResponse"];
+export type BacktestForm = components["schemas"]["BacktestRequest"];
+export type StrategyForm = components["schemas"]["StrategyRequest"];
+export type CostProfile = components["schemas"]["CostProfileResponse"];
 
 /** While a backtest is waiting or running, the page reads it again this often. */
 export const POLL_MS = 3000;

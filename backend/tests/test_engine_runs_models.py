@@ -7,27 +7,22 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
-from app.core.types import MarketType, Timeframe
-from app.engine.contract.events import EventKind
+from app.core.enums import MarketType
+from app.core.types import Timeframe
+from app.engine.enums import DirectionType, EventType, OrderPurposeType, OrderSideType, OrderStatus, OrderType
+from app.modules.engine_runs.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
+from app.modules.engine_runs.repositories.models.columns import CostSnapshot
 from app.modules.engine_runs.repositories.models.tables import (
     CostProfile,
-    CostSnapshot,
     EngineEquitySnapshot,
     EngineEvent,
     EngineOrder,
     EnginePosition,
     EngineRun,
     EngineRunStrategy,
-    OrderPurpose,
-    OrderSide,
-    OrderStatus,
-    OrderType,
-    PositionSide,
-    RunKind,
-    RunStatus,
 )
 from app.modules.engine_runs.repositories.order_repository import OrderRepository
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
@@ -57,7 +52,7 @@ async def _market(session: AsyncSession, symbol: str = "BTC/USDT") -> Market:
 
 async def _run_with_strategy(session: AsyncSession) -> tuple[EngineRun, EngineRunStrategy]:
     run = EngineRun(
-        kind=RunKind.BACKTEST,
+        run_type=RunType.BACKTEST,
         name="Pattern 12 months",
         starting_capital=Decimal("10000"),
         currency="USDT",
@@ -88,7 +83,7 @@ def _position(run: EngineRun, strategy: EngineRunStrategy, market: Market) -> En
         run_id=run.id,
         run_strategy_id=strategy.id,
         market_id=market.id,
-        side=PositionSide.SHORT,
+        direction=DirectionType.SHORT,
         quantity=Decimal("0.05"),
         entry_price=Decimal("91230.5"),
         leverage=Decimal("2"),
@@ -108,8 +103,8 @@ def _order(run: EngineRun, strategy: EngineRunStrategy, market: Market, position
         run_strategy_id=strategy.id,
         market_id=market.id,
         position_id=position.id,
-        purpose=OrderPurpose.STOP,
-        side=OrderSide.BUY,
+        purpose=OrderPurposeType.STOP,
+        side=OrderSideType.BUY,
         order_type=OrderType.STOP,
         quantity=Decimal("0.05"),
         stop_price=Decimal("93055.11"),
@@ -167,15 +162,15 @@ async def test_events_in_time_order(container: Container) -> None:
     async with container.session_factory() as session:
         run, strategy = await _run_with_strategy(session)
         later = EngineEvent(
-            run_id=run.id, run_strategy_id=strategy.id, time=datetime(2025, 3, 2, tzinfo=UTC), kind=EventKind.SIGNAL, reason="b"
+            run_id=run.id, run_strategy_id=strategy.id, time=datetime(2025, 3, 2, tzinfo=UTC), event_type=EventType.SIGNAL, reason="b"
         )
         brake = EngineEvent(
-            run_id=run.id, time=T0, kind=EventKind.BRAKE_TRIGGERED, reason="portfolio daily loss", details={"loss": "-0.031"}
+            run_id=run.id, time=T0, event_type=EventType.BRAKE_TRIGGERED, reason="portfolio daily loss", details={"loss": "-0.031"}
         )
         session.add_all([later, brake])
         await session.commit()
         events = await EventRepository(session).of_run(run.id, limit=10)
-    assert [e.kind for e in events] == [EventKind.BRAKE_TRIGGERED, EventKind.SIGNAL]
+    assert [e.event_type for e in events] == [EventType.BRAKE_TRIGGERED, EventType.SIGNAL]
     assert events[0].run_strategy_id is None
 
 
@@ -204,7 +199,7 @@ async def test_deleting_a_run_deletes_everything_in_it(container: Container) -> 
         session.add(position)
         await session.flush()
         session.add(_order(run, strategy, market, position))
-        session.add(EngineEvent(run_id=run.id, position_id=position.id, time=T0, kind=EventKind.POSITION_CLOSED, reason="stop"))
+        session.add(EngineEvent(run_id=run.id, position_id=position.id, time=T0, event_type=EventType.POSITION_CLOSED, reason="stop"))
         await session.commit()
 
         await RunRepository(session).delete(run.id)

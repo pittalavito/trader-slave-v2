@@ -11,28 +11,18 @@ from typing import Any
 from app.core.config import get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
-from app.core.queue import KindHandler, ListenerSetup, MessageContext, QueueListener
+from app.core.queue import ListenerSetup, MessageHandler, QueueListener
 from app.core.runtime import run_async, stop_event_on_signals
-from app.modules.backtest.services.backtest_service import BACKTEST, BacktestRequest, BacktestService
+from app.modules.backtest.controllers import backtest_job_controller
 from app.modules.jobs.services.job_service import JOBS_QUEUE
-from app.modules.market.schemas import MarketImportRequest
-from app.modules.market.services.import_run_service import MARKET_IMPORT, run_import_job
-from app.modules.market.services.import_setup import open_import_runner
+from app.modules.market.controllers import market_job_controller
 
 log = get_logger("jobs_worker")
 
 
-def job_handlers(container: Container) -> list[KindHandler[Any]]:
-    """One handler per job kind."""
-
-    async def market_import(context: MessageContext, request: MarketImportRequest) -> None:
-        async with open_import_runner(container) as runner:
-            await run_import_job(runner, request, context)
-
-    async def backtest(context: MessageContext, request: BacktestRequest) -> None:
-        await BacktestService(container.session_factory, container.clock).run(request.run_id, context)
-
-    return [KindHandler(MARKET_IMPORT, market_import), KindHandler(BACKTEST, backtest)]
+def job_handlers(container: Container) -> list[MessageHandler[Any]]:
+    """The handlers of every area: each area lists its jobs in controllers/<area>_job_controller.py."""
+    return [*market_job_controller.job_handlers(container), *backtest_job_controller.job_handlers(container)]
 
 
 async def main() -> None:

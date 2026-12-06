@@ -34,7 +34,11 @@ export function TradeDetail({ report, trade, number }: { report: Report; trade: 
     <Stack gap="sm">
       <div>
         <Title order={4}>
-          {t("backtest.trades.detailTitle", { number, side: t(`backtest.side.${trade.side}`), coin: market?.symbol.split("/")[0] ?? "" })}
+          {t("backtest.trades.detailTitle", {
+            number,
+            side: t(`backtest.side.${trade.direction}`),
+            coin: market?.symbol.split("/")[0] ?? "",
+          })}
         </Title>
         <Text size="sm" c="dimmed">
           {strategy ? `${strategy.strategy} ${strategy.timeframe} · ` : ""}
@@ -68,7 +72,7 @@ export function TradeDetail({ report, trade, number }: { report: Report; trade: 
       <List type="ordered" size="sm" spacing={2}>
         {events.map((event) => (
           <List.Item key={event.id}>
-            {formatDateTime(event.time, language)} {t(`backtest.events.kinds.${event.kind}`)}: {event.reason}
+            {formatDateTime(event.time, language)} {t(`backtest.events.kinds.${event.event_type}`)}: {event.reason}
           </List.Item>
         ))}
       </List>

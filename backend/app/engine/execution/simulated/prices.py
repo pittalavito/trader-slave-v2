@@ -9,7 +9,8 @@ Decisions behind them (engine design, 3-4/12/2026):
 
 from decimal import Decimal
 
-from app.engine.contract.models import Candle, Side
+from app.engine.enums import DirectionType
+from app.engine.models.market import Candle
 
 
 def with_slippage(price: Decimal, is_buy: bool, slippage: Decimal) -> Decimal:
@@ -22,9 +23,9 @@ def is_limit_filled(limit_price: Decimal, is_buy: bool, candle: Candle) -> bool:
     return candle.low < limit_price if is_buy else candle.high > limit_price
 
 
-def stop_exit_price(side: Side, stop_price: Decimal, candle: Candle) -> Decimal | None:
+def stop_exit_price(direction: DirectionType, stop_price: Decimal, candle: Candle) -> Decimal | None:
     """Price before slippage at which the stop exits in this minute, or None if the stop is not touched."""
-    if side == Side.LONG:
+    if direction == DirectionType.LONG:
         if candle.open <= stop_price:
             return candle.open
         return stop_price if candle.low <= stop_price else None
@@ -33,18 +34,18 @@ def stop_exit_price(side: Side, stop_price: Decimal, candle: Candle) -> Decimal 
     return stop_price if candle.high >= stop_price else None
 
 
-def is_gap_liquidation(side: Side, liquidation: Decimal, candle: Candle) -> bool:
+def is_gap_liquidation(direction: DirectionType, liquidation: Decimal, candle: Candle) -> bool:
     """The minute opens already beyond the liquidation price: the stop could not be filled before it."""
-    return candle.open <= liquidation if side == Side.LONG else candle.open >= liquidation
+    return candle.open <= liquidation if direction == DirectionType.LONG else candle.open >= liquidation
 
 
-def price_pnl(side: Side, quantity: Decimal, entry_price: Decimal, exit_price: Decimal) -> Decimal:
+def price_pnl(direction: DirectionType, quantity: Decimal, entry_price: Decimal, exit_price: Decimal) -> Decimal:
     """Profit or loss from the price move alone, before costs."""
-    move = exit_price - entry_price if side == Side.LONG else entry_price - exit_price
+    move = exit_price - entry_price if direction == DirectionType.LONG else entry_price - exit_price
     return move * quantity
 
 
-def funding_payment(side: Side, notional: Decimal, rate: Decimal) -> Decimal:
+def funding_payment(direction: DirectionType, notional: Decimal, rate: Decimal) -> Decimal:
     """What the position pays (+) or receives (-) at one funding time: with a positive rate longs pay shorts."""
     payment = notional * rate
-    return payment if side == Side.LONG else -payment
+    return payment if direction == DirectionType.LONG else -payment

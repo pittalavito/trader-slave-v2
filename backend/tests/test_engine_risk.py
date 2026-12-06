@@ -5,14 +5,15 @@ import pytest
 
 from app.core.errors import ValidationError
 from app.core.types import Symbol
-from app.engine.contract.decisions import Entry, ExpiryAction, LimitOrder
-from app.engine.contract.events import EngineEventRecord
-from app.engine.contract.layers import Blocked, EventLog, SizedEntry, StrategyState
-from app.engine.contract.models import Candle, MarketView, Side
+from app.engine.enums import DirectionType, ExpiryType
 from app.engine.execution.simulated.book import SimulatedBook
-from app.engine.execution.simulated.records import MarketSetup
+from app.engine.execution.simulated.models.book_models import MarketSetup
+from app.engine.interfaces import EventLog
+from app.engine.models.decisions import Blocked, Entry, LimitOrder, SizedEntry, StrategyState
+from app.engine.models.events import EngineEventRecord
+from app.engine.models.market import Candle, MarketView
 from app.engine.risk.brakes import Brakes
-from app.engine.risk.limits import MarketRules, PortfolioLimits, StrategyLimits
+from app.engine.risk.models.risk_models import MarketRules, PortfolioLimits, StrategyLimits
 from app.engine.risk.sizing import RiskSizing
 
 T0 = datetime(2025, 3, 1, 23, 50, tzinfo=UTC)
@@ -41,8 +42,10 @@ def _state(capital: str = "10000") -> StrategyState:
     return StrategyState(STRATEGY, Decimal(capital), ())
 
 
-async def _size(stop: str, *, market_id: int = PERP, capital: str = "10000", side: Side = Side.LONG) -> SizedEntry | Blocked:
-    entry = Entry(market_id, side, Decimal(stop), "test")
+async def _size(
+    stop: str, *, market_id: int = PERP, capital: str = "10000", direction: DirectionType = DirectionType.LONG
+) -> SizedEntry | Blocked:
+    entry = Entry(market_id, direction, Decimal(stop), "test")
     return await _sizing().size(entry, _market(market_id), _state(capital))
 
 
@@ -70,7 +73,7 @@ async def test_below_the_minimum_does_not_start() -> None:
 
 async def test_stop_beyond_liquidation_does_not_start() -> None:
     assert await _size("65") == Blocked("Stop beyond the liquidation price")  # 3x liquidates at 70
-    assert await _size("135", side=Side.SHORT) == Blocked("Stop beyond the liquidation price")
+    assert await _size("135", direction=DirectionType.SHORT) == Blocked("Stop beyond the liquidation price")
 
 
 async def test_spot_uses_no_leverage() -> None:
@@ -80,8 +83,8 @@ async def test_spot_uses_no_leverage() -> None:
 
 
 async def test_limit_entries_are_sized_at_the_limit_price() -> None:
-    limit = LimitOrder(Decimal("98"), timedelta(minutes=5), ExpiryAction.CANCEL)
-    sized = await _sizing().size(Entry(PERP, Side.LONG, Decimal("96"), "test", limit), _market(), _state())
+    limit = LimitOrder(Decimal("98"), timedelta(minutes=5), ExpiryType.CANCEL)
+    sized = await _sizing().size(Entry(PERP, DirectionType.LONG, Decimal("96"), "test", limit), _market(), _state())
     assert isinstance(sized, SizedEntry)
     assert sized.quantity == Decimal(50)
 
@@ -103,12 +106,12 @@ def _book_and_brakes(portfolio: PortfolioLimits | None = None) -> tuple[Simulate
 
 
 async def _buy(book: SimulatedBook, strategy_id: int, market_id: int, quantity: str) -> None:
-    entry = Entry(market_id, Side.LONG, Decimal(1), "test")
+    entry = Entry(market_id, DirectionType.LONG, Decimal(1), "test")
     await book.open(strategy_id, SizedEntry(entry, Decimal(quantity), Decimal(1)))
 
 
 async def _check(brakes: Brakes, strategy_id: int = STRATEGY) -> Blocked | None:
-    return await brakes.check_entry(Entry(PERP, Side.LONG, Decimal(90), "test"), StrategyState(strategy_id, Decimal(10000), ()))
+    return await brakes.check_entry(Entry(PERP, DirectionType.LONG, Decimal(90), "test"), StrategyState(strategy_id, Decimal(10000), ()))
 
 
 async def test_strategy_brake_counts_open_losses_and_lasts_until_midnight() -> None:

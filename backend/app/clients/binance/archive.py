@@ -16,10 +16,11 @@ from decimal import Decimal
 
 import httpx
 
+from app.core.enums import MarketType
 from app.core.errors import ExternalServiceError
 from app.core.observability import observed
-from app.core.types import MarketType, Symbol
-from app.engine.contract.models import Candle, Funding
+from app.core.types import Symbol
+from app.engine.models.market import Candle, Funding
 
 BASE_URL = "https://data.binance.vision/data"
 _PATHS = {MarketType.SPOT: "spot", MarketType.PERPETUAL: "futures/um"}

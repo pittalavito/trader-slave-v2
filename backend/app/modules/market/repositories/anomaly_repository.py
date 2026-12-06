@@ -10,13 +10,14 @@ from sqlalchemy import CursorResult, TextClause, select, text
 
 from app.core.types import Period
 from app.db.repository import Repository
+from app.modules.market.enums import AnomalyStatus
 from app.modules.market.repositories.models.query_params import QualityThresholds
-from app.modules.market.repositories.models.tables import AnomalyStatus, DataAnomaly
+from app.modules.market.repositories.models.tables import DataAnomaly
 
 # Missing minutes between two consecutive stored candles (details: `GapDetails`). The window also takes the last candle before
 # `start`, so a gap that crosses the start of the period is found too. A gap already recorded is not added again.
 _FIND_GAPS = text("""
-    INSERT INTO data_anomalies (market_id, kind, start_time, end_time, details, note)
+    INSERT INTO data_anomalies (market_id, anomaly_type, start_time, end_time, details, note)
     SELECT :market_id, 'gap', prev_time + INTERVAL '1 minute', open_time - INTERVAL '1 minute',
            jsonb_build_object('missing_minutes', (EXTRACT(EPOCH FROM open_time - prev_time) / 60 - 1)::int), 'Missing candles'
     FROM (SELECT open_time, lag(open_time) OVER (ORDER BY open_time) AS prev_time
@@ -26,13 +27,13 @@ _FIND_GAPS = text("""
          ) AS t
     WHERE open_time - prev_time > INTERVAL '1 minute'
       AND NOT EXISTS (SELECT 1 FROM data_anomalies a
-                      WHERE a.market_id = :market_id AND a.kind = 'gap' AND a.start_time = t.prev_time + INTERVAL '1 minute')
+                      WHERE a.market_id = :market_id AND a.anomaly_type = 'gap' AND a.start_time = t.prev_time + INTERVAL '1 minute')
 """)
 
 # Big move from the previous close, very wide candle, or price moving with zero volume.
 # Prices go to JSON as text (see `SuspiciousDetails`), so their exact value is kept.
 _FIND_SUSPICIOUS = text("""
-    INSERT INTO data_anomalies (market_id, kind, start_time, end_time, details, note)
+    INSERT INTO data_anomalies (market_id, anomaly_type, start_time, end_time, details, note)
     SELECT :market_id, 'suspicious', open_time, open_time,
            jsonb_build_object('open', open::text, 'high', high::text, 'low', low::text, 'close', close::text, 'volume', volume::text,
                               'previous_close', prev_close::text),
@@ -43,7 +44,7 @@ _FIND_SUSPICIOUS = text("""
            OR (close > 0 AND (high - low) / close > :max_range)
            OR (volume = 0 AND high <> low))
       AND NOT EXISTS (SELECT 1 FROM data_anomalies a
-                      WHERE a.market_id = :market_id AND a.kind = 'suspicious' AND a.start_time = t.open_time)
+                      WHERE a.market_id = :market_id AND a.anomaly_type = 'suspicious' AND a.start_time = t.open_time)
 """)
 
 # Flat candles at the previous close, volume zero, flagged as approximated.

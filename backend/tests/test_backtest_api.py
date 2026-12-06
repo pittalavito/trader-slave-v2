@@ -6,8 +6,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.core.container import Container
-from app.core.security import Role
-from app.core.types import MarketType
+from app.core.enums import MarketType, RoleType
 from app.modules.backtest.services.backtest_service import BacktestService
 from app.modules.engine_runs.repositories.models.tables import CostProfile
 from app.modules.market.repositories.candle_repository import CandleRepository
@@ -59,7 +58,7 @@ def _form(market_id: int, profile_id: int, **changes: Any) -> dict[str, Any]:
 
 
 async def test_launch_run_and_report(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     market_id, profile_id = await _setup(container)
 
     created = await client.post("/backtest/runs", json=_form(market_id, profile_id))
@@ -82,7 +81,7 @@ async def test_launch_run_and_report(container: Container, client: AsyncClient) 
 
 
 async def test_stop_a_waiting_run_then_delete_it(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     run_id = (await client.post("/backtest/runs", json=_form(*await _setup(container)))).json()["run"]["id"]
 
     assert (await client.delete(f"/backtest/runs/{run_id}")).json()["error"]["code"] == "run_active"
@@ -97,19 +96,19 @@ async def test_stop_a_waiting_run_then_delete_it(container: Container, client: A
     [({"leverage": "4"}, "leverage_out_of_range"), ({"strategy": "missing"}, "unknown_strategy")],
 )
 async def test_launch_refuses_bad_strategies(container: Container, client: AsyncClient, changes: dict[str, str], code: str) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     market_id, profile_id = await _setup(container)
     response = await client.post("/backtest/runs", json=_form(market_id, profile_id, **changes))
     assert response.json()["error"]["code"] == code
 
 
 async def test_profiles_and_strategies_for_the_form(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.ADMIN)
+    await _login_as(container, client, RoleType.ADMIN)
     await _setup(container)
     assert [item["name"] for item in (await client.get("/backtest/cost-profiles")).json()] == ["Test perpetual"]
     assert "buy_then_sell" in (await client.get("/backtest/strategies")).json()
 
 
 async def test_only_the_admin_sees_backtests(container: Container, client: AsyncClient) -> None:
-    await _login_as(container, client, Role.USER)
+    await _login_as(container, client, RoleType.USER)
     assert (await client.get("/backtest/runs")).status_code == 403

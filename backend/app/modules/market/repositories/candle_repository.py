@@ -1,15 +1,15 @@
 """Queries of the `candles` table and of its derived timeframes (TimescaleDB continuous aggregates)."""
 
 from datetime import datetime, timedelta
-from decimal import Decimal
-from typing import Any, TypedDict, cast
+from typing import Any, cast
 
 from psycopg import AsyncConnection
 from sqlalchemy import ColumnElement, CursorResult, TableClause, column, func, select, table, text
 
 from app.core.types import Period, Symbol, Timeframe
 from app.db.repository import Repository
-from app.engine.contract.models import Candle
+from app.engine.models.market import Candle
+from app.modules.market.repositories.models.columns import price_values
 from app.modules.market.repositories.models.query_params import CandlePageQuery
 from app.modules.market.repositories.models.tables import CandleRecord
 
@@ -22,21 +22,6 @@ _COPY_COLUMNS = ("market_id", "open_time", "open", "high", "low", "close", "volu
 _UPLOAD_TABLE = "candles_upload"  # temporary table of one upsert, dropped at the end of the transaction
 # Columns of the candles table and of its views, in the order of the Candle fields (after the symbol).
 _CANDLE_FIELDS = ("open_time", "open", "high", "low", "close", "volume", "approximated")
-
-
-class PriceValues(TypedDict):
-    """Prices and volume of one candle, compared as Decimal (100.5 equals 100.50)."""
-
-    open: Decimal
-    high: Decimal
-    low: Decimal
-    close: Decimal
-    volume: Decimal
-
-
-def price_values(candle: Candle | CandleRecord) -> PriceValues:
-    """Prices and volume of a candle, stored or just downloaded."""
-    return PriceValues(open=candle.open, high=candle.high, low=candle.low, close=candle.close, volume=candle.volume)
 
 
 class CandleRepository(Repository[CandleRecord]):

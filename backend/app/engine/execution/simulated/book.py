@@ -13,14 +13,15 @@ At every midnight UTC the book keeps the equity of each strategy: the daily brak
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from app.engine.contract.decisions import Exit, ExpiryAction, MarketOrder, OpenPosition, StopMove
-from app.engine.contract.events import EngineEventRecord, EventKind
-from app.engine.contract.layers import EventLog, ExecutionLayer, PortfolioLayer, SizedEntry, StrategyState
-from app.engine.contract.models import Candle, Side
-from app.engine.execution.simulated.ledger import Fill, Ledger
+from app.engine.enums import CloseReasonType, DirectionType, EventType, ExpiryType, OrderPurposeType
+from app.engine.execution.simulated.ledger import Ledger
+from app.engine.execution.simulated.models.book_models import ClosedTrade, EquityPoint, Fill, MarketSetup, SimOrder, SimPosition
 from app.engine.execution.simulated.prices import is_gap_liquidation, is_limit_filled, stop_exit_price, with_slippage
-from app.engine.execution.simulated.records import ClosedTrade, CloseReason, EquityPoint, MarketSetup, OrderPurpose, SimOrder, SimPosition
-from app.engine.risk.brakes import PortfolioDay
+from app.engine.interfaces import EventLog, ExecutionLayer, PortfolioLayer
+from app.engine.models.decisions import Exit, MarketOrder, OpenPosition, SizedEntry, StopMove, StrategyState
+from app.engine.models.events import EngineEventRecord
+from app.engine.models.market import Candle
+from app.engine.risk.interfaces import PortfolioDay
 
 MINUTE = timedelta(minutes=1)
 
@@ -38,7 +39,7 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
 
     async def state(self, run_strategy_id: int) -> StrategyState:
         positions = tuple(position.view() for position in self._ledger.positions_of(run_strategy_id))
-        waiting = tuple(o.market_id for o in self._orders if o.run_strategy_id == run_strategy_id and o.purpose == OrderPurpose.ENTRY)
+        waiting = tuple(o.market_id for o in self._orders if o.run_strategy_id == run_strategy_id and o.purpose == OrderPurposeType.ENTRY)
         return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions, waiting)
 
     def closed_trades(self, run_strategy_id: int) -> list[ClosedTrade]:
@@ -71,20 +72,20 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
         return sum((self._ledger.equity(strategy_id) for strategy_id in strategy_ids), Decimal(0))
 
     async def used_slots(self) -> int:
-        waiting_entries = sum(1 for order in self._orders if order.purpose == OrderPurpose.ENTRY)
+        waiting_entries = sum(1 for order in self._orders if order.purpose == OrderPurposeType.ENTRY)
         return len(self._ledger.positions) + waiting_entries
 
     # Execution layer
 
     async def open(self, run_strategy_id: int, sized: SizedEntry) -> None:
         entry = sized.entry
-        order = self._new_order(run_strategy_id, entry.market_id, OrderPurpose.ENTRY, entry.side == Side.LONG)
+        order = self._new_order(run_strategy_id, entry.market_id, OrderPurposeType.ENTRY, entry.direction == DirectionType.LONG)
         order.plan, order.reason, order.sized = entry.order, entry.reason, sized
         await self._sent(order)
 
     async def close(self, position: OpenPosition, exit_order: Exit) -> None:
         held = self._ledger.positions[position.position_id]
-        order = self._new_order(held.run_strategy_id, held.market_id, OrderPurpose.EXIT, held.side == Side.SHORT)
+        order = self._new_order(held.run_strategy_id, held.market_id, OrderPurposeType.EXIT, held.direction == DirectionType.SHORT)
         order.plan, order.reason, order.position_id = exit_order.order, exit_order.reason, held.position_id
         await self._sent(order)
 
@@ -107,12 +108,12 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
     async def on_funding(self, market_id: int, rate: Decimal, time: datetime) -> None:
         await self._ledger.apply_funding(market_id, rate, time)
 
-    async def close_all(self, reason: CloseReason = CloseReason.END_OF_RUN) -> None:
+    async def close_all(self, reason: CloseReasonType = CloseReasonType.END_OF_RUN) -> None:
         """Closes every open position at the last price, as a market order (end of a backtest)."""
         for position in list(self._ledger.positions.values()):
             market = self._ledger.markets[position.market_id]
             last_price = self._ledger.last_prices.get(position.market_id, position.entry_price)
-            fill = self._fill(last_price, position.side == Side.SHORT, market, self._now)
+            fill = self._fill(last_price, position.direction == DirectionType.SHORT, market, self._now)
             await self._ledger.close(position, fill, reason)
         self._orders.clear()
 
@@ -134,29 +135,29 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
     async def _check_stops(self, market_id: int, candle: Candle) -> None:
         market = self._ledger.markets[market_id]
         for position in self._ledger.on_market(market_id):
-            if position.liquidation_price is not None and is_gap_liquidation(position.side, position.liquidation_price, candle):
+            if position.liquidation_price is not None and is_gap_liquidation(position.direction, position.liquidation_price, candle):
                 self._drop_orders_of(position.position_id)
                 await self._ledger.liquidate(position, candle.open_time, market.taker_fee)
                 continue
-            price = stop_exit_price(position.side, position.stop_price, candle)
+            price = stop_exit_price(position.direction, position.stop_price, candle)
             if price is None:
                 continue
             is_ambiguous = self._has_fillable_exit_limit(position, candle)
             self._drop_orders_of(position.position_id)
             details = {"stop_price": str(position.stop_price), "ambiguous_minute": str(is_ambiguous).lower()}
-            event = EngineEventRecord(EventKind.STOP_HIT, "Stop reached", market_id, position.position_id, details)
+            event = EngineEventRecord(EventType.STOP_HIT, "Stop reached", market_id, position.position_id, details)
             await self._events.record(position.run_strategy_id, candle.open_time + MINUTE, event)
-            fill = self._fill(price, position.side == Side.SHORT, market, candle.open_time + MINUTE)
-            await self._ledger.close(position, fill, CloseReason.STOP, is_ambiguous=is_ambiguous)
+            fill = self._fill(price, position.direction == DirectionType.SHORT, market, candle.open_time + MINUTE)
+            await self._ledger.close(position, fill, CloseReasonType.STOP, is_ambiguous=is_ambiguous)
 
     async def _expire(self, market_id: int, close_time: datetime) -> None:
         for order in [o for o in self._orders if o.market_id == market_id and o.expires_at and o.expires_at <= close_time]:
-            if order.limit and order.limit.on_expiry == ExpiryAction.MARKET:
+            if order.limit and order.limit.on_expiry == ExpiryType.SWITCH_TO_MARKET:
                 order.plan, order.placed_at = MarketOrder(), close_time
-                await self._order_event(order, EventKind.ORDER_TO_MARKET, close_time)
+                await self._order_event(order, EventType.ORDER_TO_MARKET, close_time)
                 continue
             self._orders.remove(order)
-            await self._order_event(order, EventKind.ORDER_EXPIRED, close_time)
+            await self._order_event(order, EventType.ORDER_EXPIRED, close_time)
 
     async def _execute(self, order: SimOrder, fill: Fill) -> None:
         self._orders.remove(order)
@@ -166,10 +167,10 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
         position = self._ledger.positions.get(order.position_id or 0)
         if position is not None:
             self._drop_orders_of(position.position_id)
-            await self._ledger.close(position, fill, CloseReason.SIGNAL)
+            await self._ledger.close(position, fill, CloseReasonType.SIGNAL)
 
     def _due(self, market_id: int, candle: Candle, *, is_limit: bool) -> list[SimOrder]:
-        """Waiting orders of the market, of one kind, placed before this minute started."""
+        """Waiting orders of the market, of one purpose, placed before this minute started."""
         return [
             order
             for order in self._orders
@@ -190,17 +191,17 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
         filled = with_slippage(price, is_buy, market.slippage)
         return Fill(filled, market.taker_fee, abs(filled - price), time)
 
-    def _new_order(self, run_strategy_id: int, market_id: int, purpose: OrderPurpose, is_buy: bool) -> SimOrder:
+    def _new_order(self, run_strategy_id: int, market_id: int, purpose: OrderPurposeType, is_buy: bool) -> SimOrder:
         order_id, self._next_order_id = self._next_order_id, self._next_order_id + 1
         return SimOrder(order_id, run_strategy_id, market_id, purpose, is_buy, MarketOrder(), self._now, "")
 
     async def _sent(self, order: SimOrder) -> None:
         self._orders.append(order)
-        await self._order_event(order, EventKind.ORDER_SENT, self._now)
+        await self._order_event(order, EventType.ORDER_SENT, self._now)
 
-    async def _order_event(self, order: SimOrder, kind: EventKind, time: datetime) -> None:
+    async def _order_event(self, order: SimOrder, event_type: EventType, time: datetime) -> None:
         details = {"purpose": order.purpose.value, "order_type": "limit" if order.limit else "market"}
         if order.sized is not None and order.sized.is_reduced:
             details["size_reduced"] = "capital x leverage below the risk per trade"
-        event = EngineEventRecord(kind, order.reason, order.market_id, order.position_id, details)
+        event = EngineEventRecord(event_type, order.reason, order.market_id, order.position_id, details)
         await self._events.record(order.run_strategy_id, time, event)

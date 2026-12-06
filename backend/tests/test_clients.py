@@ -10,7 +10,7 @@ from app.clients.simulated.client import SimulatedClient
 from app.core.clock import SimulatedClock
 from app.core.errors import ExternalServiceError
 from app.core.types import Symbol, Timeframe
-from app.engine.contract.models import Candle, OrderRequest, Side
+from app.engine.models.market import Candle
 from tests.conftest import START
 
 BTC = Symbol("BTC", "USD")
@@ -60,19 +60,3 @@ async def test_simulated_client_shows_only_closed_candles() -> None:
     assert await client.fetch_candles(BTC, Timeframe.M1) == []  # the 00:00-00:01 candle is still open
     clock.advance(timedelta(minutes=2))
     assert [candle.close for candle in await client.fetch_candles(BTC, Timeframe.M1)] == [Decimal("100"), Decimal("101")]
-
-    # At 00:02 the last closed candle is 00:01-00:02: the order is filled at its close.
-    position = await client.open_position(OrderRequest(BTC, Side.LONG, Decimal("1"), leverage=2))
-    assert position.entry_price == Decimal("101")
-    assert position.opened_at == clock.now()
-
-
-async def test_simulated_price_ignores_a_longer_candle_still_open() -> None:
-    clock = SimulatedClock(START + timedelta(minutes=30))
-    client = SimulatedClient(clock)
-    client.load_candles(Timeframe.M1, [_candle(29, "129")])
-    client.load_candles(Timeframe.H1, [_candle(0, "160")])  # the hour closes at 01:00: its close is in the future
-
-    position = await client.open_position(OrderRequest(BTC, Side.LONG, Decimal("1"), leverage=2))
-
-    assert position.entry_price == Decimal("129")

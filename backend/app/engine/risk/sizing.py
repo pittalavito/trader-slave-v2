@@ -10,11 +10,13 @@ Fees and slippage are not part of the risk per trade.
 
 from decimal import ROUND_DOWN, Decimal
 
-from app.engine.contract.decisions import Entry, LimitOrder
-from app.engine.contract.layers import Blocked, SizedEntry, SizingLayer, StrategyState
-from app.engine.contract.models import MarketView, Side
-from app.engine.risk.limits import MarketRules, StrategyLimits, check_leverage
+from app.engine.enums import DirectionType
+from app.engine.interfaces import SizingLayer
+from app.engine.models.decisions import Blocked, Entry, LimitOrder, SizedEntry, StrategyState
+from app.engine.models.market import MarketView
+from app.engine.risk.limits import check_leverage
 from app.engine.risk.margin import is_stop_before_liquidation, liquidation_price
+from app.engine.risk.models.risk_models import MarketRules, StrategyLimits
 
 
 class RiskSizing(SizingLayer):
@@ -29,11 +31,11 @@ class RiskSizing(SizingLayer):
         limits = self._strategies[state.run_strategy_id]
         leverage = limits.leverage if rules.is_perpetual else Decimal(1)
         price = entry.order.price if isinstance(entry.order, LimitOrder) else market.last_price
-        loss_per_unit = price - entry.stop_price if entry.side == Side.LONG else entry.stop_price - price
+        loss_per_unit = price - entry.stop_price if entry.direction == DirectionType.LONG else entry.stop_price - price
         if loss_per_unit <= 0:
             return Blocked("Stop on the wrong side of the entry price")
         if rules.is_perpetual and not is_stop_before_liquidation(
-            entry.side, entry.stop_price, liquidation_price(entry.side, price, leverage)
+            entry.direction, entry.stop_price, liquidation_price(entry.direction, price, leverage)
         ):
             return Blocked("Stop beyond the liquidation price")
         wanted = state.capital * limits.risk_per_trade / loss_per_unit

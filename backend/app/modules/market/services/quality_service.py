@@ -11,14 +11,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.errors import DomainError
 from app.core.observability import observed
 from app.core.types import Period
+from app.modules.market.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.market.repositories.models.query_params import QualityThresholds
-from app.modules.market.repositories.models.tables import AnomalyKind, AnomalyStatus, DataAnomaly
+from app.modules.market.repositories.models.tables import DataAnomaly
 
 
-class QualityChecker:
+class QualityService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession], thresholds: QualityThresholds) -> None:
         self._session_factory = session_factory
         self._thresholds = thresholds
@@ -83,7 +84,7 @@ async def _check_not_locked(session: AsyncSession, anomaly: DataAnomaly) -> None
 
 async def _fill(anomalies: AnomalyRepository, anomaly: DataAnomaly) -> None:
     details = {"anomaly_id": anomaly.id}
-    if anomaly.kind is not AnomalyKind.GAP:
+    if anomaly.anomaly_type is not AnomalyType.GAP:
         raise DomainError("Only gaps can be filled", code="anomaly_not_fillable", details=details)
     if await anomalies.fill_gap(anomaly) == 0:
         # The candle before the gap gives the price of the flat candles: without it nothing can be filled.

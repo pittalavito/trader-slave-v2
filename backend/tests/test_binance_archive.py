@@ -7,11 +7,12 @@ from decimal import Decimal
 import httpx
 import pytest
 
-from app.clients.base import HistoricalDataSource
 from app.clients.binance.archive import BinanceArchive
+from app.clients.interfaces import HistoricalDataSource
+from app.core.enums import MarketType
 from app.core.errors import ExternalServiceError
-from app.core.types import MarketType, Symbol
-from app.engine.contract.models import Candle, Funding
+from app.core.types import Symbol
+from app.engine.models.market import Candle, Funding
 
 BTC = Symbol("BTC", "USDT")
 JAN = datetime(2025, 1, 1, tzinfo=UTC)
