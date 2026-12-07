@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.core.models.enums import MarketType, Timeframe
 from app.engine.models.enums import CloseReasonType, DirectionType, EventType
 from app.modules.engine_runs.models.enums import RunStatus
+from app.modules.strategies.models.enums import ParamValueType
 
 
 class RunResponse(BaseModel):
@@ -62,6 +63,7 @@ class StrategyReportResponse(BaseModel):
     strategy: str
     timeframe: Timeframe
     market_ids: list[int]
+    params: dict[str, str]  # every parameter the run used, defaults included, e.g. {"stop_loss": "0.0175"}
     metrics: MetricsResponse
     first_cycle: str | None  # first cycle after the warm-up (ISO time)
 
@@ -120,3 +122,20 @@ class ReportResponse(BaseModel):
     trades: list[TradeResponse]
     events: list[EventResponse]
     is_events_cut: bool  # True when the run has more events than the report lists
+
+
+class StrategyParamResponse(BaseModel):
+    """One parameter of a strategy, values as text: fractions like "0.0175" (1.75%), integers like "72"."""
+
+    key: str
+    value_type: ParamValueType
+    default: str
+    minimum: str
+    maximum: str
+
+
+class StrategySpecResponse(BaseModel):
+    """A strategy the engine knows, with the parameters the launch form shows prefilled."""
+
+    name: str
+    params: list[StrategyParamResponse]

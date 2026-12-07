@@ -82,7 +82,17 @@ const metrics = {
 const report: ReportResponse = {
   run: run(),
   metrics,
-  strategies: [{ run_strategy_id: 5, strategy: "pattern", timeframe: "5m", market_ids: [7], metrics, first_cycle: "2025-03-01T00:00:00Z" }],
+  strategies: [
+    {
+      run_strategy_id: 5,
+      strategy: "pattern",
+      timeframe: "5m",
+      market_ids: [7],
+      params: { stop_loss: "0.0175" },
+      metrics,
+      first_cycle: "2025-03-01T00:00:00Z",
+    },
+  ],
   markets: [{ id: 7, symbol: "SOL/USDT", market_type: "perpetual" }],
   missing_minutes: { "7": 12 },
   equity: [],
@@ -153,7 +163,18 @@ test("a new backtest is sent with fractions and the slippage multiplier", async 
         },
       ],
     },
-    "GET /api/backtest/strategies": { status: 200, body: ["pattern"] },
+    "GET /api/backtest/strategies": {
+      status: 200,
+      body: [
+        {
+          name: "pattern",
+          params: [
+            { key: "stop_loss", value_type: "fraction", default: "0.0175", minimum: "0.001", maximum: "0.2" },
+            { key: "window", value_type: "integer", default: "72", minimum: "20", maximum: "500" },
+          ],
+        },
+      ],
+    },
     "GET /api/market/summary": {
       status: 200,
       body: [
@@ -183,6 +204,10 @@ test("a new backtest is sent with fractions and the slippage multiplier", async 
   await userEvent.type(screen.getByLabelText(/^Da/), "2025-03-01");
   await userEvent.click(screen.getByRole("textbox", { name: "Strategia" }));
   await userEvent.click(await screen.findByRole("option", { name: "pattern", hidden: true }));
+  const stopLoss = await screen.findByRole("textbox", { name: /^Stop loss/ });
+  expect(stopLoss).toHaveValue("1.75%");
+  await userEvent.clear(stopLoss);
+  await userEvent.type(stopLoss, "2");
   await userEvent.click(screen.getByLabelText("SOL/USDT perpetui"));
   await userEvent.click(screen.getByRole("textbox", { name: /Slittamento/ }));
   await userEvent.click(await screen.findByRole("option", { name: "Doppio (x2)", hidden: true }));
@@ -198,7 +223,16 @@ test("a new backtest is sent with fractions and the slippage multiplier", async 
     cost_profile_id: 1,
     slippage_multiplier: "2",
     daily_loss_limit: "0.05",
-    strategies: [{ strategy: "pattern", capital_share: "1", risk_per_trade: "0.01", daily_loss_limit: "0.03", market_ids: [7] }],
+    strategies: [
+      {
+        strategy: "pattern",
+        capital_share: "1",
+        risk_per_trade: "0.01",
+        daily_loss_limit: "0.03",
+        params: { stop_loss: "0.02", window: "72" },
+        market_ids: [7],
+      },
+    ],
   });
 });
 

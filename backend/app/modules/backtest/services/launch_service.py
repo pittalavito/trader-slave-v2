@@ -24,7 +24,7 @@ from app.modules.engine_runs.repositories.run_strategy_market_repository import 
 from app.modules.engine_runs.repositories.run_strategy_repository import RunStrategyRepository
 from app.modules.jobs.services.job_service import JobService
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.strategies.registry import build_strategy
+from app.modules.strategies.registry import build_strategy, resolve_params
 
 # The app leverage cap: it moves to the admin Impostazioni page (a DB setting) with the settings work.
 LEVERAGE_CAP = 3
@@ -137,7 +137,7 @@ async def _add_strategies(session: AsyncSession, run_id: int, items: list[Strate
             strategy=item.strategy,
             timeframe=item.timeframe,
             capital_share=item.capital_share,
-            params=item.params,
+            params=resolve_params(item.strategy, item.params),  # every value, defaults included, as the run uses them
             risk_per_trade=item.risk_per_trade,
             leverage=item.leverage,
             daily_loss_limit=item.daily_loss_limit,

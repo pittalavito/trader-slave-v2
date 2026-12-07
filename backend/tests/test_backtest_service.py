@@ -23,6 +23,7 @@ from app.modules.engine_runs.repositories.run_strategy_market_repository import 
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies import registry
+from app.modules.strategies.models.strategy_models import StrategySpec
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")
@@ -64,7 +65,7 @@ class Control:
 
 @pytest.fixture(autouse=True)
 def registered_strategy() -> Iterator[None]:
-    registry.STRATEGIES["buy_then_sell"] = lambda params: BuyThenSell()
+    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params: BuyThenSell())
     yield
     registry.STRATEGIES.pop("buy_then_sell")
 

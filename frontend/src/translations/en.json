@@ -257,7 +257,28 @@
       "sharesOver": "The strategy shares exceed 100% of the capital.",
       "submit": "Launch backtest",
       "confirmTitle": "Launch the backtest?",
-      "confirmMessage": "The backtest is queued and starts as soon as the long jobs process is free. You can stop it from the Runs tab."
+      "confirmMessage": "The backtest is queued and starts as soon as the long jobs process is free. You can stop it from the Runs tab.",
+      "params": "Strategy parameters",
+      "paramsHint": "Prefilled with the suggested values. The values used are saved in the run.",
+      "paramRange": "Between {{min}} and {{max}}"
+    },
+    "params": {
+      "stop_loss": "Stop loss",
+      "take_profit": "Take profit",
+      "window": "Candles analysed",
+      "look_back": "Candles around a high",
+      "tolerance": "Tolerance",
+      "min_distance": "Minimum distance",
+      "pennant_pole": "Pennant pole"
+    },
+    "paramHints": {
+      "stop_loss": "Distance of the stop from the entry price",
+      "take_profit": "Gain beyond which the position closes, if the newest pattern no longer confirms",
+      "window": "Last 5-minute candles searched for patterns (72 = 6 hours)",
+      "look_back": "A high is higher than this many candles before and after",
+      "tolerance": "How far two highs (or lows) may differ and still count as equal",
+      "min_distance": "Candles at least between two points of a pattern",
+      "pennant_pole": "Move before the triangle for it to be a pennant"
     },
     "report": {
       "back": "Back to runs",

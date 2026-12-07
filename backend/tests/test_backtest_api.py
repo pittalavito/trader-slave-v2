@@ -12,13 +12,14 @@ from app.modules.cost_profiles.repositories.models.tables import CostProfile
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies import registry
+from app.modules.strategies.models.strategy_models import StrategySpec
 from tests.test_backtest_service import BuyThenSell, Control, _minute
 from tests.test_market_import_run import _login_as
 
 
 @pytest.fixture(autouse=True)
 def registered_strategy() -> Iterator[None]:
-    registry.STRATEGIES["buy_then_sell"] = lambda params: BuyThenSell()
+    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params: BuyThenSell())
     yield
     registry.STRATEGIES.pop("buy_then_sell")
 
@@ -75,6 +76,7 @@ async def test_launch_run_and_report(container: Container, client: AsyncClient) 
     metrics = report["metrics"]
     assert (metrics["trades"], metrics["winning_trades"], Decimal(metrics["net_pnl"])) == (1, 1, Decimal(100))
     assert report["strategies"][0]["metrics"]["trades"] == 1
+    assert report["strategies"][0]["params"] == {}
     assert any(event["position_id"] == trade["id"] for event in report["events"])
     listed = (await client.get("/backtest/runs")).json()
     assert [(item["id"], Decimal(item["final_equity"])) for item in listed] == [(run_id, Decimal(10100))]
@@ -93,18 +95,34 @@ async def test_stop_a_waiting_run_then_delete_it(container: Container, client: A
 
 @pytest.mark.parametrize(
     ("changes", "code"),
-    [({"leverage": "4"}, "leverage_out_of_range"), ({"strategy": "missing"}, "unknown_strategy")],
+    [
+        ({"leverage": "4"}, "leverage_out_of_range"),
+        ({"strategy": "missing"}, "unknown_strategy"),
+        ({"strategy": "pattern", "params": {"window": "5"}}, "invalid_strategy_param"),
+    ],
 )
-async def test_launch_refuses_bad_strategies(container: Container, client: AsyncClient, changes: dict[str, str], code: str) -> None:
+async def test_launch_refuses_bad_strategies(container: Container, client: AsyncClient, changes: dict[str, object], code: str) -> None:
     await _login_as(container, client, RoleType.ADMIN)
     market_id, profile_id = await _setup(container)
     response = await client.post("/backtest/runs", json=_form(market_id, profile_id, **changes))
     assert response.json()["error"]["code"] == code
 
 
+async def test_launch_saves_every_strategy_param(container: Container, client: AsyncClient) -> None:
+    await _login_as(container, client, RoleType.ADMIN)
+    form = _form(*await _setup(container), strategy="pattern", params={"stop_loss": "0.02"})
+    run_id = (await client.post("/backtest/runs", json=form)).json()["run"]["id"]
+    params = (await client.get(f"/backtest/runs/{run_id}")).json()["strategies"][0]["params"]
+    assert params["stop_loss"] == "0.02" and params["window"] == "72" and len(params) == 7
+
+
 async def test_strategies_for_the_form(container: Container, client: AsyncClient) -> None:
     await _login_as(container, client, RoleType.ADMIN)
-    assert "buy_then_sell" in (await client.get("/backtest/strategies")).json()
+    strategies = {item["name"]: item for item in (await client.get("/backtest/strategies")).json()}
+    assert strategies["buy_then_sell"]["params"] == []
+    assert {"key": "stop_loss", "value_type": "fraction", "default": "0.0175", "minimum": "0.001", "maximum": "0.2"} in strategies[
+        "pattern"
+    ]["params"]
 
 
 async def test_only_the_admin_sees_backtests(container: Container, client: AsyncClient) -> None:

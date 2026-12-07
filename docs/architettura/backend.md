@@ -64,7 +64,7 @@ backend/
 │   │   ├── portfolios/       portafogli, strategie attive, limiti di rischio, operazioni
 │   │   ├── market/           candele, simboli, aggiornamento dei dati
 │   │   ├── jobs/             coda dei lavori lunghi: invio, elenco, stop
-│   │   ├── strategies/       le strategie (livello segnale), una per file
+│   │   ├── strategies/       le strategie (livello segnale), una cartella ciascuna (pattern/), e registry.py con i parametri dichiarati
 │   │   ├── backtest/         esecuzione e report dei backtest
 │   │   ├── cost_profiles/    profili costi: commissioni, slittamento e regole delle quantità per exchange
 │   │   └── notifications/    Telegram
