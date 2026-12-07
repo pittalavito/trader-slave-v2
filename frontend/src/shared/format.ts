@@ -13,3 +13,21 @@ export function formatDate(value: string | null, language: string): string {
   if (!value) return "-";
   return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
+
+/** "+8,4%" from a fraction (0.084); "-" when there is no value. */
+export function formatPercent(value: string | number | null | undefined, language: string, signed = true): string {
+  if (value === null || value === undefined) return "-";
+  return new Intl.NumberFormat(language, {
+    style: "percent",
+    maximumFractionDigits: 1,
+    signDisplay: signed ? "exceptZero" : "auto",
+  }).format(Number(value));
+}
+
+/** Money and prices: at most 2 decimals for amounts, more for small prices. */
+export function formatAmount(value: string | number | null | undefined, language: string, signed = false): string {
+  if (value === null || value === undefined) return "-";
+  const number = Number(value);
+  const digits = Math.abs(number) !== 0 && Math.abs(number) < 1 ? 4 : 2;
+  return new Intl.NumberFormat(language, { maximumFractionDigits: digits, signDisplay: signed ? "exceptZero" : "auto" }).format(number);
+}

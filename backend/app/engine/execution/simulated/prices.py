@@ -9,7 +9,7 @@ Decisions behind them (engine design, 3-4/12/2026):
 
 from decimal import Decimal
 
-from app.engine.enums import DirectionType
+from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle
 
 

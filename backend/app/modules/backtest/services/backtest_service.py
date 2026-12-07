@@ -19,7 +19,7 @@ from app.modules.backtest.services.helpers.backtest_plan import build_plan
 from app.modules.backtest.services.helpers.backtest_rows import data_notes, equity_row, event_row, position_row
 from app.modules.backtest.services.helpers.backtest_watcher import QueueWatcher
 from app.modules.backtest.services.models.backtest_models import StoredRun
-from app.modules.engine_runs.enums import RunStatus, RunType
+from app.modules.engine_runs.models.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
 from app.modules.engine_runs.repositories.position_repository import PositionRepository

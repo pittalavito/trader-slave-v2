@@ -6,11 +6,11 @@ from sqlalchemy import text
 
 from app.cli import parse_args
 from app.core.container import Container
-from app.core.enums import MarketType
 from app.core.errors import NotFoundError
-from app.core.types import MarketRef, Period, Symbol, Timeframe
+from app.core.models.enums import MarketType, Timeframe
+from app.core.types import MarketRef, Period, Symbol
 from app.engine.models.market import Candle, Funding
-from app.modules.market.enums import AnomalyType
+from app.modules.market.models.enums import AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository

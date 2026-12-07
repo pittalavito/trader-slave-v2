@@ -5,15 +5,15 @@ from decimal import Decimal
 import pytest
 
 from app.core.container import Container
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType, Timeframe
 from app.core.queue import Progress, StopRequested
-from app.core.types import Symbol, Timeframe
-from app.engine.enums import DirectionType
+from app.core.types import Symbol
 from app.engine.interfaces import Strategy
 from app.engine.models.decisions import CycleInput, Decision, Entry, Exit
+from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle, CandleNeed
 from app.modules.backtest.services.backtest_service import BacktestService
-from app.modules.engine_runs.enums import RunStatus, RunType
+from app.modules.engine_runs.models.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.event_repository import EventRepository
 from app.modules.engine_runs.repositories.models.columns import CostSnapshot
 from app.modules.engine_runs.repositories.models.tables import EngineRun, EngineRunStrategy

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 
 
 @dataclass(frozen=True, slots=True)

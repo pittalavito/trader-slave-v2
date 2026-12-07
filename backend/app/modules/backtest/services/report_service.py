@@ -8,7 +8,8 @@ from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.types import Period, Symbol, Timeframe
+from app.core.models.enums import Timeframe
+from app.core.types import Period, Symbol
 from app.modules.backtest.controllers.models.responses import (
     CostProfileResponse,
     EventResponse,
@@ -21,7 +22,7 @@ from app.modules.backtest.controllers.models.responses import (
 )
 from app.modules.backtest.services.helpers import report_metrics
 from app.modules.backtest.services.models.report_models import EquityValue, RunRows
-from app.modules.engine_runs.enums import RunType
+from app.modules.engine_runs.models.enums import RunType
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository

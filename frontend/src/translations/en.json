@@ -173,7 +173,7 @@
     "note": "Note (optional)",
     "fill": "Fill",
     "keep": "Keep as is",
-    "kinds": {
+    "anomalyType": {
       "gap": "Gap",
       "suspicious": "Suspicious",
       "corrected": "Corrected"
@@ -316,7 +316,7 @@
       "pickHint": "Choose a trade to see the signal that opened it.",
       "entryLine": "entry",
       "stopLine": "stop",
-      "detailTitle": "Trade {{number}}: {{side}} on {{coin}}",
+      "detailTitle": "Trade {{number}}: {{direction}} on {{coin}}",
       "signal": "Signal",
       "entry": "Entry",
       "stop": "Stop",
@@ -329,38 +329,38 @@
       "opened": "Opened",
       "reason": "Close"
     },
-    "side": {
+    "directionType": {
       "long": "long",
       "short": "short"
     },
-    "close": {
+    "closeReasonType": {
       "signal": "Signal",
       "stop": "Stop",
       "liquidation": "Liquidation",
       "emergency": "Emergency",
       "end_of_run": "End of run"
     },
+    "eventType": {
+      "signal": "Signal",
+      "entry_blocked": "Entry blocked",
+      "order_sent": "Order sent",
+      "order_filled": "Order filled",
+      "order_expired": "Order expired",
+      "order_to_market": "Order switched to market",
+      "stop_hit": "Stop",
+      "stop_moved": "Stop moved",
+      "position_closed": "Position closed",
+      "liquidation": "Liquidation",
+      "brake_triggered": "Brake triggered",
+      "error": "Error"
+    },
     "events": {
       "title": "Events",
-      "kind": "Kind",
-      "allKinds": "All kinds",
+      "type": "Kind",
+      "allTypes": "All kinds",
       "time": "Time",
       "reason": "Reason",
-      "cut": "Showing the first {{count}} events.",
-      "kinds": {
-        "signal": "Signal",
-        "entry_blocked": "Entry blocked",
-        "order_sent": "Order sent",
-        "order_filled": "Order filled",
-        "order_expired": "Order expired",
-        "order_to_market": "Order switched to market",
-        "stop_hit": "Stop",
-        "stop_moved": "Stop moved",
-        "position_closed": "Position closed",
-        "liquidation": "Liquidation",
-        "brake_triggered": "Brake triggered",
-        "error": "Error"
-      }
+      "cut": "Showing the first {{count}} events."
     },
     "errors": {
       "period_not_past": "The backtest must end before today.",

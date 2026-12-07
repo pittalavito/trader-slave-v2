@@ -10,11 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
 from typing import NewType
 
-from app.core.enums import MarketType
 from app.core.errors import DomainError, ValidationError
+from app.core.models.enums import MarketType
 
 # One id type per entity: for mypy a UserId is not a PortfolioId.
 UserId = NewType("UserId", int)
@@ -117,35 +116,3 @@ class Period:
     def __str__(self) -> str:
         """Short form for logs, e.g. "2026-08-01 00:00 -> 2026-09-01 00:00"."""
         return f"{self.start:%Y-%m-%d %H:%M} -> {self.end:%Y-%m-%d %H:%M}"
-
-
-class TimeframeBlock(StrEnum):
-    """The three timeframe blocks of the functional specification."""
-
-    FAST = "fast"  # 1-3 minutes
-    MEDIUM = "medium"  # 5-30 minutes
-    SLOW = "slow"  # from 1 hour to 1 day
-
-
-class Timeframe(StrEnum):
-    M1 = "1m"
-    M3 = "3m"
-    M5 = "5m"
-    M15 = "15m"
-    M30 = "30m"
-    H1 = "1h"
-    H4 = "4h"
-    D1 = "1d"
-
-    @property
-    def seconds(self) -> int:
-        unit = {"m": 60, "h": 3600, "d": 86400}[self.value[-1]]
-        return int(self.value[:-1]) * unit
-
-    @property
-    def block(self) -> TimeframeBlock:
-        if self.seconds <= 3 * 60:
-            return TimeframeBlock.FAST
-        if self.seconds <= 30 * 60:
-            return TimeframeBlock.MEDIUM
-        return TimeframeBlock.SLOW

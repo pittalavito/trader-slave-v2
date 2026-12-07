@@ -3,8 +3,8 @@
 from datetime import datetime
 from typing import Any, Protocol
 
-from app.core.enums import MarketType
-from app.core.types import Symbol, Timeframe
+from app.core.models.enums import MarketType, Timeframe
+from app.core.types import Symbol
 from app.engine.models.market import Candle, Funding
 
 

@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
-ENGINE_ALLOWED = ("app.engine", "app.core.types", "app.core.enums", "app.core.errors", "app.core.observability")
+ENGINE_ALLOWED = ("app.engine", "app.core.types", "app.core.models.enums", "app.core.errors", "app.core.observability")
 
 
 def _imports(path: Path) -> list[str]:

@@ -4,7 +4,9 @@ import en from "./translations/en.json";
 import it from "./translations/it.json";
 
 export const LANGUAGES = ["it", "en"] as const;
+
 export type Language = (typeof LANGUAGES)[number];
+
 const STORAGE_KEY = "language";
 
 function savedLanguage(): Language {

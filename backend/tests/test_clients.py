@@ -9,7 +9,8 @@ from app.clients.kraken.client import KrakenFuturesClient
 from app.clients.simulated.client import SimulatedClient
 from app.core.clock import SimulatedClock
 from app.core.errors import ExternalServiceError
-from app.core.types import Symbol, Timeframe
+from app.core.models.enums import Timeframe
+from app.core.types import Symbol
 from app.engine.models.market import Candle
 from tests.conftest import START
 

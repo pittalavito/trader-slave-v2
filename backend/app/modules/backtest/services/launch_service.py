@@ -9,12 +9,12 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
-from app.core.enums import MarketType
 from app.core.errors import DomainError, ValidationError
+from app.core.models.enums import MarketType
 from app.core.observability import observed
 from app.modules.backtest.controllers.models.requests import BacktestRequest, StrategyRequest
 from app.modules.backtest.services.models.backtest_models import BACKTEST, BacktestJob
-from app.modules.engine_runs.enums import RunStatus, RunType
+from app.modules.engine_runs.models.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.models.columns import CostSnapshot, RunSettings
 from app.modules.engine_runs.repositories.models.tables import CostProfile, EngineRun, EngineRunStrategy

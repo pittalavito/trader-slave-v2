@@ -3,7 +3,8 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 
-from app.core.types import Period, Timeframe
+from app.core.models.enums import Timeframe
+from app.core.types import Period
 from app.engine.models.market import Candle, Funding
 from app.engine.modes.backtest.models.backtest_models import BacktestProgress
 

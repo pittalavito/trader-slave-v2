@@ -3,8 +3,8 @@
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 
-from app.core.enums import MarketType
 from app.core.errors import DomainError, NotFoundError
+from app.core.models.enums import MarketType
 from app.core.types import MarketRef
 from app.db.repository import Repository
 from app.modules.market.repositories.models.query_results import MarketSummary

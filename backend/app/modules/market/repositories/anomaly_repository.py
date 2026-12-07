@@ -10,7 +10,7 @@ from sqlalchemy import CursorResult, TextClause, select, text
 
 from app.core.types import Period
 from app.db.repository import Repository
-from app.modules.market.enums import AnomalyStatus
+from app.modules.market.models.enums import AnomalyStatus
 from app.modules.market.repositories.models.query_params import QualityThresholds
 from app.modules.market.repositories.models.tables import DataAnomaly
 

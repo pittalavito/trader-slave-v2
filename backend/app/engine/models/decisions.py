@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from app.engine.enums import DirectionType, ExpiryType
+from app.engine.models.enums import DirectionType, ExpiryType
 from app.engine.models.market import MarketView
 
 

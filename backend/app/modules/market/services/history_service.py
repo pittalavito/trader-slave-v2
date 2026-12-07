@@ -14,7 +14,7 @@ from app.core.observability import observed
 from app.core.types import MarketRef
 from app.modules.jobs.repositories.models.tables import Job
 from app.modules.jobs.services.job_service import JobService
-from app.modules.market.enums import AnomalyStatus, ImportCoinType
+from app.modules.market.models.enums import AnomalyStatus, ImportCoinType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository

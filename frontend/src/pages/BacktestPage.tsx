@@ -2,12 +2,13 @@ import { Badge, Stack, Tabs, Text, Title } from "@mantine/core";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { LaunchForm } from "../backtest/LaunchForm";
-import { isRunActive, profilesQuery, reportQuery, runsQuery, strategiesQuery } from "../backtest/queries";
-import { ReportView } from "../backtest/ReportView";
-import { RunsTab } from "../backtest/RunsTab";
-import type { BacktestSearch, BacktestTab } from "../backtest/search";
-import { summaryQuery } from "../market/queries";
+import { profilesQuery, reportQuery, runsQuery, strategiesQuery } from "../backtest/api/backtestQueries";
+import { LaunchForm } from "../backtest/components/LaunchForm";
+import { ReportView } from "../backtest/components/ReportView";
+import { RunsTab } from "../backtest/components/RunsTab";
+import type { BacktestSearch, BacktestTab } from "../backtest/helpers/backtestSearch";
+import { isRunActive } from "../backtest/helpers/runStatus";
+import { summaryQuery } from "../market/api/marketQueries";
 
 /** Admin page of the backtests: the runs with their report, and the form of a new one. Tab, report and trade live in the address. */
 export function BacktestPage({ search }: { search: BacktestSearch }) {

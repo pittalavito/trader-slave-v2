@@ -1,7 +1,7 @@
 """Queries of the `engine_positions` table."""
 
 from app.db.repository import Repository
-from app.engine.enums import PositionStatus
+from app.engine.models.enums import PositionStatus
 from app.modules.engine_runs.repositories.models.tables import EnginePosition
 
 

@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 
 
 class UserResponse(BaseModel):

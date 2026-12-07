@@ -8,8 +8,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.enums import CloseReasonType, DirectionType, OrderPurposeType
 from app.engine.models.decisions import LimitOrder, OpenPosition, OrderPlan, SizedEntry
+from app.engine.models.enums import CloseReasonType, DirectionType, OrderPurposeType
 
 
 @dataclass(frozen=True, slots=True)

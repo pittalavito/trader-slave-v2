@@ -8,7 +8,7 @@ from collections import deque
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from app.core.types import Timeframe
+from app.core.models.enums import Timeframe
 from app.engine.models.market import Candle
 
 MINUTE = timedelta(minutes=1)

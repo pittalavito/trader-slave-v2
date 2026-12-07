@@ -28,13 +28,13 @@ Le regole che valgono per ogni modifica e i controlli da fare prima di una PR. L
 
 ## Struttura e nomi
 
-Una regola sola per tutto il backend (aree, motore, clients, core): **in ogni cartella i file di logica, accanto `models/` per i dati, `enums.py` per le scelte fisse e `interfaces.py` per le interfacce**. Nessuna classe di dati dentro un file di logica.
+Una regola sola per tutto il backend (aree, motore, clients, core): **in ogni cartella i file di logica, accanto `models/` per i dati e `interfaces.py` per le interfacce**. Gli enum sono dati: stanno in `models/enums.py` della cartella che li possiede, mai sparsi. Nessuna classe di dati dentro un file di logica.
 
 ### Un'area
 
 ```
 modules/<area>/
-├── enums.py                         enum dell'area, usati da tutti i livelli (tabelle comprese)
+├── models/enums.py                  enum dell'area, usati da tutti i livelli (tabelle comprese)
 ├── controllers/                     le due porte d'ingresso dell'area
 │   ├── <argomento>_controller.py    endpoint dell'API (uno o più per area, uno per argomento)
 │   ├── <area>_job_controller.py     lavori in coda: quale service esegue ogni lavoro
@@ -62,7 +62,7 @@ modules/<area>/
 
 ### Il motore
 
-`app/engine/` è **chiuso**: importa solo se stesso e tipi, enum, errori e log di `app/core` (controllato da `tests/test_architecture.py`). Stessa forma: `enums.py`, `interfaces.py` (i livelli), `models/` per i dati comuni, e in ogni sottocartella `models/<nome>_models.py` e, se serve, `interfaces.py`.
+`app/engine/` è **chiuso**: importa solo se stesso e tipi, enum (`app/core/models/enums.py`), errori e log di `app/core` (controllato da `tests/test_architecture.py`). Stessa forma: `interfaces.py` (i livelli), `models/` per i dati comuni con `models/enums.py`, e in ogni sottocartella `models/<nome>_models.py` e, se serve, `interfaces.py`.
 
 ### Nomi
 
@@ -80,6 +80,7 @@ I dettagli sono in [architettura/backend.md](../architettura/backend.md#struttur
 ## Frontend
 
 - Stile e formattazione con **Biome** (`biome.json`), test con **Vitest**.
+- Ogni area ha le cartelle fisse `components/`, `api/`, `models/`, `helpers/` (dettagli in [architettura/frontend.md](../architettura/frontend.md#struttura-delle-cartelle)). Gli helper hanno il nome di quello che fanno; quello che serve a più aree va in `src/shared/`, mai copiato. I tipi hanno lo stesso nome del backend e le chiavi delle traduzioni per i valori di un enum hanno il nome dell'enum (`backtest.directionType.long`).
 - I tipi dell'API si generano dallo schema del backend, non si scrivono a mano: dopo una modifica all'API lanciare `npm run api:types` nella cartella `frontend` e committare `openapi.json` e `src/api/schema.d.ts`.
 
 ## Controlli prima di una PR

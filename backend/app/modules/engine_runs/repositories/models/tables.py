@@ -12,10 +12,9 @@ from sqlalchemy import DateTime, Enum, ForeignKey, Index, Integer, Numeric, Stri
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import MarketType
-from app.core.types import Timeframe
+from app.core.models.enums import MarketType, Timeframe
 from app.db.base import Base, TimestampMixin
-from app.engine.enums import (
+from app.engine.models.enums import (
     CloseReasonType,
     DirectionType,
     EventType,
@@ -26,7 +25,7 @@ from app.engine.enums import (
     OrderType,
     PositionStatus,
 )
-from app.modules.engine_runs.enums import RunStatus, RunStrategyStatus, RunType
+from app.modules.engine_runs.models.enums import RunStatus, RunStrategyStatus, RunType
 from app.modules.engine_runs.repositories.models.columns import (
     CostSnapshot,
     EventDetails,

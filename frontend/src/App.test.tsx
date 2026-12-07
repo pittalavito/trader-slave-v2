@@ -1,10 +1,11 @@
-import "./i18n";
 import { screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
+import "./i18n";
+import userEvent from "@testing-library/user-event";
 import { fakeApi, renderApp } from "./test-utils";
 
 const notLoggedIn = { status: 401, body: { error: { code: "not_authenticated", message: "", details: {} } } };
+
 const admin = { id: 1, email: "admin@example.com", role: "admin" };
 
 afterEach(() => vi.unstubAllGlobals());
