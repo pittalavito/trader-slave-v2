@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import QualityServiceDep, ReaderServiceDep, require_role
 from app.core.models.enums import RoleType
-from app.core.types import Period
+from app.core.models.value_models import Period
 from app.modules.market.controllers.models.requests import AnomalyDecisionRequest, CandlePageRequest
 from app.modules.market.controllers.models.responses import AnomalyPageResponse, AnomalyResponse, CandleResponse, FundingResponse
 from app.modules.market.models.enums import AnomalyStatus

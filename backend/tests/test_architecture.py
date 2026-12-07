@@ -1,6 +1,6 @@
 """Import rules between the backend parts, checked on every run so nobody breaks them by mistake.
 
-- The engine is closed: it imports only itself and the shared types, enums, errors and logs of app.core.
+- The engine is closed: it imports only itself and the shared values, ids and enums (app.core.models), errors and logs of app.core.
 - Repositories never use services or controllers.
 """
 
@@ -9,7 +9,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
-ENGINE_ALLOWED = ("app.engine", "app.core.types", "app.core.models.enums", "app.core.errors", "app.core.observability")
+ENGINE_ALLOWED = (
+    "app.engine",
+    "app.core.models.value_models",
+    "app.core.models.id_models",
+    "app.core.models.enums",
+    "app.core.errors",
+    "app.core.observability",
+)
 
 
 def _imports(path: Path) -> list[str]:

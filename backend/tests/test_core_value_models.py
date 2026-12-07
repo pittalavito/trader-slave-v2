@@ -4,7 +4,7 @@ import pytest
 
 from app.core.errors import DomainError, ValidationError
 from app.core.models.enums import Timeframe, TimeframeBlock
-from app.core.types import Money, Symbol
+from app.core.models.value_models import Money, Symbol
 
 
 def test_money_adds_same_currency() -> None:

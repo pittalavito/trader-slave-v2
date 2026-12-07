@@ -910,31 +910,6 @@
         }
       }
     },
-    "/backtest/cost-profiles": {
-      "get": {
-        "tags": [
-          "backtest"
-        ],
-        "summary": "Cost Profiles",
-        "operationId": "cost_profiles_backtest_cost_profiles_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/CostProfileResponse"
-                  },
-                  "type": "array",
-                  "title": "Response Cost Profiles Backtest Cost Profiles Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/backtest/strategies": {
       "get": {
         "tags": [
@@ -954,6 +929,157 @@
                   },
                   "type": "array",
                   "title": "Response Strategies Backtest Strategies Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cost-profiles": {
+      "get": {
+        "tags": [
+          "cost-profiles"
+        ],
+        "summary": "Profiles",
+        "description": "Every profile, by name.",
+        "operationId": "profiles_cost_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CostProfileResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Profiles Cost Profiles Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cost-profiles"
+        ],
+        "summary": "Create",
+        "operationId": "create_cost_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cost-profiles/{profile_id}": {
+      "put": {
+        "tags": [
+          "cost-profiles"
+        ],
+        "summary": "Update",
+        "description": "New values of a profile; backtests already launched keep the values they copied.",
+        "operationId": "update_cost_profiles__profile_id__put",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cost-profiles"
+        ],
+        "summary": "Delete",
+        "operationId": "delete_cost_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1252,6 +1378,107 @@
         ],
         "title": "CorrectedDetails"
       },
+      "CostProfileRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "market_type": {
+            "$ref": "#/components/schemas/MarketType"
+          },
+          "maker_fee": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.1,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Maker Fee"
+          },
+          "taker_fee": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.1,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Taker Fee"
+          },
+          "default_slippage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.1,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Default Slippage"
+          },
+          "slippages": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/ImportCoinType"
+            },
+            "type": "object",
+            "title": "Slippages"
+          },
+          "quantity_rules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityRuleRequest"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/ImportCoinType"
+            },
+            "type": "object",
+            "title": "Quantity Rules"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "market_type",
+          "maker_fee",
+          "taker_fee",
+          "default_slippage"
+        ],
+        "title": "CostProfileRequest",
+        "description": "A new profile or the new values of one. Fees and slippages are fractions (0.0005 = 0.05%).\n\nCoins left out of `slippages` use `default_slippage`; coins left out of `quantity_rules` cannot be backtested with this profile."
+      },
       "CostProfileResponse": {
         "properties": {
           "id": {
@@ -1284,6 +1511,13 @@
             "type": "object",
             "title": "Slippages"
           },
+          "quantity_rules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityRuleResponse"
+            },
+            "type": "object",
+            "title": "Quantity Rules"
+          },
           "note": {
             "anyOf": [
               {
@@ -1294,6 +1528,11 @@
               }
             ],
             "title": "Note"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           }
         },
         "type": "object",
@@ -1305,9 +1544,12 @@
           "taker_fee",
           "default_slippage",
           "slippages",
-          "note"
+          "quantity_rules",
+          "note",
+          "updated_at"
         ],
-        "title": "CostProfileResponse"
+        "title": "CostProfileResponse",
+        "description": "One profile with all its values. Fees and slippages are fractions (0.0005 = 0.05%)."
       },
       "CostsResponse": {
         "properties": {
@@ -2066,6 +2308,59 @@
         ],
         "title": "PriceTexts",
         "description": "Prices and volume of one candle, as text."
+      },
+      "QuantityRuleRequest": {
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Step"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Minimum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "minimum"
+        ],
+        "title": "QuantityRuleRequest",
+        "description": "Quantities the exchange accepts for one coin: multiples of `step`, at least `minimum`."
+      },
+      "QuantityRuleResponse": {
+        "properties": {
+          "step": {
+            "type": "string",
+            "title": "Step"
+          },
+          "minimum": {
+            "type": "string",
+            "title": "Minimum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "minimum"
+        ],
+        "title": "QuantityRuleResponse"
       },
       "QueueStatus": {
         "type": "string",

@@ -7,7 +7,7 @@ from psycopg import AsyncConnection
 from sqlalchemy import ColumnElement, CursorResult, TableClause, column, func, select, table, text
 
 from app.core.models.enums import Timeframe
-from app.core.types import Period, Symbol
+from app.core.models.value_models import Period, Symbol
 from app.db.repository import Repository
 from app.engine.models.market import Candle
 from app.modules.market.repositories.models.columns import price_values

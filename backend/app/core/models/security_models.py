@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 from app.core.models.enums import RoleType
-from app.core.types import UserId
+from app.core.models.id_models import UserId
 
 
 class TokenPayload(BaseModel):

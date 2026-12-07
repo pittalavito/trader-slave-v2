@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.core.models.enums import Timeframe
-from app.core.types import Period, Symbol
+from app.core.models.value_models import Period, Symbol
 from app.engine.execution.simulated.models.book_models import ClosedTrade, EquityPoint, MarketSetup
 from app.engine.interfaces import Strategy
 from app.engine.models.cycle_models import StrategySetup

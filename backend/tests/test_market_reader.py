@@ -8,7 +8,7 @@ from app.cli import parse_args
 from app.core.container import Container
 from app.core.errors import NotFoundError
 from app.core.models.enums import MarketType, Timeframe
-from app.core.types import MarketRef, Period, Symbol
+from app.core.models.value_models import MarketRef, Period, Symbol
 from app.engine.models.market import Candle, Funding
 from app.modules.market.models.enums import AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository

@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, time
 
 from app.core.clock import Clock
 from app.core.models.enums import MarketType
+from app.core.models.value_models import Period, Symbol
 from app.core.observability import add_result, observed
 from app.core.queue import Progress, RunControl
-from app.core.types import Period, Symbol
 from app.modules.market.services.import_service import ImportService
 from app.modules.market.services.models.import_run_models import (
     ANOMALIES_FOUND,

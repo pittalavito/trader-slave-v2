@@ -63,6 +63,8 @@ Anche le chiavi delle traduzioni seguono i nomi del backend: un gruppo di testi 
 
 Una pagina con più parti usa le schede di Mantine in alto e tiene nell'indirizzo la scheda aperta, i filtri e la posizione del grafico (per esempio `/market-data?tab=chart&market=7&timeframe=1h`), così una vista si riapre o si condivide. I valori dell'indirizzo si leggono in un solo punto per area (`market/helpers/marketSearch.ts`): quelli sconosciuti vengono ignorati. Il menu a sinistra (`layout/MainNav.tsx`) elenca già tutte le pagine finali; quelle non ancora fatte restano grigie.
 
+La pagina Impostazioni (`/settings`) segue la stessa forma: una scheda per argomento, e ogni scheda viene dalla sua area (la scheda Profili costi è `costProfiles/components/CostProfilesTab.tsx`). Le percentuali si scrivono come le mostrano gli exchange (`0,05` %) e il frontend le converte in frazioni prima di mandarle al backend (`costProfiles/helpers/profileDraft.ts`).
+
 ## Grafico delle candele
 
 Lightweight Charts in `src/shared/CandleChart.tsx`; i dati arrivano **a pezzi mentre si scorre**: 2.000 candele per richiesta, prima o dopo un orario, con `useInfiniteQuery`. Restano caricati al massimo 10 pezzi, così anche 5 anni a 1 minuto non pesano in memoria. Dove mancano candele il frontend aggiunge barre vuote, altrimenti il grafico accosterebbe le candele e il buco non si vedrebbe. Il funding dei perpetui sta in un riquadro sotto le candele, con lo stesso asse dei tempi.

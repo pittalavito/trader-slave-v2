@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.models.enums import Timeframe
-from app.core.types import Period, Symbol
+from app.core.models.value_models import Period, Symbol
 from app.engine.models.market import Candle, Funding
 from app.engine.modes.backtest.interfaces import CandleHistory
 from app.modules.market.repositories.candle_repository import CandleRepository

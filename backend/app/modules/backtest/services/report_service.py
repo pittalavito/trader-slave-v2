@@ -9,9 +9,8 @@ from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.models.enums import Timeframe
-from app.core.types import Period, Symbol
+from app.core.models.value_models import Period, Symbol
 from app.modules.backtest.controllers.models.responses import (
-    CostProfileResponse,
     EventResponse,
     MarketNameResponse,
     MetricsResponse,
@@ -23,7 +22,6 @@ from app.modules.backtest.controllers.models.responses import (
 from app.modules.backtest.services.helpers import report_metrics
 from app.modules.backtest.services.models.report_models import EquityValue, RunRows
 from app.modules.engine_runs.models.enums import RunType
-from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
 from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EngineRun, EngineRunStrategy
@@ -48,10 +46,6 @@ class ReportService:
         """The latest backtests, newest first."""
         async with self._session_factory() as session:
             return [await _run_out(session, run) for run in await RunRepository(session).latest(RunType.BACKTEST, limit)]
-
-    async def cost_profiles(self) -> list[CostProfileResponse]:
-        async with self._session_factory() as session:
-            return [CostProfileResponse.from_profile(profile) for profile in await CostProfileRepository(session).all_by_name()]
 
     @staticmethod
     def strategy_names() -> list[str]:

@@ -1,32 +1,13 @@
-"""What the backtest API returns: the list of runs, the cost profiles and the report."""
+"""What the backtest API returns: the list of runs and the report."""
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from app.core.models.enums import MarketType, Timeframe
 from app.engine.models.enums import CloseReasonType, DirectionType, EventType
 from app.modules.engine_runs.models.enums import RunStatus
-from app.modules.engine_runs.repositories.models.tables import CostProfile
-
-
-class CostProfileResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    market_type: MarketType
-    maker_fee: Decimal
-    taker_fee: Decimal
-    default_slippage: Decimal
-    slippages: dict[str, str]
-    note: str | None
-
-    @classmethod
-    def from_profile(cls, profile: CostProfile) -> Self:
-        return cls.model_validate(profile)
 
 
 class RunResponse(BaseModel):

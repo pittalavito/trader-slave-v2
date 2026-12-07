@@ -12,6 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, correlation_scope
 from app.modules.backtest.controllers.backtest_controller import router as backtest_router
+from app.modules.cost_profiles.controllers.cost_profile_controller import router as cost_profile_router
 from app.modules.market.controllers.chart_controller import router as market_chart_router
 from app.modules.market.controllers.market_controller import router as market_router
 
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.include_router(market_router)
     app.include_router(market_chart_router)
     app.include_router(backtest_router)
+    app.include_router(cost_profile_router)
     return app
 
 

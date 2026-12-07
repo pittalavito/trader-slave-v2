@@ -1,12 +1,13 @@
 import { Alert, Button, Checkbox, Group, NumberInput, Paper, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { CostProfileResponse } from "../../costProfiles/models/costProfileModels";
 import { TIMEFRAMES, type Timeframe } from "../../market/models/chartModels";
 import type { MarketSummaryResponse } from "../../market/models/marketModels";
 import { ConfirmButton } from "../../shared/ConfirmButton";
 import { errorText } from "../../shared/errors";
 import { useLaunchBacktest } from "../api/backtestQueries";
-import type { BacktestRequest, CostProfileResponse, StrategyRequest } from "../models/backtestModels";
+import type { BacktestRequest, StrategyRequest } from "../models/backtestModels";
 
 /** One strategy of the form, with percentages as the person types them (1 = 1%). */
 type StrategyDraft = {

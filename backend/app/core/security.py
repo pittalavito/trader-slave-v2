@@ -9,8 +9,8 @@ from pwdlib import PasswordHash
 from app.core.clock import Clock
 from app.core.errors import AuthenticationError, DomainError
 from app.core.models.enums import RoleType
+from app.core.models.id_models import UserId
 from app.core.models.security_models import TokenPayload
-from app.core.types import UserId
 
 _JWT_ALGORITHM = "HS256"
 

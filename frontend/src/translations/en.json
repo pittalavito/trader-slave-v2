@@ -372,5 +372,41 @@
       "job_finished": "The backtest has already finished.",
       "unexpected_error": "Something went wrong. Try again."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "App settings decided by the admin.",
+    "tabs": {
+      "costProfiles": "Cost profiles"
+    }
+  },
+  "costProfiles": {
+    "intro": "Fees, slippage and quantity rules of each exchange. Every backtest saves a copy of the profile when it starts: editing or deleting it does not change finished runs.",
+    "new": "New profile",
+    "empty": "No profiles: create one to launch a backtest.",
+    "name": "Name",
+    "marketType": "Market",
+    "makerFee": "Maker fee",
+    "takerFee": "Taker fee",
+    "defaultSlippage": "Default slippage",
+    "coins": "Values per coin",
+    "coin": "Coin",
+    "slippage": "Slippage",
+    "slippageHint": "empty = default",
+    "step": "Quantity step",
+    "minimum": "Minimum quantity",
+    "coinsHint": "A coin without step and minimum cannot be used in backtests with this profile.",
+    "note": "Note",
+    "editTitle": "Profile {{name}}",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteTitle": "Delete the profile?",
+    "deleteMessage": "Profile {{name}} leaves the list. Backtests already launched keep their copy of the values.",
+    "invalid": "Check the fields: valid numbers, fees and slippage between 0 and 10%, step and minimum always together.",
+    "errors": {
+      "profile_name_taken": "A profile with this name already exists.",
+      "not_found": "The profile no longer exists: reload the page.",
+      "unexpected_error": "Something went wrong. Try again."
+    }
   }
 }

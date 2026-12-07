@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 from app.api.deps import CurrentUser, LaunchServiceDep, ReportServiceDep, require_role
 from app.core.models.enums import RoleType
 from app.modules.backtest.controllers.models.requests import BacktestRequest
-from app.modules.backtest.controllers.models.responses import CostProfileResponse, ReportResponse, RunResponse
+from app.modules.backtest.controllers.models.responses import ReportResponse, RunResponse
 
 MAX_RUNS = 100
 
@@ -44,11 +44,6 @@ async def stop(run_id: int, launcher: LaunchServiceDep, reports: ReportServiceDe
 async def delete(run_id: int, launcher: LaunchServiceDep) -> None:
     """Deletes a finished, failed or stopped run with all its trades, events and equity."""
     await launcher.delete(run_id)
-
-
-@router.get("/cost-profiles")
-async def cost_profiles(reports: ReportServiceDep) -> list[CostProfileResponse]:
-    return await reports.cost_profiles()
 
 
 @router.get("/strategies")

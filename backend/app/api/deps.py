@@ -11,6 +11,7 @@ from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.models.enums import RoleType
 from app.modules.backtest.services.launch_service import LaunchService
 from app.modules.backtest.services.report_service import ReportService
+from app.modules.cost_profiles.services.cost_profile_service import CostProfileService
 from app.modules.jobs.services.job_service import JobService
 from app.modules.market.services.helpers.import_setup import quality_service
 from app.modules.market.services.history_service import HistoryService
@@ -110,3 +111,10 @@ def get_report_service(container: ContainerDep) -> ReportService:
 
 
 ReportServiceDep = Annotated[ReportService, Depends(get_report_service)]
+
+
+def get_cost_profile_service(container: ContainerDep) -> CostProfileService:
+    return CostProfileService(container.session_factory)
+
+
+CostProfileServiceDep = Annotated[CostProfileService, Depends(get_cost_profile_service)]

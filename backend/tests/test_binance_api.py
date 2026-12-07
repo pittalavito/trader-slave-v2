@@ -9,7 +9,7 @@ from app.clients.binance.api import BinanceApi
 from app.clients.interfaces import HistoricalDataSource
 from app.core.errors import ExternalServiceError
 from app.core.models.enums import MarketType
-from app.core.types import Symbol
+from app.core.models.value_models import Symbol
 from app.engine.models.market import Funding
 
 BTC = Symbol("BTC", "USDT")

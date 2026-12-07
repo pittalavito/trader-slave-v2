@@ -2,13 +2,10 @@
 
 from typing import TypedDict
 
+from app.modules.cost_profiles.repositories.models.columns import QuantityRule
+
 StrategyParams = dict[str, str]  # parameters of one strategy, e.g. {"stop_loss": "0.02"}; each strategy validates its own
 EventDetails = dict[str, str]  # numbers of one event as text, e.g. {"price": "91230.5"}; shapes per type come with the engine
-
-
-class QuantityRule(TypedDict):  # quantities the exchange accepts for one coin: multiples of `step`, at least `minimum`
-    step: str
-    minimum: str
 
 
 class CostSnapshot(TypedDict):

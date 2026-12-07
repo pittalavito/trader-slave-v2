@@ -1,8 +1,7 @@
-"""Types shared by the whole backend.
+"""Small values shared by the whole backend, each one checking itself.
 
-They let mypy stop mistakes that generic types would let through: adding euros
-to dollars, passing a user id where a portfolio id is expected, writing a
-timeframe that does not exist.
+They let mypy and the checks stop mistakes that plain numbers and strings would let
+through: adding euros to dollars, a symbol without its quote, a period ending before it starts.
 """
 
 from __future__ import annotations
@@ -10,16 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import NewType
 
 from app.core.errors import DomainError, ValidationError
 from app.core.models.enums import MarketType
-
-# One id type per entity: for mypy a UserId is not a PortfolioId.
-UserId = NewType("UserId", int)
-PortfolioId = NewType("PortfolioId", int)
-StrategyId = NewType("StrategyId", int)
-CommandId = NewType("CommandId", int)
 
 
 @dataclass(frozen=True, slots=True)

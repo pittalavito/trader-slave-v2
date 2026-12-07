@@ -6,8 +6,8 @@ from cryptography.fernet import Fernet
 from app.core.clock import SimulatedClock
 from app.core.errors import AuthenticationError, DomainError
 from app.core.models.enums import RoleType
+from app.core.models.id_models import UserId
 from app.core.security import PasswordHasher, SecretBox, TokenService
-from app.core.types import UserId
 from tests.conftest import START
 
 

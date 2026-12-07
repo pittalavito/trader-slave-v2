@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from app.core.errors import ValidationError
-from app.core.types import Symbol
+from app.core.models.value_models import Symbol
 from app.engine.execution.simulated.book import SimulatedBook
 from app.engine.execution.simulated.models.book_models import MarketSetup
 from app.engine.interfaces import EventLog

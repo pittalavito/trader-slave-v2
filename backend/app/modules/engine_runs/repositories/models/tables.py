@@ -8,11 +8,11 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, Integer, Numeric, String, func
+from sqlalchemy import DateTime, Enum, ForeignKey, Index, Integer, Numeric, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.models.enums import MarketType, Timeframe
+from app.core.models.enums import Timeframe
 from app.db.base import Base, TimestampMixin
 from app.engine.models.enums import (
     CloseReasonType,
@@ -26,14 +26,7 @@ from app.engine.models.enums import (
     PositionStatus,
 )
 from app.modules.engine_runs.models.enums import RunStatus, RunStrategyStatus, RunType
-from app.modules.engine_runs.repositories.models.columns import (
-    CostSnapshot,
-    EventDetails,
-    QuantityRule,
-    RunDataNotes,
-    RunSettings,
-    StrategyParams,
-)
+from app.modules.engine_runs.repositories.models.columns import CostSnapshot, EventDetails, RunDataNotes, RunSettings, StrategyParams
 
 
 def _enum[EnumT: StrEnum](enum: type[EnumT], name: str) -> Enum:
@@ -46,23 +39,6 @@ def _run_fk() -> ForeignKey:
 
 def _run_strategy_fk() -> ForeignKey:
     return ForeignKey("engine_run_strategies.id", ondelete="CASCADE")
-
-
-class CostProfile(TimestampMixin, Base):
-    """Fees and slippage of one exchange and market type, e.g. "Kraken perpetual". Funding is read elsewhere."""
-
-    __tablename__ = "cost_profiles"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True)
-    market_type: Mapped[MarketType] = mapped_column(_enum(MarketType, "market_type"))
-    maker_fee: Mapped[Decimal] = mapped_column(Numeric)
-    taker_fee: Mapped[Decimal] = mapped_column(Numeric)
-    default_slippage: Mapped[Decimal] = mapped_column(Numeric)
-    slippages: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, server_default="{}")
-    quantity_rules: Mapped[dict[str, QuantityRule]] = mapped_column(JSONB, default=dict, server_default="{}")
-    note: Mapped[str | None] = mapped_column(String(2000))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class EngineRun(TimestampMixin, Base):

@@ -14,10 +14,11 @@ from app.core.models.enums import MarketType
 from app.core.observability import observed
 from app.modules.backtest.controllers.models.requests import BacktestRequest, StrategyRequest
 from app.modules.backtest.services.models.backtest_models import BACKTEST, BacktestJob
+from app.modules.cost_profiles.repositories.cost_profile_repository import CostProfileRepository
+from app.modules.cost_profiles.repositories.models.tables import CostProfile
 from app.modules.engine_runs.models.enums import RunStatus, RunType
-from app.modules.engine_runs.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.repositories.models.columns import CostSnapshot, RunSettings
-from app.modules.engine_runs.repositories.models.tables import CostProfile, EngineRun, EngineRunStrategy
+from app.modules.engine_runs.repositories.models.tables import EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
 from app.modules.engine_runs.repositories.run_strategy_repository import RunStrategyRepository
