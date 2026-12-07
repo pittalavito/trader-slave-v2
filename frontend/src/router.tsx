@@ -8,6 +8,8 @@ import { BacktestPage } from "./pages/BacktestPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MarketDataPage } from "./pages/MarketDataPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { parseSettingsSearch } from "./settings/helpers/settingsSearch";
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Outlet });
 
@@ -60,7 +62,21 @@ const backtestRoute = createRoute({
   },
 });
 
-const routeTree = rootRoute.addChildren([loginRoute, protectedRoute.addChildren([homeRoute, marketDataRoute, backtestRoute])]);
+/** Admin settings, one tab per topic: for now the cost profiles. */
+const settingsRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/settings",
+  beforeLoad: requireAdmin,
+  validateSearch: parseSettingsSearch,
+  component: function SettingsRoute() {
+    return <SettingsPage search={settingsRoute.useSearch()} />;
+  },
+});
+
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  protectedRoute.addChildren([homeRoute, marketDataRoute, backtestRoute, settingsRoute]),
+]);
 
 export function buildRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient } });

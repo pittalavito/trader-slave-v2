@@ -9,8 +9,8 @@ from datetime import timedelta
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import DomainError
+from app.core.models.value_models import Period
 from app.core.observability import observed
-from app.core.types import Period
 from app.modules.market.models.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository

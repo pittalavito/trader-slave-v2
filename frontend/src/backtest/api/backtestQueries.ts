@@ -20,11 +20,6 @@ export function reportQuery(runId: number) {
   });
 }
 
-export const profilesQuery = queryOptions({
-  queryKey: ["backtest", "profiles"],
-  queryFn: () => unwrap(api.GET("/backtest/cost-profiles")),
-});
-
 export const strategiesQuery = queryOptions({
   queryKey: ["backtest", "strategies"],
   queryFn: () => unwrap(api.GET("/backtest/strategies")),

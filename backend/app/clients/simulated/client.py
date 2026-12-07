@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from app.core.clock import Clock
 from app.core.models.enums import Timeframe
-from app.core.types import Symbol
+from app.core.models.value_models import Symbol
 from app.engine.models.market import Candle
 
 

@@ -30,7 +30,7 @@ engine/
     └── live/          real money (later)
 ```
 
-The engine is closed: it imports only itself and the shared types, enums, errors and logs of `app/core`
+The engine is closed: it imports only itself and the shared values, ids and enums (`app/core/models`), errors and logs of `app/core`
 (checked by `tests/test_architecture.py`). The commands the engine understands (start, stop, emergency) live
 in `app/modules/engine_commands`, with their table.
 

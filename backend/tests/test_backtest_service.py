@@ -6,8 +6,8 @@ import pytest
 
 from app.core.container import Container
 from app.core.models.enums import MarketType, Timeframe
+from app.core.models.value_models import Symbol
 from app.core.queue import Progress, StopRequested
-from app.core.types import Symbol
 from app.engine.interfaces import Strategy
 from app.engine.models.decisions import CycleInput, Decision, Entry, Exit
 from app.engine.models.enums import DirectionType

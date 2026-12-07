@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
 from app.core.errors import DomainError, ValidationError
+from app.core.models.value_models import MarketRef
 from app.core.observability import observed
-from app.core.types import MarketRef
 from app.modules.jobs.repositories.models.tables import Job
 from app.modules.jobs.services.job_service import JobService
 from app.modules.market.models.enums import AnomalyStatus, ImportCoinType

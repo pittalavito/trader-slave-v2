@@ -62,7 +62,7 @@ modules/<area>/
 
 ### Il motore
 
-`app/engine/` è **chiuso**: importa solo se stesso e tipi, enum (`app/core/models/enums.py`), errori e log di `app/core` (controllato da `tests/test_architecture.py`). Stessa forma: `interfaces.py` (i livelli), `models/` per i dati comuni con `models/enums.py`, e in ogni sottocartella `models/<nome>_models.py` e, se serve, `interfaces.py`.
+`app/engine/` è **chiuso**: importa solo se stesso e valori, id ed enum di `app/core/models/` (`value_models.py`, `id_models.py`, `enums.py`), errori e log di `app/core` (controllato da `tests/test_architecture.py`). Stessa forma: `interfaces.py` (i livelli), `models/` per i dati comuni con `models/enums.py`, e in ogni sottocartella `models/<nome>_models.py` e, se serve, `interfaces.py`.
 
 ### Nomi
 

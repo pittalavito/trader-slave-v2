@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Response
 
 from app.api.deps import ACCESS_COOKIE, ContainerDep, CurrentUser, UserServiceDep
-from app.core.types import UserId
+from app.core.models.id_models import UserId
 from app.modules.users.controllers.models.requests import LoginRequest
 from app.modules.users.controllers.models.responses import UserResponse
 

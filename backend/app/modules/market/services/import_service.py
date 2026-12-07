@@ -10,8 +10,8 @@ from app.clients.interfaces import HistoricalDataSource
 from app.core.clock import Clock
 from app.core.errors import ValidationError
 from app.core.models.enums import MarketType
+from app.core.models.value_models import MarketRef, Period, Symbol
 from app.core.observability import add_result, observed
-from app.core.types import MarketRef, Period, Symbol
 from app.engine.models.market import Candle, Funding
 from app.modules.market.models.enums import AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository

@@ -2,7 +2,7 @@
 
 from enum import StrEnum
 
-from app.core.types import Symbol
+from app.core.models.value_models import Symbol
 
 
 class AnomalyType(StrEnum):

@@ -9,7 +9,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.core.models.enums import Timeframe
-from app.core.types import Symbol
+from app.core.models.value_models import Symbol
 
 
 @dataclass(frozen=True, slots=True)

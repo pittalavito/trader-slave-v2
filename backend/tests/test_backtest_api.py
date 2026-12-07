@@ -8,7 +8,7 @@ from httpx import AsyncClient
 from app.core.container import Container
 from app.core.models.enums import MarketType, RoleType
 from app.modules.backtest.services.backtest_service import BacktestService
-from app.modules.engine_runs.repositories.models.tables import CostProfile
+from app.modules.cost_profiles.repositories.models.tables import CostProfile
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies import registry
@@ -102,10 +102,8 @@ async def test_launch_refuses_bad_strategies(container: Container, client: Async
     assert response.json()["error"]["code"] == code
 
 
-async def test_profiles_and_strategies_for_the_form(container: Container, client: AsyncClient) -> None:
+async def test_strategies_for_the_form(container: Container, client: AsyncClient) -> None:
     await _login_as(container, client, RoleType.ADMIN)
-    await _setup(container)
-    assert [item["name"] for item in (await client.get("/backtest/cost-profiles")).json()] == ["Test perpetual"]
     assert "buy_then_sell" in (await client.get("/backtest/strategies")).json()
 
 

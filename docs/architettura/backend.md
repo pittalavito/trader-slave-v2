@@ -51,8 +51,8 @@ backend/
 │   │   ├── config.py         configurazione da .env (Pydantic)
 │   │   ├── observability.py  decoratore @observed, log e tracce
 │   │   ├── errors.py         gerarchia delle eccezioni
-│   │   ├── types.py          Money, Symbol, Period, id per entità
-│   │   ├── models/           dati comuni: enums.py (MarketType, RoleType, Timeframe), contenuto del token
+│   │   ├── models/           dati comuni: enums.py (MarketType, RoleType, Timeframe), value_models.py (Money, Symbol, MarketRef, Period),
+│   │   │                     id_models.py (UserId, PortfolioId...), contenuto del token
 │   │   ├── clock.py          orologio vero e orologio del backtest
 │   │   ├── security.py       JWT, password, cifratura dei segreti
 │   │   ├── queue/            base comune delle code salvate (sender, listener; interfaces, models con enums)
@@ -66,6 +66,7 @@ backend/
 │   │   ├── jobs/             coda dei lavori lunghi: invio, elenco, stop
 │   │   ├── strategies/       le strategie (livello segnale), una per file
 │   │   ├── backtest/         esecuzione e report dei backtest
+│   │   ├── cost_profiles/    profili costi: commissioni, slittamento e regole delle quantità per exchange
 │   │   └── notifications/    Telegram
 │   ├── engine/               i sei livelli e il ciclo del motore, chiuso (vedi engine/README.md)
 │   └── clients/              collegamenti al mondo esterno: interfaces.py, models/, un client per cartella

@@ -14,12 +14,12 @@ export function formatDate(value: string | null, language: string): string {
   return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
 
-/** "+8,4%" from a fraction (0.084); "-" when there is no value. */
-export function formatPercent(value: string | number | null | undefined, language: string, signed = true): string {
+/** "+8,4%" from a fraction (0.084); "-" when there is no value. Fees need more digits: 0.0005 with 3 digits is "0,05%". */
+export function formatPercent(value: string | number | null | undefined, language: string, signed = true, digits = 1): string {
   if (value === null || value === undefined) return "-";
   return new Intl.NumberFormat(language, {
     style: "percent",
-    maximumFractionDigits: 1,
+    maximumFractionDigits: digits,
     signDisplay: signed ? "exceptZero" : "auto",
   }).format(Number(value));
 }

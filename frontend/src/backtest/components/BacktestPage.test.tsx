@@ -136,7 +136,7 @@ test("a new backtest is sent with fractions and the slippage multiplier", async 
   fakeApi({
     "GET /api/auth/me": { status: 200, body: admin },
     "GET /api/backtest/runs": { status: 200, body: [] },
-    "GET /api/backtest/cost-profiles": {
+    "GET /api/cost-profiles": {
       status: 200,
       body: [
         {
@@ -147,7 +147,9 @@ test("a new backtest is sent with fractions and the slippage multiplier", async 
           taker_fee: "0.0005",
           default_slippage: "0.0008",
           slippages: {},
+          quantity_rules: {},
           note: null,
+          updated_at: "2026-12-05T10:00:00Z",
         },
       ],
     },

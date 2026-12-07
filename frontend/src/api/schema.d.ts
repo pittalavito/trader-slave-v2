@@ -361,23 +361,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/backtest/cost-profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Cost Profiles */
-        get: operations["cost_profiles_backtest_cost_profiles_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/backtest/strategies": {
         parameters: {
             query?: never;
@@ -393,6 +376,48 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profiles
+         * @description Every profile, by name.
+         */
+        get: operations["profiles_cost_profiles_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_cost_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update
+         * @description New values of a profile; backtests already launched keep the values they copied.
+         */
+        put: operations["update_cost_profiles__profile_id__put"];
+        post?: never;
+        /** Delete */
+        delete: operations["delete_cost_profiles__profile_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -519,7 +544,37 @@ export interface components {
             old: components["schemas"]["PriceTexts"];
             new: components["schemas"]["PriceTexts"];
         };
-        /** CostProfileResponse */
+        /**
+         * CostProfileRequest
+         * @description A new profile or the new values of one. Fees and slippages are fractions (0.0005 = 0.05%).
+         *
+         *     Coins left out of `slippages` use `default_slippage`; coins left out of `quantity_rules` cannot be backtested with this profile.
+         */
+        CostProfileRequest: {
+            /** Name */
+            name: string;
+            market_type: components["schemas"]["MarketType"];
+            /** Maker Fee */
+            maker_fee: number | string;
+            /** Taker Fee */
+            taker_fee: number | string;
+            /** Default Slippage */
+            default_slippage: number | string;
+            /** Slippages */
+            slippages?: {
+                [key: string]: number | string;
+            };
+            /** Quantity Rules */
+            quantity_rules?: {
+                [key: string]: components["schemas"]["QuantityRuleRequest"];
+            };
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * CostProfileResponse
+         * @description One profile with all its values. Fees and slippages are fractions (0.0005 = 0.05%).
+         */
         CostProfileResponse: {
             /** Id */
             id: number;
@@ -536,8 +591,17 @@ export interface components {
             slippages: {
                 [key: string]: string;
             };
+            /** Quantity Rules */
+            quantity_rules: {
+                [key: string]: components["schemas"]["QuantityRuleResponse"];
+            };
             /** Note */
             note: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** CostsResponse */
         CostsResponse: {
@@ -796,6 +860,23 @@ export interface components {
             close: string;
             /** Volume */
             volume: string;
+        };
+        /**
+         * QuantityRuleRequest
+         * @description Quantities the exchange accepts for one coin: multiples of `step`, at least `minimum`.
+         */
+        QuantityRuleRequest: {
+            /** Step */
+            step: number | string;
+            /** Minimum */
+            minimum: number | string;
+        };
+        /** QuantityRuleResponse */
+        QuantityRuleResponse: {
+            /** Step */
+            step: string;
+            /** Minimum */
+            minimum: string;
         };
         /**
          * QueueStatus
@@ -1619,7 +1700,27 @@ export interface operations {
             };
         };
     };
-    cost_profiles_backtest_cost_profiles_get: {
+    strategies_backtest_strategies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    profiles_cost_profiles_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1639,14 +1740,53 @@ export interface operations {
             };
         };
     };
-    strategies_backtest_strategies_get: {
+    create_cost_profiles_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_cost_profiles__profile_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostProfileRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1654,7 +1794,45 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string[];
+                    "application/json": components["schemas"]["CostProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_cost_profiles__profile_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

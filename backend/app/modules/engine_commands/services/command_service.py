@@ -8,8 +8,8 @@ is tried once: stopping or starting twice by accident is worse than reporting th
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.models.id_models import CommandId
 from app.core.queue import MessageType, QueueSender, QueueSpec, RetryPolicy
-from app.core.types import CommandId
 from app.modules.engine_commands.repositories.models.tables import EngineCommand
 
 ENGINE_QUEUE = QueueSpec(EngineCommand, RetryPolicy(max_attempts=1))

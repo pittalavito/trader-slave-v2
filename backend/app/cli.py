@@ -18,10 +18,10 @@ from app.core.config import get_settings
 from app.core.container import Container, build_container
 from app.core.errors import AppError
 from app.core.models.enums import MarketType, RoleType
+from app.core.models.value_models import Symbol
 from app.core.observability import configure_observability
 from app.core.queue import Progress
 from app.core.runtime import run_async
-from app.core.types import Symbol
 from app.modules.market.models.enums import AnomalyStatus
 from app.modules.market.services.helpers.import_setup import open_import_run_service, quality_service
 from app.modules.market.services.models.import_run_models import CANDLES_WRITTEN

@@ -8,7 +8,7 @@ type Role = User["role"];
 type NavKey = "home" | "portfolios" | "strategies" | "backtest" | "marketData" | "engine" | "users" | "events" | "settings";
 
 /** A menu entry: `to` is set once its page exists; until then it is shown greyed out as "coming soon". */
-type NavItem = { key: NavKey; to?: "/" | "/market-data" | "/backtest"; roles: readonly Role[] };
+type NavItem = { key: NavKey; to?: "/" | "/market-data" | "/backtest" | "/settings"; roles: readonly Role[] };
 
 const EVERYONE: readonly Role[] = ["admin", "user", "observer"];
 
@@ -25,7 +25,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: "engine", roles: ADMIN },
   { key: "users", roles: ADMIN },
   { key: "events", roles: EVERYONE },
-  { key: "settings", roles: ADMIN },
+  { key: "settings", to: "/settings", roles: ADMIN },
 ];
 
 function isActive(to: string, path: string): boolean {

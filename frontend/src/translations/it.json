@@ -372,5 +372,41 @@
       "job_finished": "Il backtest è già finito.",
       "unexpected_error": "Qualcosa è andato storto. Riprova."
     }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "intro": "Le impostazioni dell'app decise dall'amministratore.",
+    "tabs": {
+      "costProfiles": "Profili costi"
+    }
+  },
+  "costProfiles": {
+    "intro": "Commissioni, slittamento e regole delle quantità di ogni exchange. Ogni backtest salva una copia del profilo quando parte: modificarlo o eliminarlo non cambia le corse già fatte.",
+    "new": "Nuovo profilo",
+    "empty": "Nessun profilo: creane uno per poter lanciare un backtest.",
+    "name": "Nome",
+    "marketType": "Mercato",
+    "makerFee": "Commissione maker",
+    "takerFee": "Commissione taker",
+    "defaultSlippage": "Slittamento base",
+    "coins": "Valori per moneta",
+    "coin": "Moneta",
+    "slippage": "Slittamento",
+    "slippageHint": "vuoto = base",
+    "step": "Passo quantità",
+    "minimum": "Quantità minima",
+    "coinsHint": "Una moneta senza passo e minimo non si può usare nei backtest con questo profilo.",
+    "note": "Nota",
+    "editTitle": "Profilo {{name}}",
+    "save": "Salva",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare il profilo?",
+    "deleteMessage": "Il profilo {{name}} sparisce dalla lista. I backtest già lanciati tengono la loro copia dei valori.",
+    "invalid": "Controlla i campi: numeri validi, commissioni e slittamento tra 0 e 10%, passo e minimo sempre insieme.",
+    "errors": {
+      "profile_name_taken": "Esiste già un profilo con questo nome.",
+      "not_found": "Il profilo non esiste più: ricarica la pagina.",
+      "unexpected_error": "Qualcosa è andato storto. Riprova."
+    }
   }
 }

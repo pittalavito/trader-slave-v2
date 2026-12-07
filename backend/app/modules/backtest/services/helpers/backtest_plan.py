@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from app.core.errors import ValidationError
 from app.core.models.enums import MarketType
-from app.core.types import Period, Symbol
+from app.core.models.value_models import Period, Symbol
 from app.engine.execution.simulated.models.book_models import MarketSetup
 from app.engine.models.cycle_models import StrategySetup
 from app.engine.modes.backtest.models.backtest_models import BacktestMarket, BacktestPlan, BacktestStrategy
