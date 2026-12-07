@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from app.engine.enums import EventType
+from app.engine.models.enums import EventType
 
 
 @dataclass(frozen=True, slots=True)

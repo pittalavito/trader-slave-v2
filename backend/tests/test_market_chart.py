@@ -4,7 +4,7 @@ from httpx import AsyncClient
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 from tests.test_market_history import _import_btc_spot
 from tests.test_market_import_run import _login_as
 from tests.test_market_reader import _store

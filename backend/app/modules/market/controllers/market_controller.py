@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.deps import HistoryServiceDep, JobServiceDep, ReaderServiceDep, require_role
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 from app.modules.market.controllers.models.requests import MarketImportRequest
 from app.modules.market.controllers.models.responses import ImportJobResponse, MarketLockResponse, MarketSummaryResponse
 from app.modules.market.services.models.import_run_models import MARKET_IMPORT

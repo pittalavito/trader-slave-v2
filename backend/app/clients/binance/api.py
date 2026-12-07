@@ -11,8 +11,8 @@ import ccxt.async_support as ccxt
 
 from app.clients.exchange import parse_candles, parse_funding
 from app.clients.interfaces import FundingExchange, OhlcvExchange
-from app.core.enums import MarketType
 from app.core.errors import ExternalServiceError
+from app.core.models.enums import MarketType
 from app.core.observability import observed
 from app.core.types import Symbol
 from app.engine.models.market import Candle, Funding

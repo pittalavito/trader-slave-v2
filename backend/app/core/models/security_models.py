@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 from app.core.types import UserId
 
 

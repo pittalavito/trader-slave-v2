@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.errors import DomainError
 from app.core.observability import observed
 from app.core.types import Period
-from app.modules.market.enums import AnomalyStatus, AnomalyType
+from app.modules.market.models.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository

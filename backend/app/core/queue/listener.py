@@ -15,7 +15,7 @@ from sqlalchemy import or_, select, update
 
 from app.core.observability import add_result, correlation_scope, get_logger, observed
 from app.core.queue.context import MessageContext, StopRequested
-from app.core.queue.enums import OutcomeType, QueueStatus
+from app.core.queue.models.enums import OutcomeType, QueueStatus
 from app.core.queue.models.message_models import MessageHandler
 from app.core.queue.models.queue_models import ClaimedMessage, ListenerSetup, QueueSpec, RunResult
 from app.core.queue.models.tables import MAX_ERROR_LENGTH, QueueMessage, Stoppable

@@ -1,9 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
 import { meQuery } from "./auth/session";
-import { parseBacktestSearch } from "./backtest/search";
-import { parseMarketSearch } from "./market/search";
-import { AppLayout } from "./pages/AppLayout";
+import { parseBacktestSearch } from "./backtest/helpers/backtestSearch";
+import { AppLayout } from "./layout/AppLayout";
+import { parseMarketSearch } from "./market/helpers/marketSearch";
 import { BacktestPage } from "./pages/BacktestPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";

@@ -5,10 +5,10 @@ from sqlalchemy import func, select
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 from app.core.types import Symbol
 from app.engine.models.market import Candle, Funding
-from app.modules.market.enums import AnomalyType
+from app.modules.market.models.enums import AnomalyType
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly, FundingRate
 from app.modules.market.services.import_service import ImportService

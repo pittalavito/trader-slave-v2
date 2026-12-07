@@ -6,7 +6,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.core.container import Container
-from app.core.enums import MarketType, RoleType
+from app.core.models.enums import MarketType, RoleType
 from app.modules.backtest.services.backtest_service import BacktestService
 from app.modules.engine_runs.repositories.models.tables import CostProfile
 from app.modules.market.repositories.candle_repository import CandleRepository

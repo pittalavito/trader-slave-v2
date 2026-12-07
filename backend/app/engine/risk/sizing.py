@@ -10,9 +10,9 @@ Fees and slippage are not part of the risk per trade.
 
 from decimal import ROUND_DOWN, Decimal
 
-from app.engine.enums import DirectionType
 from app.engine.interfaces import SizingLayer
 from app.engine.models.decisions import Blocked, Entry, LimitOrder, SizedEntry, StrategyState
+from app.engine.models.enums import DirectionType
 from app.engine.models.market import MarketView
 from app.engine.risk.limits import check_leverage
 from app.engine.risk.margin import is_stop_before_liquidation, liquidation_price

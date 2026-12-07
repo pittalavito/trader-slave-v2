@@ -6,11 +6,11 @@ import pytest
 from sqlalchemy import select, text
 
 from app.core.container import Container
-from app.core.enums import MarketType
 from app.core.errors import DomainError
+from app.core.models.enums import MarketType
 from app.core.types import MarketRef, Period, Symbol
 from app.engine.models.market import Candle
-from app.modules.market.enums import AnomalyStatus, AnomalyType
+from app.modules.market.models.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.market.repositories.models.columns import GapDetails, SuspiciousDetails

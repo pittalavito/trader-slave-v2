@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import Clock
-from app.core.queue.enums import OutcomeType
+from app.core.queue.models.enums import OutcomeType
 from app.core.queue.models.tables import QueueMessage
 from app.db.base import Base
 

@@ -4,8 +4,8 @@ import pytest
 from cryptography.fernet import Fernet
 
 from app.core.clock import SimulatedClock
-from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError
+from app.core.models.enums import RoleType
 from app.core.security import PasswordHasher, SecretBox, TokenService
 from app.core.types import UserId
 from tests.conftest import START

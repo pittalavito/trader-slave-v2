@@ -3,8 +3,8 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError, ValidationError
+from app.core.models.enums import RoleType
 from app.core.observability import observed
 from app.core.security import PasswordHasher
 from app.core.types import UserId

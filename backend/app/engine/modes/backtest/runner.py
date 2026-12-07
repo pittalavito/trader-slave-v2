@@ -12,7 +12,8 @@ saved here: the result is handed back and saved only if the run ends well.
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 
-from app.core.types import Period, Timeframe
+from app.core.models.enums import Timeframe
+from app.core.types import Period
 from app.engine.cycle import StrategyCycle
 from app.engine.execution.simulated.book import SimulatedBook
 from app.engine.market_data.backtest import BacktestMarketData

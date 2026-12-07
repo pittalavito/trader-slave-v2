@@ -6,7 +6,7 @@ their own way; live, the engine reads it from the exchange once the position is 
 
 from decimal import Decimal
 
-from app.engine.enums import DirectionType
+from app.engine.models.enums import DirectionType
 
 LIQUIDATION_MARGIN_SHARE = Decimal("0.9")  # share of the margin that can be lost before liquidation
 

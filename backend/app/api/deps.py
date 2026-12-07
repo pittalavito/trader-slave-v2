@@ -7,8 +7,8 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
-from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, PermissionDeniedError
+from app.core.models.enums import RoleType
 from app.modules.backtest.services.launch_service import LaunchService
 from app.modules.backtest.services.report_service import ReportService
 from app.modules.jobs.services.job_service import JobService

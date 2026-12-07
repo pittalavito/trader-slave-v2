@@ -7,8 +7,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from pwdlib import PasswordHash
 
 from app.core.clock import Clock
-from app.core.enums import RoleType
 from app.core.errors import AuthenticationError, DomainError
+from app.core.models.enums import RoleType
 from app.core.models.security_models import TokenPayload
 from app.core.types import UserId
 

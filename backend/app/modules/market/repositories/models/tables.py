@@ -13,9 +13,9 @@ from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, UniqueConstr
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 from app.db.base import Base, TimestampMixin
-from app.modules.market.enums import AnomalyStatus, AnomalyType
+from app.modules.market.models.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.models.columns import AnomalyDetails
 
 

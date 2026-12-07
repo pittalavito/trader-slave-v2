@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, LaunchServiceDep, ReportServiceDep, require_role
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 from app.modules.backtest.controllers.models.requests import BacktestRequest
 from app.modules.backtest.controllers.models.responses import CostProfileResponse, ReportResponse, RunResponse
 

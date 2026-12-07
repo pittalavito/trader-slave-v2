@@ -6,10 +6,9 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import MarketType
-from app.core.types import Timeframe
-from app.engine.enums import CloseReasonType, DirectionType, EventType
-from app.modules.engine_runs.enums import RunStatus
+from app.core.models.enums import MarketType, Timeframe
+from app.engine.models.enums import CloseReasonType, DirectionType, EventType
+from app.modules.engine_runs.models.enums import RunStatus
 from app.modules.engine_runs.repositories.models.tables import CostProfile
 
 

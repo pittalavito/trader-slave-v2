@@ -6,11 +6,11 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 from app.core.queue import QueueStatus
 from app.engine.models.market import Candle, Funding
 from app.modules.jobs.repositories.models.tables import Job
-from app.modules.market.enums import AnomalyStatus, AnomalyType
+from app.modules.market.models.enums import AnomalyStatus, AnomalyType
 from app.modules.market.repositories.models.columns import AnomalyDetails
 from app.modules.market.repositories.models.query_results import MarketSummary
 from app.modules.market.repositories.models.tables import DataAnomaly

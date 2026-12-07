@@ -6,7 +6,7 @@ from httpx import AsyncClient
 
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.enums import MarketType, RoleType
+from app.core.models.enums import MarketType, RoleType
 from app.core.queue import Progress, StopRequested
 from app.core.types import Symbol
 from app.modules.market.services.helpers.import_setup import quality_service

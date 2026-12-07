@@ -4,7 +4,7 @@ quality checks at the end. Run by the jobs process (job type "market_import") an
 from datetime import UTC, date, datetime, time
 
 from app.core.clock import Clock
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 from app.core.observability import add_result, observed
 from app.core.queue import Progress, RunControl
 from app.core.types import Period, Symbol

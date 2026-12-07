@@ -30,19 +30,38 @@ Questo documento fissa le librerie del frontend React. La base c'è già nella c
 
 ## Struttura delle cartelle
 
-Decisa il 2 dicembre 2026: **una cartella per area**, come i moduli del backend.
+Decisa il 2 dicembre 2026 (**una cartella per area**, come i moduli del backend) e precisata il 6 dicembre 2026 con la stessa regola del backend: **in ogni area cartelle fisse, ognuna con un compito solo**.
 
 | Cartella | Contiene |
 | --- | --- |
-| `src/<area>/` (`auth/`, `market/`, poi `portfolios/`…) | Chiamate all'API (query e comandi di TanStack Query) e componenti di quell'area |
+| `src/<area>/` (`auth/`, `market/`, `backtest/`, poi `portfolios/`…) | Tutto quello che serve a un'area, diviso nelle cartelle qui sotto |
 | `src/pages/` | Solo pagine sottili legate ai percorsi, che mettono insieme i componenti delle aree |
-| `src/shared/` | Cose comuni a più aree: formati di date e numeri, grafico delle candele, pulsante con conferma |
+| `src/layout/` | La cornice dell'app: `AppLayout.tsx` (struttura con menu) e `MainNav.tsx` (menu a sinistra) |
+| `src/shared/` | Cose comuni a più aree: formati di date e numeri (`format.ts`), testi degli errori (`errors.ts`), grafico delle candele e sue barre (`CandleChart.tsx`, `chartBars.ts`), pulsante con conferma |
 | `src/api/` | Client tipizzato e tipi generati dallo schema OpenAPI |
 | `src/translations/` | Testi in italiano e inglese |
 
+Dentro un'area, per esempio `backtest/`:
+
+```
+backtest/
+├── components/   pezzi dello schermo (RunsTab.tsx, ReportView.tsx...) con i loro test
+├── api/          chiamate all'API con TanStack Query, un file per argomento come i controller (backtestQueries.ts)
+├── models/       i tipi dell'area (backtestModels.ts)
+└── helpers/      calcoli e letture senza schermo (segni sul grafico, valori dell'indirizzo...)
+```
+
+Le cartelle si creano solo quando servono. I componenti non chiamano `fetch` né il client direttamente: passano da `api/`.
+
+Gli helper hanno un nome che dice cosa fanno (`backtest/helpers/tradeMarkers.ts` per frecce e punti sul grafico, `market/helpers/importFlow.ts` per i passi del caricamento), non nomi generici come `labels` o `data`. Quello che serve a più aree non si copia: va in `src/shared/` (per esempio `shared/errors.ts` con `errorText`, `shared/format.ts` con `formatPercent` e `formatAmount`).
+
+I tipi in `models/` hanno **lo stesso nome del backend** (`RunResponse`, `EventResponse`, `BacktestRequest`), presi dai tipi generati in `src/api/schema.d.ts`: una cosa ha un nome solo, uguale nei due lati.
+
+Anche le chiavi delle traduzioni seguono i nomi del backend: un gruppo di testi per i valori di un enum ha il nome dell'enum (`backtest.directionType.long`, `backtest.eventType.signal`, `backtest.closeReasonType.stop`, `chart.anomalyType.gap`). Gli errori dell'API hanno un gruppo `errors` per area, letto da `shared/errors.ts`.
+
 ## Pagine a schede
 
-Una pagina con più parti usa le schede di Mantine in alto e tiene nell'indirizzo la scheda aperta, i filtri e la posizione del grafico (per esempio `/market-data?tab=chart&market=7&timeframe=1h`), così una vista si riapre o si condivide. I valori dell'indirizzo si leggono in un solo punto per area (`market/search.ts`): quelli sconosciuti vengono ignorati. Il menu a sinistra (`pages/MainNav.tsx`) elenca già tutte le pagine finali; quelle non ancora fatte restano grigie.
+Una pagina con più parti usa le schede di Mantine in alto e tiene nell'indirizzo la scheda aperta, i filtri e la posizione del grafico (per esempio `/market-data?tab=chart&market=7&timeframe=1h`), così una vista si riapre o si condivide. I valori dell'indirizzo si leggono in un solo punto per area (`market/helpers/marketSearch.ts`): quelli sconosciuti vengono ignorati. Il menu a sinistra (`layout/MainNav.tsx`) elenca già tutte le pagine finali; quelle non ancora fatte restano grigie.
 
 ## Grafico delle candele
 

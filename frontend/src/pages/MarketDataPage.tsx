@@ -2,13 +2,13 @@ import { Badge, Stack, Tabs, Text, Title } from "@mantine/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChartTab } from "../market/ChartTab";
-import { anomaliesToReview, isActive } from "../market/flow";
-import { ImportsTab } from "../market/ImportsTab";
-import { MarketSettings } from "../market/MarketSettings";
-import { MarketsTab } from "../market/MarketsTab";
-import { importsQuery, summaryQuery } from "../market/queries";
-import { MARKET_TABS, type MarketSearch, type MarketTab } from "../market/search";
+import { importsQuery, summaryQuery } from "../market/api/marketQueries";
+import { ChartTab } from "../market/components/ChartTab";
+import { ImportsTab } from "../market/components/ImportsTab";
+import { MarketSettings } from "../market/components/MarketSettings";
+import { MarketsTab } from "../market/components/MarketsTab";
+import { anomaliesToReview, isActive } from "../market/helpers/importFlow";
+import { MARKET_TABS, type MarketSearch, type MarketTab } from "../market/helpers/marketSearch";
 
 /** Admin page of the market history: four tabs, the open one kept in the address with filters and chart position. */
 export function MarketDataPage({ search }: { search: MarketSearch }) {

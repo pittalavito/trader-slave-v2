@@ -6,10 +6,10 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.core.enums import MarketType
+from app.core.models.enums import MarketType
 from app.core.queue import MessageType
 from app.core.types import Period, Symbol
-from app.modules.market.enums import ImportCoinType
+from app.modules.market.models.enums import ImportCoinType
 
 IMPORT_SOURCE = "binance"  # every import comes from Binance (archive + API)
 

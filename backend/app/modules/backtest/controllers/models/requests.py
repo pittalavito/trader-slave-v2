@@ -6,7 +6,7 @@ from typing import Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.core.types import Timeframe
+from app.core.models.enums import Timeframe
 
 MAX_SLIPPAGE_MULTIPLIER = 5  # x1 real, x2 or x3 to test a worse case
 

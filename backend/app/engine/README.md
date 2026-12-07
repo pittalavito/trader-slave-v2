@@ -4,10 +4,10 @@ The engine runs strategies. The folders follow the engine layers; the ways of la
 
 ```
 engine/
-├── enums.py           fixed choices: DirectionType, OrderType, EventType...
 ├── interfaces.py      the interface of every layer (Strategy, RiskLayer, ExecutionLayer...)
 ├── cycle.py           one cycle of one strategy, at the close of a candle of its timeframe
 ├── models/            data shared by the whole engine
+│   ├── enums.py       fixed choices: DirectionType, OrderType, EventType...
 │   ├── decisions.py   what a strategy receives at each cycle and what it answers; what the layers decide
 │   ├── market.py      candles, funding, what a strategy sees of a market
 │   ├── events.py      the facts written in the run log

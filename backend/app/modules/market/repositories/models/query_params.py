@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from app.core.types import Timeframe
+from app.core.models.enums import Timeframe
 
 
 @dataclass(frozen=True, slots=True)

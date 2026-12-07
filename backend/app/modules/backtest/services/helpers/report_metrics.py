@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.enums import PositionStatus
+from app.engine.models.enums import PositionStatus
 from app.modules.backtest.controllers.models.responses import CostsResponse, EquityPointResponse, MetricsResponse
 from app.modules.backtest.services.models.report_models import Closes, Drawdown, EquityValue
 from app.modules.engine_runs.repositories.models.tables import EnginePosition

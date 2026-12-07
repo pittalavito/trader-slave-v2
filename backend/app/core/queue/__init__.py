@@ -6,9 +6,9 @@ process runs it with `QueueListener`; rows stay stored, so nothing is lost if th
 """
 
 from app.core.queue.context import MessageContext, StopRequested
-from app.core.queue.enums import QueueStatus
 from app.core.queue.interfaces import RunControl
 from app.core.queue.listener import QueueListener
+from app.core.queue.models.enums import QueueStatus
 from app.core.queue.models.message_models import MessageHandler, MessageType
 from app.core.queue.models.queue_models import ListenerSetup, Progress, QueueSpec, RetryPolicy
 from app.core.queue.models.tables import HasProgress, QueueMessage, Stoppable

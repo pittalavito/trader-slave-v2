@@ -51,12 +51,11 @@ backend/
 │   │   ├── config.py         configurazione da .env (Pydantic)
 │   │   ├── observability.py  decoratore @observed, log e tracce
 │   │   ├── errors.py         gerarchia delle eccezioni
-│   │   ├── types.py          Money, Symbol, Timeframe, id per entità
-│   │   ├── enums.py          scelte fisse comuni (MarketType, RoleType)
-│   │   ├── models/           dati comuni (es. contenuto del token)
+│   │   ├── types.py          Money, Symbol, Period, id per entità
+│   │   ├── models/           dati comuni: enums.py (MarketType, RoleType, Timeframe), contenuto del token
 │   │   ├── clock.py          orologio vero e orologio del backtest
 │   │   ├── security.py       JWT, password, cifratura dei segreti
-│   │   ├── queue/            base comune delle code salvate (sender, listener; enums, interfaces, models)
+│   │   ├── queue/            base comune delle code salvate (sender, listener; interfaces, models con enums)
 │   │   └── container.py      assemblaggio dei componenti per API e motore
 │   ├── db/                   connessione e classe base dei modelli
 │   ├── api/                  solo i pezzi comuni dell'API: dipendenze, errori, salute, login
@@ -80,7 +79,7 @@ Ogni modulo in `modules/` ha la stessa forma, con le responsabilità separate (l
 
 ```
 modules/market/
-├── enums.py                       enum dell'area, usati da tutti i livelli (tabelle comprese)
+├── models/enums.py                enum dell'area, usati da tutti i livelli (tabelle comprese)
 ├── controllers/                   le porte d'ingresso: API e lavori in coda
 │   ├── market_controller.py       endpoint dei mercati e dei caricamenti
 │   ├── chart_controller.py        endpoint del grafico

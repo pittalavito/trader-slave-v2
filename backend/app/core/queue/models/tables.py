@@ -14,7 +14,7 @@ from sqlalchemy import Boolean, DateTime, Enum, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.queue.enums import FINISHED_STATUSES, QueueStatus
+from app.core.queue.models.enums import FINISHED_STATUSES, QueueStatus
 from app.db.base import TimestampMixin
 
 MAX_ERROR_LENGTH = 2000

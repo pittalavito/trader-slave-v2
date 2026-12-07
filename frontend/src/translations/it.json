@@ -173,7 +173,7 @@
     "note": "Nota (facoltativa)",
     "fill": "Riempi",
     "keep": "Lascia così",
-    "kinds": {
+    "anomalyType": {
       "gap": "Buco",
       "suspicious": "Sospetta",
       "corrected": "Corretta"
@@ -316,7 +316,7 @@
       "pickHint": "Scegli un'operazione per vedere il segnale che l'ha generata.",
       "entryLine": "entrata",
       "stopLine": "stop",
-      "detailTitle": "Operazione {{number}}: {{side}} su {{coin}}",
+      "detailTitle": "Operazione {{number}}: {{direction}} su {{coin}}",
       "signal": "Segnale",
       "entry": "Entrata",
       "stop": "Stop",
@@ -329,38 +329,38 @@
       "opened": "Aperta",
       "reason": "Chiusura"
     },
-    "side": {
+    "directionType": {
       "long": "long",
       "short": "short"
     },
-    "close": {
+    "closeReasonType": {
       "signal": "Segnale",
       "stop": "Stop",
       "liquidation": "Liquidazione",
       "emergency": "Emergenza",
       "end_of_run": "Fine corsa"
     },
+    "eventType": {
+      "signal": "Segnale",
+      "entry_blocked": "Entrata bloccata",
+      "order_sent": "Ordine mandato",
+      "order_filled": "Ordine riempito",
+      "order_expired": "Ordine scaduto",
+      "order_to_market": "Ordine passato a mercato",
+      "stop_hit": "Stop",
+      "stop_moved": "Stop spostato",
+      "position_closed": "Posizione chiusa",
+      "liquidation": "Liquidazione",
+      "brake_triggered": "Freno scattato",
+      "error": "Errore"
+    },
     "events": {
       "title": "Eventi",
-      "kind": "Tipo",
-      "allKinds": "Tutti i tipi",
+      "type": "Tipo",
+      "allTypes": "Tutti i tipi",
       "time": "Ora",
       "reason": "Motivo",
-      "cut": "Mostrati i primi {{count}} eventi.",
-      "kinds": {
-        "signal": "Segnale",
-        "entry_blocked": "Entrata bloccata",
-        "order_sent": "Ordine mandato",
-        "order_filled": "Ordine riempito",
-        "order_expired": "Ordine scaduto",
-        "order_to_market": "Ordine passato a mercato",
-        "stop_hit": "Stop",
-        "stop_moved": "Stop spostato",
-        "position_closed": "Posizione chiusa",
-        "liquidation": "Liquidazione",
-        "brake_triggered": "Freno scattato",
-        "error": "Errore"
-      }
+      "cut": "Mostrati i primi {{count}} eventi."
     },
     "errors": {
       "period_not_past": "Il backtest deve finire prima di oggi.",

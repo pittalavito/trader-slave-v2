@@ -2,8 +2,8 @@
 
 from decimal import Decimal
 
-from app.engine.enums import CloseReasonType, DirectionType, PositionStatus
 from app.engine.execution.simulated.models.book_models import ClosedTrade, EquityPoint
+from app.engine.models.enums import CloseReasonType, DirectionType, PositionStatus
 from app.engine.modes.backtest.models.backtest_models import BacktestResult, LoggedEvent
 from app.modules.engine_runs.repositories.models.columns import RunDataNotes
 from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EngineEvent, EnginePosition

@@ -4,7 +4,8 @@ from collections.abc import Iterable
 from datetime import datetime
 from decimal import Decimal
 
-from app.core.types import Symbol, Timeframe
+from app.core.models.enums import Timeframe
+from app.core.types import Symbol
 from app.engine.interfaces import MarketDataLayer
 from app.engine.market_data.series import CandleSeries
 from app.engine.models.market import Candle, CandleNeed, MarketView

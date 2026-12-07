@@ -3,7 +3,8 @@ from decimal import Decimal
 import pytest
 
 from app.core.errors import DomainError, ValidationError
-from app.core.types import Money, Symbol, Timeframe, TimeframeBlock
+from app.core.models.enums import Timeframe, TimeframeBlock
+from app.core.types import Money, Symbol
 
 
 def test_money_adds_same_currency() -> None:

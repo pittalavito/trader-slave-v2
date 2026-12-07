@@ -5,7 +5,7 @@ from typing import Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.core.types import Timeframe
+from app.core.models.enums import Timeframe
 from app.modules.market.services.models.import_run_models import MarketImportJob
 
 MAX_CANDLES = 2000  # candles per page: the chart asks for the next page while scrolling

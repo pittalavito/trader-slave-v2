@@ -4,13 +4,14 @@ from decimal import Decimal
 import pytest
 
 from app.core.errors import DomainError
-from app.core.types import Period, Symbol, Timeframe
-from app.engine.enums import CloseReasonType, DirectionType, EventType, ExpiryType
+from app.core.models.enums import Timeframe
+from app.core.types import Period, Symbol
 from app.engine.execution.simulated.models.book_models import MarketSetup
 from app.engine.interfaces import Strategy
 from app.engine.market_data.series import CandleSeries
 from app.engine.models.cycle_models import StrategySetup
 from app.engine.models.decisions import CycleInput, Decision, Entry, Exit, LimitOrder, MarketOrder
+from app.engine.models.enums import CloseReasonType, DirectionType, EventType, ExpiryType
 from app.engine.models.market import Candle, CandleNeed, Funding
 from app.engine.modes.backtest.interfaces import CandleHistory, RunWatcher
 from app.engine.modes.backtest.models.backtest_models import BacktestMarket, BacktestPlan, BacktestProgress, BacktestStrategy

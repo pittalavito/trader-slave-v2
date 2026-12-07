@@ -7,11 +7,11 @@ plus the price result minus the fee; a liquidation keeps the margin. Funding mov
 from datetime import datetime
 from decimal import Decimal
 
-from app.engine.enums import CloseReasonType, DirectionType, EventType
 from app.engine.execution.simulated.models.book_models import ClosedTrade, Fill, MarketSetup, SimPosition, StrategyAccount
 from app.engine.execution.simulated.prices import funding_payment, price_pnl
 from app.engine.interfaces import EventLog
 from app.engine.models.decisions import SizedEntry
+from app.engine.models.enums import CloseReasonType, DirectionType, EventType
 from app.engine.models.events import EngineEventRecord
 from app.engine.risk.margin import liquidation_price
 

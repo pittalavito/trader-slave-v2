@@ -8,8 +8,8 @@ from httpx import AsyncClient
 from app.api.deps import ACCESS_COOKIE, require_role
 from app.core.clock import SimulatedClock
 from app.core.container import Container
-from app.core.enums import RoleType
 from app.core.errors import AppError
+from app.core.models.enums import RoleType
 from app.modules.users.repositories.models.tables import User
 from app.modules.users.services.user_service import UserService
 

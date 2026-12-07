@@ -1,7 +1,7 @@
 from sqlalchemy import Boolean, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import RoleType
+from app.core.models.enums import RoleType
 from app.db.base import Base, TimestampMixin
 
 
