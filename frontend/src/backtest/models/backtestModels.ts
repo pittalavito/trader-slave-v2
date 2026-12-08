@@ -7,3 +7,5 @@ export type TradeResponse = components["schemas"]["TradeResponse"];
 export type EventResponse = components["schemas"]["EventResponse"];
 export type BacktestRequest = components["schemas"]["BacktestRequest"];
 export type StrategyRequest = components["schemas"]["StrategyRequest"];
+export type StrategySpecResponse = components["schemas"]["StrategySpecResponse"];
+export type StrategyParamResponse = components["schemas"]["StrategyParamResponse"];

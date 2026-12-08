@@ -16,7 +16,9 @@ from app.modules.backtest.controllers.models.responses import (
     MetricsResponse,
     ReportResponse,
     RunResponse,
+    StrategyParamResponse,
     StrategyReportResponse,
+    StrategySpecResponse,
     TradeResponse,
 )
 from app.modules.backtest.services.helpers import report_metrics
@@ -48,8 +50,14 @@ class ReportService:
             return [await _run_out(session, run) for run in await RunRepository(session).latest(RunType.BACKTEST, limit)]
 
     @staticmethod
-    def strategy_names() -> list[str]:
-        return sorted(STRATEGIES)
+    def strategies() -> list[StrategySpecResponse]:
+        """The strategies the engine knows, by name, with their parameters."""
+        return [
+            StrategySpecResponse(
+                name=spec.name, params=[StrategyParamResponse.model_validate(param, from_attributes=True) for param in spec.params]
+            )
+            for spec in sorted(STRATEGIES.values(), key=lambda spec: spec.name)
+        ]
 
     async def report(self, run_id: int) -> ReportResponse:
         """The full report of one backtest (numbers only once it has finished).
@@ -108,6 +116,7 @@ async def _strategy_report(session: AsyncSession, rows: RunRows, strategy: Engin
         strategy=strategy.strategy,
         timeframe=strategy.timeframe,
         market_ids=rows.market_ids[strategy.id],
+        params=strategy.params,
         metrics=report_metrics.metrics(capital, positions, _points(equity)),
         first_cycle=first_cycles.get(str(strategy.id)),
     )

@@ -370,7 +370,7 @@ export interface paths {
         };
         /**
          * Strategies
-         * @description The strategies the engine knows, by name.
+         * @description The strategies the engine knows, with their parameters and defaults.
          */
         get: operations["strategies_backtest_strategies_get"];
         put?: never;
@@ -846,6 +846,12 @@ export interface components {
             costs: components["schemas"]["CostsResponse"];
         };
         /**
+         * ParamValueType
+         * @description How a parameter is written: a fraction (0.0175 = 1.75%, shown in % by the form) or a whole number.
+         * @enum {string}
+         */
+        ParamValueType: "fraction" | "integer";
+        /**
          * PriceTexts
          * @description Prices and volume of one candle, as text.
          */
@@ -956,6 +962,21 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "finished" | "failed" | "stopped";
+        /**
+         * StrategyParamResponse
+         * @description One parameter of a strategy, values as text: fractions like "0.0175" (1.75%), integers like "72".
+         */
+        StrategyParamResponse: {
+            /** Key */
+            key: string;
+            value_type: components["schemas"]["ParamValueType"];
+            /** Default */
+            default: string;
+            /** Minimum */
+            minimum: string;
+            /** Maximum */
+            maximum: string;
+        };
         /** StrategyReportResponse */
         StrategyReportResponse: {
             /** Run Strategy Id */
@@ -965,6 +986,10 @@ export interface components {
             timeframe: components["schemas"]["Timeframe"];
             /** Market Ids */
             market_ids: number[];
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
             metrics: components["schemas"]["MetricsResponse"];
             /** First Cycle */
             first_cycle: string | null;
@@ -991,6 +1016,16 @@ export interface components {
             };
             /** Market Ids */
             market_ids: number[];
+        };
+        /**
+         * StrategySpecResponse
+         * @description A strategy the engine knows, with the parameters the launch form shows prefilled.
+         */
+        StrategySpecResponse: {
+            /** Name */
+            name: string;
+            /** Params */
+            params: components["schemas"]["StrategyParamResponse"][];
         };
         /** SuspiciousDetails */
         SuspiciousDetails: {
@@ -1715,7 +1750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string[];
+                    "application/json": components["schemas"]["StrategySpecResponse"][];
                 };
             };
         };

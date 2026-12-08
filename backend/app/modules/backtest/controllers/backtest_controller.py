@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 from app.api.deps import CurrentUser, LaunchServiceDep, ReportServiceDep, require_role
 from app.core.models.enums import RoleType
 from app.modules.backtest.controllers.models.requests import BacktestRequest
-from app.modules.backtest.controllers.models.responses import ReportResponse, RunResponse
+from app.modules.backtest.controllers.models.responses import ReportResponse, RunResponse, StrategySpecResponse
 
 MAX_RUNS = 100
 
@@ -47,6 +47,6 @@ async def delete(run_id: int, launcher: LaunchServiceDep) -> None:
 
 
 @router.get("/strategies")
-async def strategies(reports: ReportServiceDep) -> list[str]:
-    """The strategies the engine knows, by name."""
-    return reports.strategy_names()
+async def strategies(reports: ReportServiceDep) -> list[StrategySpecResponse]:
+    """The strategies the engine knows, with their parameters and defaults."""
+    return reports.strategies()

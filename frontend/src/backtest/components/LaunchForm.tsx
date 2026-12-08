@@ -1,60 +1,27 @@
-import { Alert, Button, Checkbox, Group, NumberInput, Paper, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Group, NumberInput, Paper, Select, SimpleGrid, Stack, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CostProfileResponse } from "../../costProfiles/models/costProfileModels";
-import { TIMEFRAMES, type Timeframe } from "../../market/models/chartModels";
 import type { MarketSummaryResponse } from "../../market/models/marketModels";
 import { ConfirmButton } from "../../shared/ConfirmButton";
 import { errorText } from "../../shared/errors";
 import { useLaunchBacktest } from "../api/backtestQueries";
-import type { BacktestRequest, StrategyRequest } from "../models/backtestModels";
-
-/** One strategy of the form, with percentages as the person types them (1 = 1%). */
-type StrategyDraft = {
-  strategy: string | null;
-  timeframe: Timeframe;
-  share: number;
-  risk: number;
-  leverage: string;
-  brake: number | "";
-  marketIds: number[];
-};
+import { fraction, isStrategyValid, newStrategy, type StrategyDraft, toStrategy } from "../helpers/strategyDraft";
+import type { BacktestRequest, StrategySpecResponse } from "../models/backtestModels";
+import { StrategyCard, type StrategyChoices } from "./StrategyCard";
 
 type Props = {
   profiles: CostProfileResponse[];
-  strategies: string[];
+  strategies: StrategySpecResponse[];
   markets: MarketSummaryResponse[];
   onLaunched: (runId: number) => void;
 };
 
 const SLIPPAGE_MULTIPLIERS = ["1", "2", "3"] as const;
 
-const LEVERAGES = ["1", "2", "3"]; // under the app cap of 3x
-
-function newStrategy(share: number): StrategyDraft {
-  return { strategy: null, timeframe: "5m", share, risk: 1, leverage: "1", brake: 3, marketIds: [] };
-}
-
 /** Yesterday as YYYY-MM-DD: a backtest must end before today. */
 function yesterday(): string {
   return new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-}
-
-function fraction(percent: number): string {
-  return String(percent / 100);
-}
-
-function toStrategy(draft: StrategyDraft, isSpot: boolean): StrategyRequest {
-  return {
-    strategy: draft.strategy ?? "",
-    timeframe: draft.timeframe,
-    capital_share: fraction(draft.share),
-    risk_per_trade: fraction(draft.risk),
-    leverage: isSpot ? "1" : draft.leverage,
-    daily_loss_limit: draft.brake === "" ? null : fraction(draft.brake),
-    params: {},
-    market_ids: draft.marketIds,
-  };
 }
 
 /** The form of a new backtest: period, capital and costs of the run, then its strategies and the portfolio brakes. */
@@ -77,7 +44,8 @@ export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props)
   const totalShare = items.reduce((sum, item) => sum + item.share, 0);
   const isComplete =
     name.trim() !== "" && start !== "" && end >= start && Number(capital) > 0 && profile !== undefined && totalShare <= 100;
-  const isValid = isComplete && items.every((item) => item.strategy && item.marketIds.length > 0 && item.share > 0);
+  const specOf = (item: StrategyDraft) => strategies.find((spec) => spec.name === item.strategy);
+  const isValid = isComplete && items.every((item) => isStrategyValid(item, specOf(item)));
   const update = (index: number, change: Partial<StrategyDraft>) =>
     setItems((previous) => previous.map((item, i) => (i === index ? { ...item, ...change } : item)));
 
@@ -91,9 +59,10 @@ export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props)
     slippage_multiplier: slippage,
     daily_loss_limit: portfolioBrake === "" ? null : fraction(portfolioBrake),
     max_open_positions: maxPositions === "" ? null : maxPositions,
-    strategies: items.map((item) => toStrategy(item, isSpot)),
+    strategies: items.map((item) => toStrategy(item, specOf(item), isSpot)),
   });
   const error = errorText(launch.error, t, "backtest");
+  const choices: StrategyChoices = { strategies, markets: usable, capital: Number(capital), isSpot };
 
   return (
     <Stack>
@@ -143,93 +112,16 @@ export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props)
       </Paper>
 
       {items.map((item, index) => (
-        <Paper key={`strategy-${index.toString()}`} withBorder p="md" radius="md">
-          <Stack>
-            <Group justify="space-between">
-              <Title order={3}>{t("backtest.form.strategyTitle", { number: index + 1 })}</Title>
-              {items.length > 1 && (
-                <Button
-                  size="xs"
-                  variant="subtle"
-                  color="red"
-                  onClick={() => setItems((previous) => previous.filter((_, i) => i !== index))}
-                >
-                  {t("backtest.form.remove")}
-                </Button>
-              )}
-            </Group>
-            <SimpleGrid cols={{ base: 1, md: 3 }}>
-              <Select
-                label={t("backtest.form.strategy")}
-                placeholder={strategies.length === 0 ? t("backtest.form.noStrategies") : undefined}
-                data={strategies}
-                value={item.strategy}
-                onChange={(value) => update(index, { strategy: value })}
-              />
-              <Select
-                label={t("backtest.form.timeframe")}
-                data={TIMEFRAMES}
-                value={item.timeframe}
-                onChange={(value) => update(index, { timeframe: (value ?? "5m") as Timeframe })}
-                allowDeselect={false}
-              />
-              <NumberInput
-                label={t("backtest.form.share")}
-                description={t("backtest.form.shareHint", { value: Math.round((Number(capital) * item.share) / 100) })}
-                suffix="%"
-                min={1}
-                max={100}
-                value={item.share}
-                onChange={(value) => update(index, { share: Number(value) || 0 })}
-              />
-              <NumberInput
-                label={t("backtest.form.risk")}
-                description={t("backtest.form.riskHint")}
-                suffix="%"
-                min={0.1}
-                max={10}
-                step={0.1}
-                decimalScale={2}
-                value={item.risk}
-                onChange={(value) => update(index, { risk: Number(value) || 0 })}
-              />
-              <Select
-                label={t("backtest.form.leverage")}
-                description={t("backtest.form.leverageHint")}
-                data={LEVERAGES.map((value) => ({ value, label: `${value}x` }))}
-                value={isSpot ? "1" : item.leverage}
-                disabled={isSpot}
-                onChange={(value) => update(index, { leverage: value ?? "1" })}
-                allowDeselect={false}
-              />
-              <NumberInput
-                label={t("backtest.form.brake")}
-                description={t("backtest.form.brakeHint")}
-                suffix="%"
-                min={0.1}
-                max={100}
-                value={item.brake}
-                onChange={(value) => update(index, { brake: value === "" ? "" : Number(value) })}
-              />
-            </SimpleGrid>
-            <Checkbox.Group
-              label={t("backtest.form.markets")}
-              value={item.marketIds.map(String)}
-              onChange={(values) => update(index, { marketIds: values.map(Number) })}
-            >
-              <Group mt="xs">
-                {usable.length === 0 && <Text c="dimmed">{t("backtest.form.noMarkets")}</Text>}
-                {usable.map((market) => (
-                  <Checkbox
-                    key={market.market_id}
-                    value={String(market.market_id)}
-                    label={`${market.symbol} ${t(`market.types.${market.market_type}`)}`}
-                  />
-                ))}
-              </Group>
-            </Checkbox.Group>
-          </Stack>
-        </Paper>
+        <StrategyCard
+          key={`strategy-${index.toString()}`}
+          index={index}
+          draft={item}
+          choices={choices}
+          actions={{
+            onChange: (change) => update(index, change),
+            onRemove: items.length > 1 ? () => setItems((previous) => previous.filter((_, i) => i !== index)) : undefined,
+          }}
+        />
       ))}
       <Group>
         <Button variant="default" onClick={() => setItems((previous) => [...previous, newStrategy(Math.max(0, 100 - totalShare))])}>

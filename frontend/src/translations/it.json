@@ -257,7 +257,28 @@
       "sharesOver": "Le quote delle strategie superano il 100% del capitale.",
       "submit": "Lancia il backtest",
       "confirmTitle": "Lanciare il backtest?",
-      "confirmMessage": "Il backtest va in coda e parte appena il processo dei lavori lunghi è libero. Puoi fermarlo dalla scheda Corse."
+      "confirmMessage": "Il backtest va in coda e parte appena il processo dei lavori lunghi è libero. Puoi fermarlo dalla scheda Corse.",
+      "params": "Parametri della strategia",
+      "paramsHint": "Già compilati con i valori consigliati. I valori usati restano salvati nella corsa.",
+      "paramRange": "Tra {{min}} e {{max}}"
+    },
+    "params": {
+      "stop_loss": "Stop loss",
+      "take_profit": "Take profit",
+      "window": "Candele analizzate",
+      "look_back": "Candele attorno a un massimo",
+      "tolerance": "Tolleranza",
+      "min_distance": "Distanza minima",
+      "pennant_pole": "Asta del pennant"
+    },
+    "paramHints": {
+      "stop_loss": "Distanza dello stop dal prezzo di entrata",
+      "take_profit": "Guadagno oltre il quale si esce, se il pattern più recente non conferma più",
+      "window": "Ultime candele da 5 minuti in cui cercare i pattern (72 = 6 ore)",
+      "look_back": "Un massimo è più alto di questo numero di candele prima e dopo",
+      "tolerance": "Quanto possono differire due massimi (o minimi) per contare come uguali",
+      "min_distance": "Candele almeno tra due punti di un pattern",
+      "pennant_pole": "Movimento prima del triangolo perché sia un pennant"
     },
     "report": {
       "back": "Torna alle corse",

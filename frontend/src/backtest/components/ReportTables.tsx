@@ -1,9 +1,12 @@
 import { Paper, Select, Stack, Table, Text, Title } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatAmount, formatDateTime, formatPercent } from "../../shared/format";
+import { strategiesQuery } from "../api/backtestQueries";
 import { tradeLabel, tradeNumbers } from "../helpers/tradeMarkers";
-import type { EventResponse, ReportResponse } from "../models/backtestModels";
+import type { EventResponse, ReportResponse, StrategySpecResponse } from "../models/backtestModels";
 
 function marketName(report: ReportResponse, marketId: number | null): string {
   return report.markets.find((market) => market.id === marketId)?.symbol ?? "-";
@@ -14,10 +17,22 @@ function strategyName(report: ReportResponse, runStrategyId: number | null): str
   return item ? `${item.strategy} ${item.timeframe}` : "-";
 }
 
-/** Each strategy on its own capital: result, drawdown, trades and costs. */
+/** The parameters a strategy ran with, e.g. "Stop loss 1.75% · Candele analizzate 72". */
+function paramsText(params: Record<string, string>, spec: StrategySpecResponse | undefined, t: TFunction, language: string): string {
+  return Object.entries(params)
+    .map(([key, value]) => {
+      const isFraction = spec?.params.find((param) => param.key === key)?.value_type === "fraction";
+      const shown = isFraction ? formatPercent(value, language, false, 2) : value;
+      return `${t(`backtest.params.${key}`, { defaultValue: key })} ${shown}`;
+    })
+    .join(" · ");
+}
+
+/** Each strategy on its own capital: result, drawdown, trades and costs, with the parameters it ran with. */
 export function StrategiesTable({ report }: { report: ReportResponse }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
+  const { data: specs = [] } = useQuery(strategiesQuery);
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="xs">
@@ -42,7 +57,17 @@ export function StrategiesTable({ report }: { report: ReportResponse }) {
                 const costs = Number(metrics.costs.fees) + Number(metrics.costs.funding) + Number(metrics.costs.slippage);
                 return (
                   <Table.Tr key={item.run_strategy_id}>
-                    <Table.Td fw={600}>{`${item.strategy} ${item.timeframe}`}</Table.Td>
+                    <Table.Td>
+                      <Text fw={600} size="sm">{`${item.strategy} ${item.timeframe}`}</Text>
+                      <Text c="dimmed" size="xs">
+                        {paramsText(
+                          item.params,
+                          specs.find((spec) => spec.name === item.strategy),
+                          t,
+                          language,
+                        )}
+                      </Text>
+                    </Table.Td>
                     <Table.Td>{item.market_ids.map((id) => marketName(report, id)).join(", ")}</Table.Td>
                     <Table.Td ta="right" c={Number(metrics.total_return) >= 0 ? "teal" : "red"}>
                       {formatPercent(metrics.total_return, language)}
