@@ -359,7 +359,11 @@
       "net": "Netto",
       "events": "Eventi",
       "opened": "Aperta",
-      "reason": "Chiusura"
+      "reason": "Chiusura",
+      "pageInfo": "Da {{from}} a {{to}} di {{total}}, le più recenti prima",
+      "pageSize": "Operazioni per pagina",
+      "perPage_one": "{{count}} per pagina",
+      "perPage_other": "{{count}} per pagina"
     },
     "directionType": {
       "long": "long",
@@ -403,6 +407,24 @@
       "run_not_active": "Il backtest non è in attesa né in corso.",
       "job_finished": "Il backtest è già finito.",
       "unexpected_error": "Qualcosa è andato storto. Riprova."
+    },
+    "sections": {
+      "numbers": "Numeri principali",
+      "breakdown": "Perché si chiudono e perché non entrano"
+    },
+    "config": {
+      "title": "Configurazione della corsa",
+      "period": "Periodo",
+      "costs": "{{name}}: commissioni maker {{maker}} / taker {{taker}}, slittamento base {{slippage}}",
+      "leverageCap": "Leva massima dell'app",
+      "codeVersion": "Versione del codice",
+      "rerun": "Rilancia uguale",
+      "edit": "Rilancia cambiando",
+      "hint": "Rilancia uguale: stesse impostazioni e stessa copia dei costi, con il codice di oggi. Rilancia cambiando: apre Nuovo backtest già compilato, da modificare.",
+      "rerunTitle": "Rilanciare questo backtest?",
+      "rerunMessage": "Parte una nuova corsa con le stesse impostazioni e la stessa copia dei costi, sul codice di oggi. Questa corsa resta com'è.",
+      "copyName": "{{name}} (rilancio)",
+      "profileGone": "Il profilo costi di questa corsa non esiste più. Rilancia uguale usa la copia salvata; con Rilancia cambiando devi sceglierne uno."
     }
   },
   "settings": {

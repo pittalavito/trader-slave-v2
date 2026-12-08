@@ -9,3 +9,5 @@ export type BacktestRequest = components["schemas"]["BacktestRequest"];
 export type StrategyRequest = components["schemas"]["StrategyRequest"];
 export type StrategySpecResponse = components["schemas"]["StrategySpecResponse"];
 export type StrategyParamResponse = components["schemas"]["StrategyParamResponse"];
+export type RunConfigResponse = components["schemas"]["RunConfigResponse"];
+export type StrategyConfigResponse = components["schemas"]["StrategyConfigResponse"];

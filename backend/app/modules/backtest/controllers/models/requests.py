@@ -1,4 +1,4 @@
-"""What the backtest API receives: the launch form."""
+"""What the backtest API receives: the launch form and the name of a run launched again."""
 
 from datetime import date
 from decimal import Decimal
@@ -45,3 +45,9 @@ class BacktestRequest(BaseModel):
         if sum(item.capital_share for item in self.strategies) > 1:
             raise ValueError("the capital shares of the strategies must not exceed 1")
         return self
+
+
+class RerunRequest(BaseModel):
+    """Launch a run again with the same settings: only the new name changes."""
+
+    name: str = Field(min_length=1, max_length=200)

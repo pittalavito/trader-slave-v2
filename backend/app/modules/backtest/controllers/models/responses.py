@@ -1,6 +1,6 @@
 """What the backtest API returns: the list of runs and the report."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel
@@ -31,6 +31,12 @@ class RunResponse(BaseModel):
     created_at: datetime
     started_at: datetime | None
     ended_at: datetime | None
+
+
+class RunIdResponse(BaseModel):
+    """The id of a run just created, e.g. by launching one again."""
+
+    id: int
 
 
 class CostsResponse(BaseModel):
@@ -129,8 +135,42 @@ class BlockedReasonResponse(BaseModel):
     count: int
 
 
+class StrategyConfigResponse(BaseModel):
+    """One strategy as the run used it, in the shape of the launch form (fractions: 0.01 = 1%)."""
+
+    strategy: str
+    timeframe: Timeframe
+    capital_share: Decimal
+    risk_per_trade: Decimal
+    leverage: Decimal
+    daily_loss_limit: Decimal | None
+    params: dict[str, str]
+    market_ids: list[int]
+
+
+class RunConfigResponse(BaseModel):
+    """The settings a run used, in the shape of the launch form: shown in the report and used to launch again."""
+
+    period_start: date | None
+    period_end: date | None  # last day included
+    starting_capital: Decimal
+    currency: str
+    cost_profile_id: int | None  # None when the profile no longer exists
+    cost_profile_name: str
+    maker_fee: Decimal
+    taker_fee: Decimal
+    default_slippage: Decimal
+    slippage_multiplier: Decimal
+    leverage_cap: Decimal
+    daily_loss_limit: Decimal | None
+    max_open_positions: int | None
+    code_version: str
+    strategies: list[StrategyConfigResponse]
+
+
 class ReportResponse(BaseModel):
     run: RunResponse
+    config: RunConfigResponse
     metrics: MetricsResponse | None  # None until the run has finished
     strategies: list[StrategyReportResponse]
     markets: list[MarketNameResponse]

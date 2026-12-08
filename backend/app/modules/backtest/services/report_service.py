@@ -23,8 +23,9 @@ from app.modules.backtest.controllers.models.responses import (
     StrategySpecResponse,
     TradeResponse,
 )
-from app.modules.backtest.services.helpers import report_breakdown, report_metrics
+from app.modules.backtest.services.helpers import report_breakdown, report_config, report_metrics
 from app.modules.backtest.services.models.report_models import EquityValue, RunRows
+from app.modules.cost_profiles.repositories.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.models.enums import RunType
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
@@ -75,8 +76,10 @@ class ReportService:
             blocked = await EventRepository(session).reason_counts(run_id, EventType.ENTRY_BLOCKED)
             strategies = [await _strategy_report(session, rows, item) for item in rows.strategies]
             run_out = await _run_out(session, rows.run)
+            profile_id = await _cost_profile_id(session, rows)
         return ReportResponse(
             run=run_out,
+            config=report_config.run_config(rows, profile_id),
             metrics=_run_metrics(rows, equity, buy_hold),
             strategies=strategies,
             markets=[MarketNameResponse(id=m.id, symbol=m.symbol, market_type=m.market_type) for m in rows.markets.values()],
@@ -99,6 +102,16 @@ async def _read_rows(session: AsyncSession, run_id: int) -> RunRows:
     markets = {m: await markets_repository.get_one(m) for ids in market_ids.values() for m in ids}
     positions = await PositionRepository(session).of_run(run_id)
     return RunRows(run, strategies, market_ids, markets, positions)
+
+
+async def _cost_profile_id(session: AsyncSession, rows: RunRows) -> int | None:
+    """The profile the run costs came from, if it still exists; older runs are matched by the profile name."""
+    profiles = CostProfileRepository(session)
+    saved_id = rows.run.settings.get("cost_profile_id")
+    profile = await profiles.get(saved_id) if saved_id is not None else None
+    if profile is None and rows.strategies:
+        profile = await profiles.find_one(name=rows.strategies[0].costs["profile_name"])
+    return None if profile is None else profile.id
 
 
 def _run_metrics(rows: RunRows, equity: list[EngineEquitySnapshot], buy_hold: dict[datetime, Decimal]) -> MetricsResponse | None:

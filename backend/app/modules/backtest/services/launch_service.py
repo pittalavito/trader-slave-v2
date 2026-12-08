@@ -60,6 +60,33 @@ class LaunchService:
             run.job_id = job.id
             return run.id
 
+    @observed(name="backtest.rerun", fields=["run_id"], level="info")
+    async def rerun(self, run_id: int, name: str, user_id: int) -> int:
+        """Launches a run again with the same snapshot (costs included) and today's code; returns the new run id.
+
+        Raises:
+            NotFoundError: No such run.
+        """
+        async with self._session_factory.begin() as session:
+            source = await RunRepository(session).get_one(run_id)
+            run = EngineRun(
+                run_type=RunType.BACKTEST,
+                created_by=user_id,
+                name=name,
+                starting_capital=source.starting_capital,
+                currency=source.currency,
+                period_start=source.period_start,
+                period_end=source.period_end,
+                code_version=self._code_version,
+                settings=source.settings.copy(),
+            )
+            RunRepository(session).add(run)
+            await session.flush()
+            await _copy_strategies(session, source.id, run.id)
+            job = await self._jobs.submit_in(session, BACKTEST, BacktestJob(run_id=run.id))
+            run.job_id = job.id
+            return run.id
+
     @observed(name="backtest.stop", fields=["run_id"], level="info")
     async def stop(self, run_id: int) -> None:
         """Asks the job to stop: a waiting run at once, a running one at the end of the day it is reading.
@@ -97,6 +124,7 @@ class LaunchService:
             "leverage_cap": str(LEVERAGE_CAP),
             "daily_loss_limit": None if request.daily_loss_limit is None else str(request.daily_loss_limit),
             "max_open_positions": request.max_open_positions,
+            "cost_profile_id": request.cost_profile_id,
         }
         return EngineRun(
             run_type=RunType.BACKTEST,
@@ -146,6 +174,26 @@ async def _add_strategies(session: AsyncSession, run_id: int, items: list[Strate
         strategies.add(row)
         await session.flush()
         links.add_markets(row.id, sorted(set(item.market_ids)))
+
+
+async def _copy_strategies(session: AsyncSession, source_id: int, run_id: int) -> None:
+    strategies = RunStrategyRepository(session)
+    links = RunStrategyMarketRepository(session)
+    for item in await strategies.of_run(source_id):
+        row = EngineRunStrategy(
+            run_id=run_id,
+            strategy=item.strategy,
+            timeframe=item.timeframe,
+            capital_share=item.capital_share,
+            params=dict(item.params),
+            risk_per_trade=item.risk_per_trade,
+            leverage=item.leverage,
+            daily_loss_limit=item.daily_loss_limit,
+            costs=item.costs,
+        )
+        strategies.add(row)
+        await session.flush()
+        links.add_markets(row.id, await links.market_ids(item.id))
 
 
 def _snapshot(profile: CostProfile) -> CostSnapshot:

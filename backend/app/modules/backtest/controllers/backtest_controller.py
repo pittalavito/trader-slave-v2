@@ -6,8 +6,8 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, LaunchServiceDep, ReportServiceDep, require_role
 from app.core.models.enums import RoleType
-from app.modules.backtest.controllers.models.requests import BacktestRequest
-from app.modules.backtest.controllers.models.responses import ReportResponse, RunResponse, StrategySpecResponse
+from app.modules.backtest.controllers.models.requests import BacktestRequest, RerunRequest
+from app.modules.backtest.controllers.models.responses import ReportResponse, RunIdResponse, RunResponse, StrategySpecResponse
 
 MAX_RUNS = 100
 
@@ -31,6 +31,12 @@ async def launch(body: BacktestRequest, launcher: LaunchServiceDep, reports: Rep
 async def report(run_id: int, reports: ReportServiceDep) -> ReportResponse:
     """The report, recomputed from the saved trades and equity every time."""
     return await reports.report(run_id)
+
+
+@router.post("/runs/{run_id}/rerun", status_code=201)
+async def rerun(run_id: int, body: RerunRequest, launcher: LaunchServiceDep, user: CurrentUser) -> RunIdResponse:
+    """Launches a run again with the same settings and cost copy, on today's code; returns the id of the new run."""
+    return RunIdResponse(id=await launcher.rerun(run_id, body.name, user.id))
 
 
 @router.post("/runs/{run_id}/stop")
