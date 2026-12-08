@@ -7,13 +7,15 @@ from httpx import AsyncClient
 
 from app.core.container import Container
 from app.core.models.enums import MarketType, RoleType
+from app.engine.models.enums import EventType
 from app.modules.backtest.services.backtest_service import BacktestService
 from app.modules.cost_profiles.repositories.models.tables import CostProfile
+from app.modules.engine_runs.repositories.models.tables import EngineEvent
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies import registry
 from app.modules.strategies.models.strategy_models import StrategySpec
-from tests.test_backtest_service import BuyThenSell, Control, _minute
+from tests.test_backtest_service import T0, BuyThenSell, Control, _minute
 from tests.test_market_import_run import _login_as
 
 
@@ -78,8 +80,24 @@ async def test_launch_run_and_report(container: Container, client: AsyncClient) 
     assert report["strategies"][0]["metrics"]["trades"] == 1
     assert report["strategies"][0]["params"] == {}
     assert any(event["position_id"] == trade["id"] for event in report["events"])
+    (by_close,) = report["close_reasons"]
+    assert (by_close["close_reason"], by_close["trades"], by_close["wins"], Decimal(by_close["average_move"])) == (
+        "signal",
+        1,
+        1,
+        Decimal("0.1"),
+    )
+    await _add_blocked(container, run_id, ["Daily brake", "Daily brake", "Quantity below the market minimum"])
+    blocked = (await client.get(f"/backtest/runs/{run_id}")).json()["blocked_reasons"]
+    assert blocked == [{"reason": "Daily brake", "count": 2}, {"reason": "Quantity below the market minimum", "count": 1}]
     listed = (await client.get("/backtest/runs")).json()
     assert [(item["id"], Decimal(item["final_equity"])) for item in listed] == [(run_id, Decimal(10100))]
+
+
+async def _add_blocked(container: Container, run_id: int, reasons: list[str]) -> None:
+    async with container.session_factory.begin() as session:
+        for reason in reasons:
+            session.add(EngineEvent(run_id=run_id, time=T0, event_type=EventType.ENTRY_BLOCKED, reason=reason))
 
 
 async def test_stop_a_waiting_run_then_delete_it(container: Container, client: AsyncClient) -> None:

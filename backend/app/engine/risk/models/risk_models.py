@@ -24,6 +24,11 @@ DEFAULT_PORTFOLIO_DAILY_LOSS = Decimal("0.05")
 DEFAULT_MAX_OPEN_POSITIONS = 5
 
 
+# Share of capital x leverage left free at sizing time: the order fills a minute later at a slightly different price,
+# with slippage and the entry fee on top. Without it a position sized at the cap would not fit in the free capital.
+SIZE_HEADROOM = Decimal("0.01")
+
+
 @dataclass(frozen=True, slots=True)
 class StrategyLimits:
     leverage: Decimal  # used on perpetual markets; spot is always 1x

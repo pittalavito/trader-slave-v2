@@ -5,6 +5,7 @@ import { formatAmount, formatDate, formatDateTime, formatPercent } from "../../s
 import { lastDay } from "../helpers/runStatus";
 import type { MetricsResponse, ReportResponse } from "../models/backtestModels";
 import { EquityChart } from "./EquityChart";
+import { ReportBreakdown } from "./ReportBreakdown";
 import { EventsTable, StrategiesTable, TradesTable } from "./ReportTables";
 import { RunStatusBadge } from "./RunsTab";
 import { TradeChart } from "./TradeChart";
@@ -69,6 +70,7 @@ export function ReportView({ report, tradeId, onTrade, onBack }: Props) {
             <TradeChart report={report} selectedId={tradeId} onSelect={onTrade} />
           </div>
           <StrategiesTable report={report} />
+          <ReportBreakdown report={report} />
           <TradesTable report={report} selectedId={tradeId} onPick={pickTrade} />
           <EventsTable report={report} />
           <Text size="xs" c="dimmed">

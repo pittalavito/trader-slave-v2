@@ -323,6 +323,17 @@
       "winRate": "Vinte",
       "costs": "Costi"
     },
+    "breakdown": {
+      "closeTitle": "Perché si sono chiuse",
+      "closeHint": "Operazioni per motivo di chiusura. Movimento medio: quanto il prezzo è andato nel verso dell'operazione.",
+      "reason": "Motivo",
+      "net": "Risultato",
+      "move": "Movimento medio",
+      "blockedTitle": "Entrate bloccate",
+      "blockedHint": "Segnali che non hanno aperto una posizione, contati per motivo.",
+      "noBlocked": "Nessuna entrata bloccata.",
+      "count": "Volte"
+    },
     "trades": {
       "title_one": "Operazioni ({{count}})",
       "title_other": "Operazioni ({{count}})",

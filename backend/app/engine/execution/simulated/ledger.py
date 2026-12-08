@@ -54,7 +54,7 @@ class Ledger:
         margin, fee = notional / leverage, notional * fill.fee_rate
         account = self.accounts[run_strategy_id]
         if margin + fee > account.cash:
-            await self._error(run_strategy_id, fill.time, "Not enough free capital for the entry", entry.market_id)
+            await self._blocked(run_strategy_id, fill.time, "Not enough free capital for the entry", entry.market_id)
             return
         account.cash -= margin + fee
         position = self._new_position(run_strategy_id, sized, fill, margin)
@@ -129,6 +129,10 @@ class Ledger:
     async def _record(self, position: SimPosition, time: datetime, event: EngineEventRecord) -> None:
         located = EngineEventRecord(event.event_type, event.reason, position.market_id, position.position_id, event.details)
         await self._events.record(position.run_strategy_id, time, located)
+
+    async def _blocked(self, run_strategy_id: int, time: datetime, reason: str, market_id: int) -> None:
+        """An entry that could not start for a known reason, e.g. the fill price left no room for margin and fee."""
+        await self._events.record(run_strategy_id, time, EngineEventRecord(EventType.ENTRY_BLOCKED, reason, market_id))
 
     async def _error(self, run_strategy_id: int, time: datetime, reason: str, market_id: int) -> None:
         await self._events.record(run_strategy_id, time, EngineEventRecord(EventType.ERROR, reason, market_id))

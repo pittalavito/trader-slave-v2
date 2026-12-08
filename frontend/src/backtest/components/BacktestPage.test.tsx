@@ -95,6 +95,8 @@ const report: ReportResponse = {
   ],
   markets: [{ id: 7, symbol: "SOL/USDT", market_type: "perpetual" }],
   missing_minutes: { "7": 12 },
+  close_reasons: [{ close_reason: "stop", trades: 4, wins: 0, net_pnl: "-120", average_move: "-0.019" }],
+  blocked_reasons: [{ reason: "Daily loss brake of the strategy: no new entries until midnight UTC", count: 4476 }],
   equity: [],
   trades: [trade],
   events: [
@@ -133,6 +135,8 @@ test("the runs list opens a report with its numbers, data notes and the trade wi
   expect(await screen.findByText("Media vinta / persa")).toBeInTheDocument();
   expect(screen.getAllByText("-4,2%").length).toBeGreaterThan(0);
   expect(screen.getByText(/SOL\/USDT: 12 minuti senza candela/)).toBeInTheDocument();
+  expect(screen.getByText("-1,9%")).toBeInTheDocument();
+  expect(screen.getByText("4476")).toBeInTheDocument();
   expect(screen.getByTestId("trade-chart")).toHaveTextContent("markers L1,X1 · selected none");
 
   await userEvent.click(screen.getByRole("button", { name: /L1 pattern 5m/ }));

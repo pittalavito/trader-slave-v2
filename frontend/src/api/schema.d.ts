@@ -512,6 +512,16 @@ export interface components {
             strategies: components["schemas"]["StrategyRequest"][];
         };
         /**
+         * BlockedReasonResponse
+         * @description Entries that did not start for one reason, e.g. 4476 times the daily brake.
+         */
+        BlockedReasonResponse: {
+            /** Reason */
+            reason: string;
+            /** Count */
+            count: number;
+        };
+        /**
          * CandleResponse
          * @description One candle of the chart. Prices travel as text, so the exact Decimal value is kept.
          */
@@ -533,6 +543,21 @@ export interface components {
             volume: string;
             /** Approximated */
             approximated: boolean;
+        };
+        /**
+         * CloseReasonResponse
+         * @description The trades that closed for one reason: e.g. 301 at the stop, none won, average move -1.9%.
+         */
+        CloseReasonResponse: {
+            close_reason: components["schemas"]["CloseReasonType"];
+            /** Trades */
+            trades: number;
+            /** Wins */
+            wins: number;
+            /** Net Pnl */
+            net_pnl: string;
+            /** Average Move */
+            average_move: string;
         };
         /**
          * CloseReasonType
@@ -909,6 +934,10 @@ export interface components {
             events: components["schemas"]["EventResponse"][];
             /** Is Events Cut */
             is_events_cut: boolean;
+            /** Close Reasons */
+            close_reasons: components["schemas"]["CloseReasonResponse"][];
+            /** Blocked Reasons */
+            blocked_reasons: components["schemas"]["BlockedReasonResponse"][];
         };
         /**
          * RoleType

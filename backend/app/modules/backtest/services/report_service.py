@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.models.enums import Timeframe
 from app.core.models.value_models import Period, Symbol
+from app.engine.models.enums import EventType
 from app.modules.backtest.controllers.models.responses import (
+    BlockedReasonResponse,
     EventResponse,
     MarketNameResponse,
     MetricsResponse,
@@ -21,7 +23,7 @@ from app.modules.backtest.controllers.models.responses import (
     StrategySpecResponse,
     TradeResponse,
 )
-from app.modules.backtest.services.helpers import report_metrics
+from app.modules.backtest.services.helpers import report_breakdown, report_metrics
 from app.modules.backtest.services.models.report_models import EquityValue, RunRows
 from app.modules.engine_runs.models.enums import RunType
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
@@ -70,6 +72,7 @@ class ReportService:
             equity = await EquitySnapshotRepository(session).series(run_id, None)
             buy_hold = await _buy_and_hold(session, rows, [point.time for point in equity])
             events = await EventRepository(session).of_run(run_id, MAX_REPORT_EVENTS + 1)
+            blocked = await EventRepository(session).reason_counts(run_id, EventType.ENTRY_BLOCKED)
             strategies = [await _strategy_report(session, rows, item) for item in rows.strategies]
             run_out = await _run_out(session, rows.run)
         return ReportResponse(
@@ -82,6 +85,8 @@ class ReportService:
             trades=[TradeResponse.model_validate(position, from_attributes=True) for position in rows.positions],
             events=[EventResponse.model_validate(event, from_attributes=True) for event in events[:MAX_REPORT_EVENTS]],
             is_events_cut=len(events) > MAX_REPORT_EVENTS,
+            close_reasons=report_breakdown.close_reasons(rows.positions),
+            blocked_reasons=[BlockedReasonResponse(reason=item.reason, count=item.count) for item in blocked],
         )
 
 

@@ -323,6 +323,17 @@
       "winRate": "Won",
       "costs": "Costs"
     },
+    "breakdown": {
+      "closeTitle": "Why trades closed",
+      "closeHint": "Trades by close reason. Average move: how far the price went the trade's way.",
+      "reason": "Reason",
+      "net": "Result",
+      "move": "Average move",
+      "blockedTitle": "Blocked entries",
+      "blockedHint": "Signals that did not open a position, counted by reason.",
+      "noBlocked": "No blocked entries.",
+      "count": "Times"
+    },
     "trades": {
       "title_one": "Trades ({{count}})",
       "title_other": "Trades ({{count}})",
