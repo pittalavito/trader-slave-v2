@@ -8,6 +8,7 @@ uv run python -m app.jobs_worker
 
 from typing import Any
 
+import app.db.models  # noqa: F401  (every table, so foreign keys between areas resolve in this process)
 from app.core.config import get_settings
 from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
