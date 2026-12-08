@@ -6,22 +6,29 @@ import { defaultParams, type StrategyDraft } from "../helpers/strategyDraft";
 import type { StrategySpecResponse } from "../models/backtestModels";
 import { StrategyParamsFields } from "./StrategyParamsFields";
 
-type Props = {
-  index: number;
-  draft: StrategyDraft;
+/** What every strategy card shares: the choices of the form and the run around it. */
+export type StrategyChoices = {
   strategies: StrategySpecResponse[];
   markets: MarketSummaryResponse[];
   capital: number;
   isSpot: boolean;
+};
+
+/** What a card can do to its strategy; no onRemove when it is the only one. */
+export type StrategyActions = {
   onChange: (change: Partial<StrategyDraft>) => void;
   onRemove?: () => void;
 };
 
+type Props = { index: number; draft: StrategyDraft; choices: StrategyChoices; actions: StrategyActions };
+
 const LEVERAGES = ["1", "2", "3"]; // under the app cap of 3x
 
 /** One strategy of the launch form: which one, its capital, risk and markets, then its own parameters. */
-export function StrategyCard({ index, draft, strategies, markets, capital, isSpot, onChange, onRemove }: Props) {
+export function StrategyCard({ index, draft, choices, actions }: Props) {
   const { t } = useTranslation();
+  const { strategies, markets, capital, isSpot } = choices;
+  const { onChange, onRemove } = actions;
   const spec = strategies.find((item) => item.name === draft.strategy);
 
   return (

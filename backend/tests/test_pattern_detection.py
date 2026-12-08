@@ -6,13 +6,9 @@ from app.modules.strategies.pattern.helpers import reversal_patterns as rev
 from app.modules.strategies.pattern.helpers.pattern_detection import confirmed_patterns, confirms, newest, signal
 from app.modules.strategies.pattern.models.enums import PatternType
 from app.modules.strategies.pattern.models.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes
+from tests.pattern_samples import DOUBLE_BOTTOM, DOUBLE_TOP
 
 PARAMS = DetectionParams(look_back=3, tolerance=0.01, min_distance=3, pennant_pole=0.02)
-
-# Lows at bars 3 and 9 (11 and 11.05), highest bar between them is 6, last close breaks out above it.
-DOUBLE_BOTTOM = (14, 13, 12, 11, 12, 13, 14, 13, 12, 11.05, 12, 13, 14, 16)
-# The same, upside down: highs at 3 and 9, lowest bar between them is 6, last close breaks out below it.
-DOUBLE_TOP = tuple(30 - close for close in DOUBLE_BOTTOM)
 
 
 def bars(closes: tuple[float, ...]) -> Bars:

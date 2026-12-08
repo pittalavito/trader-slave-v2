@@ -13,7 +13,7 @@ from app.engine.models.decisions import CycleInput, OpenPosition
 from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle, CandleNeed, MarketView
 from app.modules.strategies import registry
-from tests.test_pattern_detection import DOUBLE_BOTTOM, DOUBLE_TOP
+from tests.pattern_samples import DOUBLE_BOTTOM, DOUBLE_TOP
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")

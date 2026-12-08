@@ -1,5 +1,6 @@
 """Data of the pattern strategy: its parameters, the price bars it reads and the patterns it finds."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -50,6 +51,14 @@ class PatternParams:
 
     @classmethod
     def from_params(cls, params: dict[str, str]) -> "PatternParams":
+        """Builds the parameters from the run values, already resolved and checked by the registry.
+
+        Args:
+            params: Every parameter as text, e.g. {"stop_loss": "0.0175", "window": "72"}.
+
+        Returns:
+            The typed parameters.
+        """
         detection = DetectionParams(
             look_back=int(params["look_back"]),
             tolerance=float(params["tolerance"]),
@@ -80,10 +89,12 @@ class DetectedPattern:
 
     @property
     def bias(self) -> PatternBiasType:
+        """Where the pattern points: bullish, bearish or both."""
         return PATTERN_KINDS[self.pattern_type][0]
 
     @property
     def category(self) -> PatternCategoryType:
+        """Reversal or continuation."""
         return PATTERN_KINDS[self.pattern_type][1]
 
     @property
@@ -113,3 +124,7 @@ class PointPair:
     def span(self) -> tuple[int, ...]:
         """Every bar from the first point to the last: the pattern covers the whole stretch."""
         return tuple(range(min(self.high1, self.low1), max(self.high2, self.low2) + 1))
+
+
+# One pattern detector: the window, its local highs and lows and the parameters in, the patterns found out.
+type Detector = Callable[[Bars, Extremes, DetectionParams], list[DetectedPattern]]

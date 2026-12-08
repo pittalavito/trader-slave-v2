@@ -29,6 +29,14 @@ class PatternStrategy(Strategy):
         self.needs = (CandleNeed(Timeframe.M5, params.window),)
 
     def decide(self, cycle: CycleInput) -> Decision:
+        """Looks at the last 5-minute candles of every market and decides entries and exits.
+
+        Args:
+            cycle: The candles of each market and the open positions of the strategy.
+
+        Returns:
+            Entries for markets without a position, exits for positions at the take profit with the trend no longer confirmed.
+        """
         positions = {position.market_id: position for position in cycle.positions}
         entries: list[Entry] = []
         exits: list[Exit] = []

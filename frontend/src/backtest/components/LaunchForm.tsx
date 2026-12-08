@@ -8,7 +8,7 @@ import { errorText } from "../../shared/errors";
 import { useLaunchBacktest } from "../api/backtestQueries";
 import { fraction, isStrategyValid, newStrategy, type StrategyDraft, toStrategy } from "../helpers/strategyDraft";
 import type { BacktestRequest, StrategySpecResponse } from "../models/backtestModels";
-import { StrategyCard } from "./StrategyCard";
+import { StrategyCard, type StrategyChoices } from "./StrategyCard";
 
 type Props = {
   profiles: CostProfileResponse[];
@@ -62,6 +62,7 @@ export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props)
     strategies: items.map((item) => toStrategy(item, specOf(item), isSpot)),
   });
   const error = errorText(launch.error, t, "backtest");
+  const choices: StrategyChoices = { strategies, markets: usable, capital: Number(capital), isSpot };
 
   return (
     <Stack>
@@ -115,12 +116,11 @@ export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props)
           key={`strategy-${index.toString()}`}
           index={index}
           draft={item}
-          strategies={strategies}
-          markets={usable}
-          capital={Number(capital)}
-          isSpot={isSpot}
-          onChange={(change) => update(index, change)}
-          onRemove={items.length > 1 ? () => setItems((previous) => previous.filter((_, i) => i !== index)) : undefined}
+          choices={choices}
+          actions={{
+            onChange: (change) => update(index, change),
+            onRemove: items.length > 1 ? () => setItems((previous) => previous.filter((_, i) => i !== index)) : undefined,
+          }}
         />
       ))}
       <Group>
