@@ -1,7 +1,8 @@
 """The sizing layer: how much to buy or sell for an entry.
 
 The quantity comes from the stop: the strategy loses its risk per trade if the stop hits. Then:
-- the position is never worth more than capital x leverage: if it would be, it is reduced (and marked);
+- the position is never worth more than capital x leverage, less a small headroom for fee, slippage and the price
+  moving until the fill (SIZE_HEADROOM, 1%): if it would be, it is reduced (and marked);
 - the quantity is rounded down to the market step, so the risk is never above the risk per trade;
 - below the market minimum the entry does not start (buying the minimum would risk more);
 - on perpetual markets the stop must come before the liquidation price, or the entry does not start.
@@ -16,7 +17,7 @@ from app.engine.models.enums import DirectionType
 from app.engine.models.market import MarketView
 from app.engine.risk.limits import check_leverage
 from app.engine.risk.margin import is_stop_before_liquidation, liquidation_price
-from app.engine.risk.models.risk_models import MarketRules, StrategyLimits
+from app.engine.risk.models.risk_models import SIZE_HEADROOM, MarketRules, StrategyLimits
 
 
 class RiskSizing(SizingLayer):
@@ -39,7 +40,7 @@ class RiskSizing(SizingLayer):
         ):
             return Blocked("Stop beyond the liquidation price")
         wanted = state.capital * limits.risk_per_trade / loss_per_unit
-        largest = state.capital * leverage / price
+        largest = state.capital * leverage * (1 - SIZE_HEADROOM) / price
         quantity = _round_down(min(wanted, largest), rules.quantity_step)
         if quantity < rules.min_quantity:
             return Blocked("Quantity below the market minimum")

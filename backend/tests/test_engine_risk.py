@@ -55,10 +55,13 @@ async def test_quantity_comes_from_the_risk_per_trade() -> None:
     assert (sized.quantity, sized.leverage, sized.is_reduced) == (Decimal(20), Decimal(3), False)
 
 
-async def test_position_too_big_is_reduced_to_capital_times_leverage() -> None:
-    sized = await _size("99.8")  # 500 units wanted, 300 allowed with 3x
+async def test_position_too_big_is_reduced_to_capital_times_leverage_less_the_headroom() -> None:
+    sized = await _size("99.8")  # 500 units wanted, 300 allowed with 3x, 297 after the 1% headroom
     assert isinstance(sized, SizedEntry)
-    assert (sized.quantity, sized.is_reduced) == (Decimal(300), True)
+    assert (sized.quantity, sized.is_reduced) == (Decimal(297), True)
+    fill = Decimal("100.5")  # the price moved 0.5% before the fill
+    margin_and_fee = sized.quantity * fill / 3 + sized.quantity * fill * Decimal("0.0005")
+    assert margin_and_fee < Decimal(10000)
 
 
 async def test_quantity_is_rounded_down_to_the_step() -> None:
@@ -79,7 +82,7 @@ async def test_stop_beyond_liquidation_does_not_start() -> None:
 async def test_spot_uses_no_leverage() -> None:
     sized = await _size("99.8", market_id=SPOT)
     assert isinstance(sized, SizedEntry)
-    assert (sized.quantity, sized.leverage) == (Decimal(100), Decimal(1))
+    assert (sized.quantity, sized.leverage) == (Decimal(99), Decimal(1))  # 100 at 1x, less the 1% headroom
 
 
 async def test_limit_entries_are_sized_at_the_limit_price() -> None:

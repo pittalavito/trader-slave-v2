@@ -112,6 +112,23 @@ class MarketNameResponse(BaseModel):
     market_type: MarketType
 
 
+class CloseReasonResponse(BaseModel):
+    """The trades that closed for one reason: e.g. 301 at the stop, none won, average move -1.9%."""
+
+    close_reason: CloseReasonType
+    trades: int
+    wins: int
+    net_pnl: Decimal
+    average_move: Decimal  # price move in the trade direction, as a fraction of the entry price
+
+
+class BlockedReasonResponse(BaseModel):
+    """Entries that did not start for one reason, e.g. 4476 times the daily brake."""
+
+    reason: str
+    count: int
+
+
 class ReportResponse(BaseModel):
     run: RunResponse
     metrics: MetricsResponse | None  # None until the run has finished
@@ -122,6 +139,8 @@ class ReportResponse(BaseModel):
     trades: list[TradeResponse]
     events: list[EventResponse]
     is_events_cut: bool  # True when the run has more events than the report lists
+    close_reasons: list[CloseReasonResponse]  # closed trades grouped by why they closed
+    blocked_reasons: list[BlockedReasonResponse]  # every blocked entry of the run, counted by reason
 
 
 class StrategyParamResponse(BaseModel):

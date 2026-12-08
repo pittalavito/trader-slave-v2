@@ -25,10 +25,15 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: backend/.env
-    environment: &inside-compose
-      # Dentro docker compose il database si chiama "db"; un DATABASE_URL scritto per i comandi a mano qui non vale.
-      POSTGRES_HOST: db
-      DATABASE_URL: ""
+    environment:
+      <<: &inside-compose
+        # Dentro docker compose il database si chiama "db"; un DATABASE_URL scritto per i comandi a mano qui non vale.
+        POSTGRES_HOST: db
+        DATABASE_URL: ""
+      # Il commit del codice, salvato in ogni backtest, si legge dalla cartella .git montata in sola lettura.
+      REPO_GIT_DIR: /repo-git
+    volumes:
+      - ./.git:/repo-git:ro
     depends_on:
       db:
         condition: service_healthy

@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.code_version import code_version
 from app.core.container import Container
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.models.enums import RoleType
@@ -100,7 +101,8 @@ QualityServiceDep = Annotated[QualityService, Depends(get_quality_service)]
 
 
 def get_launch_service(container: ContainerDep, jobs: JobServiceDep) -> LaunchService:
-    return LaunchService(container.session_factory, jobs, container.clock, container.settings.code_version)
+    settings = container.settings
+    return LaunchService(container.session_factory, jobs, container.clock, code_version(settings.code_version, settings.repo_git_dir))
 
 
 LaunchServiceDep = Annotated[LaunchService, Depends(get_launch_service)]

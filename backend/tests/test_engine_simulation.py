@@ -167,10 +167,8 @@ async def test_short_on_spot_and_missing_capital_are_refused() -> None:
     await book.open(STRATEGY, replace(_sized(DirectionType.LONG, "95"), quantity=Decimal("1000")))
     await book.on_minute({PERP: _candle(0, "100 100 100 100"), SPOT: _candle(0, "100 100 100 100")})
     assert (await book.state(STRATEGY)).positions == ()
-    assert {e.reason for e in recorder.events if e.event_type == EventType.ERROR} == {
-        "Short entries need a perpetual market",
-        "Not enough free capital for the entry",
-    }
+    assert [e.reason for e in recorder.events if e.event_type == EventType.ERROR] == ["Short entries need a perpetual market"]
+    assert [e.reason for e in recorder.events if e.event_type == EventType.ENTRY_BLOCKED] == ["Not enough free capital for the entry"]
 
 
 async def test_close_all_at_the_end_of_the_run() -> None:

@@ -1306,6 +1306,25 @@
         "title": "BacktestRequest",
         "description": "The launch form: period (UTC days, end included), capital, costs and the portfolio brakes."
       },
+      "BlockedReasonResponse": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "BlockedReasonResponse",
+        "description": "Entries that did not start for one reason, e.g. 4476 times the daily brake."
+      },
       "CandleResponse": {
         "properties": {
           "open_time": {
@@ -1350,6 +1369,39 @@
         ],
         "title": "CandleResponse",
         "description": "One candle of the chart. Prices travel as text, so the exact Decimal value is kept."
+      },
+      "CloseReasonResponse": {
+        "properties": {
+          "close_reason": {
+            "$ref": "#/components/schemas/CloseReasonType"
+          },
+          "trades": {
+            "type": "integer",
+            "title": "Trades"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "net_pnl": {
+            "type": "string",
+            "title": "Net Pnl"
+          },
+          "average_move": {
+            "type": "string",
+            "title": "Average Move"
+          }
+        },
+        "type": "object",
+        "required": [
+          "close_reason",
+          "trades",
+          "wins",
+          "net_pnl",
+          "average_move"
+        ],
+        "title": "CloseReasonResponse",
+        "description": "The trades that closed for one reason: e.g. 301 at the stop, none won, average move -1.9%."
       },
       "CloseReasonType": {
         "type": "string",
@@ -2442,6 +2494,20 @@
           "is_events_cut": {
             "type": "boolean",
             "title": "Is Events Cut"
+          },
+          "close_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/CloseReasonResponse"
+            },
+            "type": "array",
+            "title": "Close Reasons"
+          },
+          "blocked_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/BlockedReasonResponse"
+            },
+            "type": "array",
+            "title": "Blocked Reasons"
           }
         },
         "type": "object",
@@ -2454,7 +2520,9 @@
           "equity",
           "trades",
           "events",
-          "is_events_cut"
+          "is_events_cut",
+          "close_reasons",
+          "blocked_reasons"
         ],
         "title": "ReportResponse"
       },
