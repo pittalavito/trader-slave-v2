@@ -1,4 +1,4 @@
-import { Button, Grid, Group, Paper, Select, Stack, Text, Title } from "@mantine/core";
+import { Button, Grid, Group, Select, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -46,79 +46,76 @@ export function TradeChart({ report, selectedId, onSelect }: Props) {
   };
 
   return (
-    <Paper withBorder p="md" radius="md">
-      <Stack>
-        <Group justify="space-between">
-          <Title order={3}>{t("backtest.trades.chartTitle")}</Title>
-          <Group gap="xs">
-            <Select
-              aria-label={t("backtest.trades.market")}
-              data={report.markets.map((market) => ({
-                value: String(market.id),
-                label: `${market.symbol} ${t(`market.types.${market.market_type}`)}`,
-              }))}
-              value={marketId === undefined ? null : String(marketId)}
-              onChange={(value) => setMarketId(value === null ? undefined : Number(value))}
-              allowDeselect={false}
-              w={210}
-            />
-            <Select
-              aria-label={t("backtest.trades.timeframe")}
-              data={Object.keys(TIMEFRAME_SECONDS)}
-              value={timeframe}
-              onChange={(value) => setTimeframe((value ?? "5m") as Timeframe)}
-              allowDeselect={false}
-              w={90}
-            />
-            <Select
-              aria-label={t("backtest.trades.strategy")}
-              data={[
-                { value: "all", label: t("backtest.trades.allStrategies") },
-                ...report.strategies.map((item) => ({ value: String(item.run_strategy_id), label: `${item.strategy} ${item.timeframe}` })),
-              ]}
-              value={strategyId}
-              onChange={(value) => setStrategyId(value ?? "all")}
-              allowDeselect={false}
-              w={180}
-            />
-          </Group>
+    <Stack>
+      <Group justify="flex-end">
+        <Group gap="xs">
+          <Select
+            aria-label={t("backtest.trades.market")}
+            data={report.markets.map((market) => ({
+              value: String(market.id),
+              label: `${market.symbol} ${t(`market.types.${market.market_type}`)}`,
+            }))}
+            value={marketId === undefined ? null : String(marketId)}
+            onChange={(value) => setMarketId(value === null ? undefined : Number(value))}
+            allowDeselect={false}
+            w={210}
+          />
+          <Select
+            aria-label={t("backtest.trades.timeframe")}
+            data={Object.keys(TIMEFRAME_SECONDS)}
+            value={timeframe}
+            onChange={(value) => setTimeframe((value ?? "5m") as Timeframe)}
+            allowDeselect={false}
+            w={90}
+          />
+          <Select
+            aria-label={t("backtest.trades.strategy")}
+            data={[
+              { value: "all", label: t("backtest.trades.allStrategies") },
+              ...report.strategies.map((item) => ({ value: String(item.run_strategy_id), label: `${item.strategy} ${item.timeframe}` })),
+            ]}
+            value={strategyId}
+            onChange={(value) => setStrategyId(value ?? "all")}
+            allowDeselect={false}
+            w={180}
+          />
         </Group>
-        <Grid>
-          <Grid.Col span={{ base: 12, lg: 8 }}>
-            <Stack gap="xs">
-              <TradeCandles
-                candles={candles.data ?? []}
-                step={step}
-                markers={tradeMarkers(shown, numbers, step)}
-                selected={selected?.market_id === marketId ? selected : undefined}
-                onPick={onSelect}
-                language={i18n.language}
-                lineLabels={{ entry: t("backtest.trades.entryLine"), stop: t("backtest.trades.stopLine") }}
-              />
-              <Group gap="xs">
-                {shown.length === 0 && <Text c="dimmed">{t("backtest.trades.noneOnMarket")}</Text>}
-                {shown.slice(0, 60).map((trade) => (
-                  <Button
-                    key={trade.id}
-                    size="compact-sm"
-                    radius="xl"
-                    variant={trade.id === selectedId ? "filled" : "default"}
-                    onClick={() => onSelect(trade.id)}
-                  >
-                    {tradeLabel(trade, numbers.get(trade.id) ?? 0)} {strategyName(trade.run_strategy_id)}
-                  </Button>
-                ))}
-              </Group>
-              <Text size="sm" c="dimmed">
-                {t("backtest.trades.chartHint")}
-              </Text>
-            </Stack>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, lg: 4 }}>
-            <TradeDetail report={report} trade={selected} number={selected ? (numbers.get(selected.id) ?? 0) : 0} />
-          </Grid.Col>
-        </Grid>
-      </Stack>
-    </Paper>
+      </Group>
+      <Grid>
+        <Grid.Col span={{ base: 12, lg: 8 }}>
+          <Stack gap="xs">
+            <TradeCandles
+              candles={candles.data ?? []}
+              step={step}
+              markers={tradeMarkers(shown, numbers, step)}
+              selected={selected?.market_id === marketId ? selected : undefined}
+              onPick={onSelect}
+              language={i18n.language}
+              lineLabels={{ entry: t("backtest.trades.entryLine"), stop: t("backtest.trades.stopLine") }}
+            />
+            <Group gap="xs">
+              {shown.length === 0 && <Text c="dimmed">{t("backtest.trades.noneOnMarket")}</Text>}
+              {shown.slice(0, 60).map((trade) => (
+                <Button
+                  key={trade.id}
+                  size="compact-sm"
+                  radius="xl"
+                  variant={trade.id === selectedId ? "filled" : "default"}
+                  onClick={() => onSelect(trade.id)}
+                >
+                  {tradeLabel(trade, numbers.get(trade.id) ?? 0)} {strategyName(trade.run_strategy_id)}
+                </Button>
+              ))}
+            </Group>
+            <Text size="sm" c="dimmed">
+              {t("backtest.trades.chartHint")}
+            </Text>
+          </Stack>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, lg: 4 }}>
+          <TradeDetail report={report} trade={selected} number={selected ? (numbers.get(selected.id) ?? 0) : 0} />
+        </Grid.Col>
+      </Grid>
+    </Stack>
   );
 }

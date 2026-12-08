@@ -1,6 +1,6 @@
 """Shapes of the JSON columns of the engine run tables. Decimal values are written as text, so the exact value survives the round trip."""
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from app.modules.cost_profiles.repositories.models.columns import QuantityRule
 
@@ -27,6 +27,7 @@ class RunSettings(TypedDict):
     leverage_cap: str
     daily_loss_limit: str | None
     max_open_positions: int | None
+    cost_profile_id: NotRequired[int]  # the profile the costs were copied from; runs saved before it was kept lack it
 
 
 class RunDataNotes(TypedDict, total=False):

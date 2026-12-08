@@ -6,37 +6,36 @@ import type { MarketSummaryResponse } from "../../market/models/marketModels";
 import { ConfirmButton } from "../../shared/ConfirmButton";
 import { errorText } from "../../shared/errors";
 import { useLaunchBacktest } from "../api/backtestQueries";
+import type { LaunchDraft } from "../helpers/launchDraft";
 import { fraction, isStrategyValid, newStrategy, type StrategyDraft, toStrategy } from "../helpers/strategyDraft";
 import type { BacktestRequest, StrategySpecResponse } from "../models/backtestModels";
 import { StrategyCard, type StrategyChoices } from "./StrategyCard";
 
-type Props = {
+/** What the form offers to pick from. */
+export type LaunchLists = {
   profiles: CostProfileResponse[];
   strategies: StrategySpecResponse[];
   markets: MarketSummaryResponse[];
-  onLaunched: (runId: number) => void;
 };
+
+type Props = { lists: LaunchLists; initial: LaunchDraft; onLaunched: (runId: number) => void };
 
 const SLIPPAGE_MULTIPLIERS = ["1", "2", "3"] as const;
 
-/** Yesterday as YYYY-MM-DD: a backtest must end before today. */
-function yesterday(): string {
-  return new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-}
-
 /** The form of a new backtest: period, capital and costs of the run, then its strategies and the portfolio brakes. */
-export function LaunchForm({ profiles, strategies, markets, onLaunched }: Props) {
+export function LaunchForm({ lists, initial, onLaunched }: Props) {
   const { t } = useTranslation();
+  const { profiles, strategies, markets } = lists;
   const launch = useLaunchBacktest();
-  const [name, setName] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState(yesterday());
-  const [capital, setCapital] = useState<number | string>(10000);
-  const [profileId, setProfileId] = useState<string | null>(profiles[0] ? String(profiles[0].id) : null);
-  const [slippage, setSlippage] = useState("1");
-  const [items, setItems] = useState<StrategyDraft[]>([newStrategy(100)]);
-  const [portfolioBrake, setPortfolioBrake] = useState<number | "">(5);
-  const [maxPositions, setMaxPositions] = useState<number | "">(5);
+  const [name, setName] = useState(initial.name);
+  const [start, setStart] = useState(initial.start);
+  const [end, setEnd] = useState(initial.end);
+  const [capital, setCapital] = useState<number | string>(initial.capital);
+  const [profileId, setProfileId] = useState<string | null>(initial.profileId);
+  const [slippage, setSlippage] = useState(initial.slippage);
+  const [items, setItems] = useState<StrategyDraft[]>(initial.items);
+  const [portfolioBrake, setPortfolioBrake] = useState<number | "">(initial.portfolioBrake);
+  const [maxPositions, setMaxPositions] = useState<number | "">(initial.maxPositions);
 
   const profile = profiles.find((item) => String(item.id) === profileId);
   const isSpot = profile?.market_type === "spot";

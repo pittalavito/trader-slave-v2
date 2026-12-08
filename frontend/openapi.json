@@ -867,6 +867,59 @@
         }
       }
     },
+    "/backtest/runs/{run_id}/rerun": {
+      "post": {
+        "tags": [
+          "backtest"
+        ],
+        "summary": "Rerun",
+        "description": "Launches a run again with the same settings and cost copy, on today's code; returns the id of the new run.",
+        "operationId": "rerun_backtest_runs__run_id__rerun_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RerunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunIdResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/backtest/runs/{run_id}/stop": {
       "post": {
         "tags": [
@@ -2439,6 +2492,9 @@
           "run": {
             "$ref": "#/components/schemas/RunResponse"
           },
+          "config": {
+            "$ref": "#/components/schemas/RunConfigResponse"
+          },
           "metrics": {
             "anyOf": [
               {
@@ -2513,6 +2569,7 @@
         "type": "object",
         "required": [
           "run",
+          "config",
           "metrics",
           "strategies",
           "markets",
@@ -2526,6 +2583,22 @@
         ],
         "title": "ReportResponse"
       },
+      "RerunRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "RerunRequest",
+        "description": "Launch a run again with the same settings: only the new name changes."
+      },
       "RoleType": {
         "type": "string",
         "enum": [
@@ -2534,6 +2607,144 @@
           "observer"
         ],
         "title": "RoleType"
+      },
+      "RunConfigResponse": {
+        "properties": {
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "starting_capital": {
+            "type": "string",
+            "title": "Starting Capital"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "cost_profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Profile Id"
+          },
+          "cost_profile_name": {
+            "type": "string",
+            "title": "Cost Profile Name"
+          },
+          "maker_fee": {
+            "type": "string",
+            "title": "Maker Fee"
+          },
+          "taker_fee": {
+            "type": "string",
+            "title": "Taker Fee"
+          },
+          "default_slippage": {
+            "type": "string",
+            "title": "Default Slippage"
+          },
+          "slippage_multiplier": {
+            "type": "string",
+            "title": "Slippage Multiplier"
+          },
+          "leverage_cap": {
+            "type": "string",
+            "title": "Leverage Cap"
+          },
+          "daily_loss_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Loss Limit"
+          },
+          "max_open_positions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Open Positions"
+          },
+          "code_version": {
+            "type": "string",
+            "title": "Code Version"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyConfigResponse"
+            },
+            "type": "array",
+            "title": "Strategies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "starting_capital",
+          "currency",
+          "cost_profile_id",
+          "cost_profile_name",
+          "maker_fee",
+          "taker_fee",
+          "default_slippage",
+          "slippage_multiplier",
+          "leverage_cap",
+          "daily_loss_limit",
+          "max_open_positions",
+          "code_version",
+          "strategies"
+        ],
+        "title": "RunConfigResponse",
+        "description": "The settings a run used, in the shape of the launch form: shown in the report and used to launch again."
+      },
+      "RunIdResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "RunIdResponse",
+        "description": "The id of a run just created, e.g. by launching one again."
       },
       "RunResponse": {
         "properties": {
@@ -2695,6 +2906,67 @@
           "stopped"
         ],
         "title": "RunStatus"
+      },
+      "StrategyConfigResponse": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/Timeframe"
+          },
+          "capital_share": {
+            "type": "string",
+            "title": "Capital Share"
+          },
+          "risk_per_trade": {
+            "type": "string",
+            "title": "Risk Per Trade"
+          },
+          "leverage": {
+            "type": "string",
+            "title": "Leverage"
+          },
+          "daily_loss_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Loss Limit"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "market_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Market Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "timeframe",
+          "capital_share",
+          "risk_per_trade",
+          "leverage",
+          "daily_loss_limit",
+          "params",
+          "market_ids"
+        ],
+        "title": "StrategyConfigResponse",
+        "description": "One strategy as the run used it, in the shape of the launch form (fractions: 0.01 = 1%)."
       },
       "StrategyParamResponse": {
         "properties": {

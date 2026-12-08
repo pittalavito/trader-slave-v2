@@ -33,6 +33,16 @@ export function useLaunchBacktest() {
   });
 }
 
+/** Launches a run again with the same settings and cost copy; resolves to the id of the new run. */
+export function useRerunBacktest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ runId, name }: { runId: number; name: string }) =>
+      unwrap(api.POST("/backtest/runs/{run_id}/rerun", { params: { path: { run_id: runId } }, body: { name } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["backtest"] }),
+  });
+}
+
 export function useStopBacktest() {
   const queryClient = useQueryClient();
   return useMutation({

@@ -3,10 +3,11 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { reportQuery, runsQuery, strategiesQuery } from "../backtest/api/backtestQueries";
-import { LaunchForm } from "../backtest/components/LaunchForm";
+import { LaunchForm, type LaunchLists } from "../backtest/components/LaunchForm";
 import { ReportView } from "../backtest/components/ReportView";
 import { RunsTab } from "../backtest/components/RunsTab";
 import type { BacktestSearch, BacktestTab } from "../backtest/helpers/backtestSearch";
+import { draftFromConfig, emptyDraft } from "../backtest/helpers/launchDraft";
 import { isRunActive } from "../backtest/helpers/runStatus";
 import { profilesQuery } from "../costProfiles/api/costProfileQueries";
 import { summaryQuery } from "../market/api/marketQueries";
@@ -24,7 +25,7 @@ export function BacktestPage({ search }: { search: BacktestSearch }) {
     <Stack maw={1400}>
       <Title order={2}>{t("backtest.title")}</Title>
       <Text c="dimmed">{t("backtest.intro")}</Text>
-      <Tabs value={tab} onChange={(value) => go({ tab: value as BacktestTab })} keepMounted={false}>
+      <Tabs value={tab} onChange={(value) => go({ tab: value as BacktestTab, from: undefined })} keepMounted={false}>
         <Tabs.List mb="md">
           <Tabs.Tab
             value="runs"
@@ -48,7 +49,7 @@ export function BacktestPage({ search }: { search: BacktestSearch }) {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="new">
-          <NewBacktest onLaunched={(run) => go({ tab: "runs", run, trade: undefined })} />
+          <NewBacktest fromRunId={search.from} onLaunched={(run) => go({ tab: "runs", run, trade: undefined, from: undefined })} />
         </Tabs.Panel>
       </Tabs>
     </Stack>
@@ -72,15 +73,29 @@ function OpenReport({
     <ReportView
       report={report.data}
       tradeId={tradeId}
-      onTrade={(trade) => onChange({ trade })}
-      onBack={() => onChange({ run: undefined, trade: undefined })}
+      actions={{
+        onTrade: (trade) => onChange({ trade }),
+        onBack: () => onChange({ run: undefined, trade: undefined }),
+        onOpenRun: (run) => onChange({ run, trade: undefined }),
+        onEdit: () => onChange({ tab: "new", from: runId, run: undefined, trade: undefined }),
+      }}
     />
   );
 }
 
-function NewBacktest({ onLaunched }: { onLaunched: (runId: number) => void }) {
+/** The new backtest form, empty or filled with the settings of the run it copies. */
+function NewBacktest({ fromRunId, onLaunched }: { fromRunId: number | undefined; onLaunched: (runId: number) => void }) {
+  const { t } = useTranslation();
   const { data: profiles } = useSuspenseQuery(profilesQuery);
   const { data: strategies } = useSuspenseQuery(strategiesQuery);
   const { data: markets } = useSuspenseQuery(summaryQuery(false));
-  return <LaunchForm profiles={profiles} strategies={strategies} markets={markets} onLaunched={onLaunched} />;
+  const source = useQuery({ ...reportQuery(fromRunId ?? 0), enabled: fromRunId !== undefined });
+  const lists: LaunchLists = { profiles, strategies, markets };
+  if (fromRunId === undefined) return <LaunchForm key="empty" lists={lists} initial={emptyDraft(profiles)} onLaunched={onLaunched} />;
+  if (source.isError) return <Text c="red">{t("backtest.report.missing")}</Text>;
+  if (!source.data) return <Text c="dimmed">{t("backtest.report.loading")}</Text>;
+  const name = t("backtest.config.copyName", { name: source.data.run.name });
+  return (
+    <LaunchForm key={fromRunId} lists={lists} initial={draftFromConfig(source.data.config, name, strategies)} onLaunched={onLaunched} />
+  );
 }

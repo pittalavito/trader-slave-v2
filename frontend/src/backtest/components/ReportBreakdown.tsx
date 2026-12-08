@@ -19,7 +19,7 @@ function CloseReasonsTable({ report }: { report: ReportResponse }) {
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="xs">
-        <Title order={3}>{t("backtest.breakdown.closeTitle")}</Title>
+        <Title order={5}>{t("backtest.breakdown.closeTitle")}</Title>
         <Text size="sm" c="dimmed">
           {t("backtest.breakdown.closeHint")}
         </Text>
@@ -63,7 +63,7 @@ function BlockedReasonsTable({ report }: { report: ReportResponse }) {
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="xs">
-        <Title order={3}>{t("backtest.breakdown.blockedTitle")}</Title>
+        <Title order={5}>{t("backtest.breakdown.blockedTitle")}</Title>
         <Text size="sm" c="dimmed">
           {t("backtest.breakdown.blockedHint")}
         </Text>

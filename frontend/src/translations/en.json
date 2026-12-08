@@ -359,7 +359,11 @@
       "net": "Net",
       "events": "Events",
       "opened": "Opened",
-      "reason": "Close"
+      "reason": "Close",
+      "pageInfo": "{{from}} to {{to}} of {{total}}, newest first",
+      "pageSize": "Trades per page",
+      "perPage_one": "{{count}} per page",
+      "perPage_other": "{{count}} per page"
     },
     "directionType": {
       "long": "long",
@@ -403,6 +407,24 @@
       "run_not_active": "The backtest is not waiting or running.",
       "job_finished": "The backtest has already finished.",
       "unexpected_error": "Something went wrong. Try again."
+    },
+    "sections": {
+      "numbers": "Main numbers",
+      "breakdown": "Why trades closed and entries did not start"
+    },
+    "config": {
+      "title": "Run settings",
+      "period": "Period",
+      "costs": "{{name}}: maker fee {{maker}} / taker {{taker}}, base slippage {{slippage}}",
+      "leverageCap": "App leverage cap",
+      "codeVersion": "Code version",
+      "rerun": "Run again as is",
+      "edit": "Run again with changes",
+      "hint": "Run again as is: same settings and same cost copy, on today's code. Run again with changes: opens New backtest already filled in.",
+      "rerunTitle": "Run this backtest again?",
+      "rerunMessage": "A new run starts with the same settings and the same cost copy, on today's code. This run stays as it is.",
+      "copyName": "{{name}} (again)",
+      "profileGone": "The cost profile of this run no longer exists. Run again as is uses the saved copy; with changes you pick another one."
     }
   },
   "settings": {

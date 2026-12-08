@@ -341,6 +341,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backtest/runs/{run_id}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun
+         * @description Launches a run again with the same settings and cost copy, on today's code; returns the id of the new run.
+         */
+        post: operations["rerun_backtest_runs__run_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/backtest/runs/{run_id}/stop": {
         parameters: {
             query?: never;
@@ -917,6 +937,7 @@ export interface components {
         /** ReportResponse */
         ReportResponse: {
             run: components["schemas"]["RunResponse"];
+            config: components["schemas"]["RunConfigResponse"];
             metrics: components["schemas"]["MetricsResponse"] | null;
             /** Strategies */
             strategies: components["schemas"]["StrategyReportResponse"][];
@@ -940,10 +961,62 @@ export interface components {
             blocked_reasons: components["schemas"]["BlockedReasonResponse"][];
         };
         /**
+         * RerunRequest
+         * @description Launch a run again with the same settings: only the new name changes.
+         */
+        RerunRequest: {
+            /** Name */
+            name: string;
+        };
+        /**
          * RoleType
          * @enum {string}
          */
         RoleType: "admin" | "user" | "observer";
+        /**
+         * RunConfigResponse
+         * @description The settings a run used, in the shape of the launch form: shown in the report and used to launch again.
+         */
+        RunConfigResponse: {
+            /** Period Start */
+            period_start: string | null;
+            /** Period End */
+            period_end: string | null;
+            /** Starting Capital */
+            starting_capital: string;
+            /** Currency */
+            currency: string;
+            /** Cost Profile Id */
+            cost_profile_id: number | null;
+            /** Cost Profile Name */
+            cost_profile_name: string;
+            /** Maker Fee */
+            maker_fee: string;
+            /** Taker Fee */
+            taker_fee: string;
+            /** Default Slippage */
+            default_slippage: string;
+            /** Slippage Multiplier */
+            slippage_multiplier: string;
+            /** Leverage Cap */
+            leverage_cap: string;
+            /** Daily Loss Limit */
+            daily_loss_limit: string | null;
+            /** Max Open Positions */
+            max_open_positions: number | null;
+            /** Code Version */
+            code_version: string;
+            /** Strategies */
+            strategies: components["schemas"]["StrategyConfigResponse"][];
+        };
+        /**
+         * RunIdResponse
+         * @description The id of a run just created, e.g. by launching one again.
+         */
+        RunIdResponse: {
+            /** Id */
+            id: number;
+        };
         /**
          * RunResponse
          * @description One backtest in the list: status, progress of the job while it runs, and the result when finished.
@@ -991,6 +1064,29 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "finished" | "failed" | "stopped";
+        /**
+         * StrategyConfigResponse
+         * @description One strategy as the run used it, in the shape of the launch form (fractions: 0.01 = 1%).
+         */
+        StrategyConfigResponse: {
+            /** Strategy */
+            strategy: string;
+            timeframe: components["schemas"]["Timeframe"];
+            /** Capital Share */
+            capital_share: string;
+            /** Risk Per Trade */
+            risk_per_trade: string;
+            /** Leverage */
+            leverage: string;
+            /** Daily Loss Limit */
+            daily_loss_limit: string | null;
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
+            /** Market Ids */
+            market_ids: number[];
+        };
         /**
          * StrategyParamResponse
          * @description One parameter of a strategy, values as text: fractions like "0.0175" (1.75%), integers like "72".
@@ -1721,6 +1817,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rerun_backtest_runs__run_id__rerun_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RerunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunIdResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
