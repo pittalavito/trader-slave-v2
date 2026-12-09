@@ -11,7 +11,7 @@ from app.engine.models.market import Candle, CandleNeed, MarketView
 from app.modules.strategies.models.enums import ParamValueType
 from app.modules.strategies.models.strategy_models import ParamSpec, StrategyParams, StrategySpec
 from app.modules.strategies.pattern.helpers.pattern_detection import bars_of, confirmed_patterns, confirms, is_fresh, newest, signal
-from app.modules.strategies.pattern.helpers.pattern_filters import is_paused, is_with_trend
+from app.modules.strategies.pattern.helpers.pattern_filters import is_paused, is_trending, is_with_trend
 from app.modules.strategies.pattern.models.pattern_models import DetectedPattern, PatternParams
 
 NAME = "pattern"
@@ -21,9 +21,9 @@ class PatternStrategy(Strategy):
     """Enters on the newest confirmed pattern; leaves at the take profit unless the newest patterns still agree.
 
     Bullish pattern -> long, bearish -> short, stop at `stop_loss` from the last close. While a position is open
-    an opposite signal is ignored, as in the old code; the engine closes the position at the stop. Two optional
-    filters hold an entry back: a pause on the market after a stop, and the trend of the hourly average; and only a
-    fresh breakout opens a position, never one that happened long before.
+    an opposite signal is ignored, as in the old code; the engine closes the position at the stop. Optional filters
+    hold an entry back: a pause on the market after a stop, the trend of the hourly average and how straight the price
+    went in the last hours; and only a fresh breakout opens a position, never one that happened long before.
     """
 
     name = NAME
@@ -64,11 +64,15 @@ class PatternStrategy(Strategy):
 
     def _entry(self, market: MarketView, last: Candle, latest: list[DetectedPattern]) -> list[Entry]:
         direction = signal(latest)
-        if direction is None or not is_with_trend(direction, market.candles.get(Timeframe.H1, ()), self._params.trend_hours):
+        if direction is None or not self._is_with_trend(direction, market):
             return []
         distance = self._params.stop_loss if direction is DirectionType.SHORT else -self._params.stop_loss
         reason = f"Breakout of {_names(latest)} confirmed at close {last.close}"
         return [Entry(market.market_id, direction, last.close * (1 + distance), reason)]
+
+    def _is_with_trend(self, direction: DirectionType, market: MarketView) -> bool:
+        hourly, params = market.candles.get(Timeframe.H1, ()), self._params
+        return is_with_trend(direction, hourly, params.trend_hours) and is_trending(hourly, params.strength_hours, params.trend_strength)
 
     def _exit(self, position: OpenPosition, last: Candle, latest: list[DetectedPattern]) -> list[Exit]:
         if not self._is_take_profit_hit(position, last.close) or confirms(latest, position.direction):
@@ -89,12 +93,13 @@ def build_pattern_strategy(params: StrategyParams, timeframe: Timeframe) -> Patt
 
 
 def _needs(params: PatternParams, timeframe: Timeframe) -> tuple[CandleNeed, ...]:
-    """The window on the run timeframe, plus the hourly candles of the trend filter (one need when both are 1h)."""
-    if params.trend_hours == 0:
+    """The window on the run timeframe, plus the hourly candles of the trend filters (one need when both are 1h)."""
+    hours = params.hourly_needed
+    if hours == 0:
         return (CandleNeed(timeframe, params.window),)
     if timeframe is Timeframe.H1:
-        return (CandleNeed(timeframe, max(params.window, params.trend_hours)),)
-    return CandleNeed(timeframe, params.window), CandleNeed(Timeframe.H1, params.trend_hours)
+        return (CandleNeed(timeframe, max(params.window, hours)),)
+    return CandleNeed(timeframe, params.window), CandleNeed(Timeframe.H1, hours)
 
 
 def _names(patterns: list[DetectedPattern]) -> str:
@@ -116,6 +121,8 @@ PATTERN_SPEC = StrategySpec(
         ParamSpec("stop_pause", _I, default="12", minimum="0", maximum="500"),
         ParamSpec("trend_hours", _I, default="50", minimum="0", maximum="500"),
         ParamSpec("fresh_breakout", _I, default="1", minimum="0", maximum="50"),
+        ParamSpec("trend_strength", _F, default="0.3", minimum="0", maximum="1"),
+        ParamSpec("strength_hours", _I, default="40", minimum="0", maximum="500"),
     ),
     factory=build_pattern_strategy,
 )

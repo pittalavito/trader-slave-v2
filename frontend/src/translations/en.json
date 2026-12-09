@@ -272,7 +272,9 @@
       "pennant_pole": "Pennant pole",
       "stop_pause": "Pause after a stop",
       "trend_hours": "Trend filter (hours)",
-      "fresh_breakout": "Fresh breakouts only (candles)"
+      "fresh_breakout": "Fresh breakouts only (candles)",
+      "trend_strength": "Minimum trend strength",
+      "strength_hours": "Trend strength hours"
     },
     "paramHints": {
       "stop_loss": "Distance of the stop from the entry price",
@@ -284,7 +286,9 @@
       "pennant_pole": "Move before the triangle for it to be a pennant",
       "stop_pause": "Candles with no new entries on a market after a stop (12 on 5m = 1 hour). 0 = no pause",
       "trend_hours": "Long only above the average close of the last hours, short only below (50 = about 2 days). 0 = no filter",
-      "fresh_breakout": "Enter only if the pattern breakout happened in the last candles (1 = the very last one). 0 = old breakouts too"
+      "fresh_breakout": "Enter only if the pattern breakout happened in the last candles (1 = the very last one). 0 = old breakouts too",
+      "trend_strength": "Share of the path made in a straight line over the last hours (see Trend strength hours): net move divided by total path (100% = straight line; over 40 hours a price moving at random is around 15%). 0 = no filter",
+      "strength_hours": "Last hours over which the trend strength is measured (40 = a little less than 2 days). 0 = no filter"
     },
     "report": {
       "back": "Back to runs",
