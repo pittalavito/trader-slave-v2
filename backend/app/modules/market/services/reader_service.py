@@ -8,11 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.models.enums import MarketType, Timeframe
 from app.core.models.value_models import MarketRef, Period, Symbol
 from app.engine.models.market import Candle, Funding
+from app.modules.market.models.query_params import CandlePageQuery
+from app.modules.market.models.query_results import MarketSummary
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.funding_repository import FundingRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.query_params import CandlePageQuery
-from app.modules.market.repositories.models.query_results import MarketSummary
 
 # Candles read per query: one month of 1-minute candles is about 43,000 rows.
 DEFAULT_BLOCK = timedelta(days=30)

@@ -5,8 +5,8 @@ from typing import Any
 import ccxt.async_support as ccxt
 import pytest
 
-from app.clients.kraken.client import KrakenFuturesClient
-from app.clients.simulated.client import SimulatedClient
+from app.clients.kraken import KrakenFuturesClient
+from app.clients.simulated import SimulatedClient
 from app.core.clock import SimulatedClock
 from app.core.errors import ExternalServiceError
 from app.core.models.enums import Timeframe

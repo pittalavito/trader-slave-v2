@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from app.db.repository import Repository
 from app.engine.models.enums import OrderStatus
-from app.modules.engine_runs.repositories.models.tables import EngineOrder
+from app.modules.engine_runs.models.tables import EngineOrder
 
 WAITING_STATUSES = (OrderStatus.PENDING, OrderStatus.PARTIALLY_FILLED)
 

@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from app.db.repository import Repository
-from app.modules.engine_runs.repositories.models.tables import EngineRunStrategyMarket
+from app.modules.engine_runs.models.tables import EngineRunStrategyMarket
 
 
 class RunStrategyMarketRepository(Repository[EngineRunStrategyMarket]):

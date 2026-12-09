@@ -14,15 +14,15 @@ from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
 from app.core.queue import ListenerSetup, MessageHandler, QueueListener
 from app.core.runtime import run_async, stop_event_on_signals
-from app.modules.backtest.controllers import backtest_job_controller
-from app.modules.jobs.services.job_service import JOBS_QUEUE
+from app.modules.backtest import backtest_job_controller
+from app.modules.jobs.job_service import JOBS_QUEUE
 from app.modules.market.controllers import market_job_controller
 
 log = get_logger("jobs_worker")
 
 
 def job_handlers(container: Container) -> list[MessageHandler[Any]]:
-    """The handlers of every area: each area lists its jobs in controllers/<area>_job_controller.py."""
+    """The handlers of every area: each area lists its jobs in <area>_job_controller.py."""
     return [*market_job_controller.job_handlers(container), *backtest_job_controller.job_handlers(container)]
 
 

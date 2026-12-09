@@ -7,8 +7,8 @@ from pydantic import BaseModel
 from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.queue import ListenerSetup, MessageContext, MessageHandler, MessageType, Progress, QueueListener, QueueStatus, RetryPolicy
-from app.modules.jobs.repositories.models.tables import Job
-from app.modules.jobs.services.job_service import JOBS_QUEUE, JobService
+from app.modules.jobs.job_service import JOBS_QUEUE, JobService
+from app.modules.jobs.tables import Job
 
 
 class Steps(BaseModel):

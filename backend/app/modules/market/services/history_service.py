@@ -12,14 +12,14 @@ from app.core.clock import Clock
 from app.core.errors import DomainError, ValidationError
 from app.core.models.value_models import MarketRef
 from app.core.observability import observed
-from app.modules.jobs.repositories.models.tables import Job
-from app.modules.jobs.services.job_service import JobService
+from app.modules.jobs.job_service import JobService
+from app.modules.jobs.tables import Job
 from app.modules.market.models.enums import AnomalyStatus, ImportCoinType
+from app.modules.market.models.import_run_models import IMPORT_SOURCE, MARKET_IMPORT, MarketImportJob
+from app.modules.market.models.tables import Market
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.tables import Market
-from app.modules.market.services.models.import_run_models import IMPORT_SOURCE, MARKET_IMPORT, MarketImportJob
 
 # One import running and at most one more waiting: a long queue of imports would keep the jobs process busy for hours.
 MAX_ACTIVE_IMPORTS = 2

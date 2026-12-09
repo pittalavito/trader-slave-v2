@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from app.modules.strategies.pattern.models.pattern_models import Extremes, PointPair
+from app.modules.strategies.pattern.pattern_models import Extremes, PointPair
 
 
 def local_maxima(highs: Sequence[float], look_back: int) -> list[int]:

@@ -7,9 +7,9 @@ range at all (every bar the same price) is not a rectangle: the old code divided
 
 from itertools import pairwise
 
+from app.modules.strategies.pattern.enums import PatternType
 from app.modules.strategies.pattern.helpers.extremes import difference, point_pairs
-from app.modules.strategies.pattern.models.enums import PatternType
-from app.modules.strategies.pattern.models.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes, PointPair
+from app.modules.strategies.pattern.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes, PointPair
 
 
 def ascending_triangles(bars: Bars, extremes: Extremes, params: DetectionParams) -> list[DetectedPattern]:

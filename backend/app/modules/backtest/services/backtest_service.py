@@ -12,13 +12,13 @@ from app.core.clock import Clock
 from app.core.errors import AppError, ValidationError
 from app.core.observability import observed
 from app.core.queue import RunControl, StopRequested
-from app.engine.modes.backtest.models.backtest_models import BacktestResult
-from app.engine.modes.backtest.runner import BacktestRunner
+from app.engine.backtest.backtest_models import BacktestResult
+from app.engine.backtest.runner import BacktestRunner
+from app.modules.backtest.models.backtest_models import StoredRun
 from app.modules.backtest.services.helpers.backtest_history import DatabaseHistory
 from app.modules.backtest.services.helpers.backtest_plan import build_plan
 from app.modules.backtest.services.helpers.backtest_rows import data_notes, equity_row, event_row, position_row
 from app.modules.backtest.services.helpers.backtest_watcher import QueueWatcher
-from app.modules.backtest.services.models.backtest_models import StoredRun
 from app.modules.engine_runs.models.enums import RunStatus, RunType
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository

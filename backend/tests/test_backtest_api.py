@@ -9,12 +9,12 @@ from app.core.container import Container
 from app.core.models.enums import MarketType, RoleType
 from app.engine.models.enums import EventType
 from app.modules.backtest.services.backtest_service import BacktestService
-from app.modules.cost_profiles.repositories.models.tables import CostProfile
-from app.modules.engine_runs.repositories.models.tables import EngineEvent
+from app.modules.cost_profiles.models.tables import CostProfile
+from app.modules.engine_runs.models.tables import EngineEvent
+from app.modules.market.models.tables import Market
 from app.modules.market.repositories.candle_repository import CandleRepository
-from app.modules.market.repositories.models.tables import Market
 from app.modules.strategies import registry
-from app.modules.strategies.models.strategy_models import StrategySpec
+from app.modules.strategies.strategy_models import StrategySpec
 from tests.test_backtest_service import T0, BuyThenSell, Control, _minute
 from tests.test_market_import_run import _login_as
 

@@ -17,7 +17,7 @@ from app.engine.models.enums import DirectionType
 from app.engine.models.market import MarketView
 from app.engine.risk.limits import check_leverage
 from app.engine.risk.margin import is_stop_before_liquidation, liquidation_price
-from app.engine.risk.models.risk_models import SIZE_HEADROOM, MarketRules, StrategyLimits
+from app.engine.risk.risk_models import SIZE_HEADROOM, MarketRules, StrategyLimits
 
 
 class RiskSizing(SizingLayer):

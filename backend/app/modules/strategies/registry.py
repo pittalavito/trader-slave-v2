@@ -9,9 +9,9 @@ from decimal import Decimal, InvalidOperation
 from app.core.errors import ValidationError
 from app.core.models.enums import Timeframe
 from app.engine.interfaces import Strategy
-from app.modules.strategies.models.enums import ParamValueType
-from app.modules.strategies.models.strategy_models import ParamSpec, StrategyParams, StrategySpec
+from app.modules.strategies.enums import ParamValueType
 from app.modules.strategies.pattern.pattern_strategy import PATTERN_SPEC
+from app.modules.strategies.strategy_models import ParamSpec, StrategyParams, StrategySpec
 
 STRATEGIES: dict[str, StrategySpec] = {PATTERN_SPEC.name: PATTERN_SPEC}
 

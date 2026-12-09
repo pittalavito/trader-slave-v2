@@ -16,8 +16,8 @@ from app.core.container import Container, build_container
 from app.core.observability import configure_observability, get_logger
 from app.core.queue import ListenerSetup, MessageContext, MessageHandler, QueueListener
 from app.core.runtime import run_async, stop_event_on_signals
-from app.modules.engine_commands.services.command_service import ENGINE_QUEUE
-from app.modules.engine_commands.services.models.command_models import ALL_COMMANDS
+from app.modules.engine_commands.command_models import ALL_COMMANDS
+from app.modules.engine_commands.command_service import ENGINE_QUEUE
 
 log = get_logger("worker")
 

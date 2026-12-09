@@ -1,9 +1,9 @@
 """Imports every model, so Alembic and the tests see all tables."""
 
 from app.db.base import Base
-from app.modules.cost_profiles.repositories.models.tables import CostProfile
-from app.modules.engine_commands.repositories.models.tables import EngineCommand
-from app.modules.engine_runs.repositories.models.tables import (
+from app.modules.cost_profiles.models.tables import CostProfile
+from app.modules.engine_commands.tables import EngineCommand
+from app.modules.engine_runs.models.tables import (
     EngineEquitySnapshot,
     EngineEvent,
     EngineOrder,
@@ -12,9 +12,9 @@ from app.modules.engine_runs.repositories.models.tables import (
     EngineRunStrategy,
     EngineRunStrategyMarket,
 )
-from app.modules.jobs.repositories.models.tables import Job
-from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly, FundingRate, Market, MarketCap
-from app.modules.users.repositories.models.tables import User
+from app.modules.jobs.tables import Job
+from app.modules.market.models.tables import CandleRecord, DataAnomaly, FundingRate, Market, MarketCap
+from app.modules.users.models.tables import User
 
 __all__ = [
     "Base",

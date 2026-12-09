@@ -12,14 +12,14 @@ from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.models.enums import RoleType
 from app.modules.backtest.services.launch_service import LaunchService
 from app.modules.backtest.services.report_service import ReportService
-from app.modules.cost_profiles.services.cost_profile_service import CostProfileService
-from app.modules.jobs.services.job_service import JobService
-from app.modules.market.services.helpers.import_setup import quality_service
+from app.modules.cost_profiles.cost_profile_service import CostProfileService
+from app.modules.jobs.job_service import JobService
 from app.modules.market.services.history_service import HistoryService
+from app.modules.market.services.import_setup import quality_service
 from app.modules.market.services.quality_service import QualityService
 from app.modules.market.services.reader_service import ReaderService
-from app.modules.users.repositories.models.tables import User
-from app.modules.users.services.user_service import UserService
+from app.modules.users.models.tables import User
+from app.modules.users.user_service import UserService
 
 # httpOnly cookie that carries the access token: the browser sends it, page scripts cannot read it.
 ACCESS_COOKIE = "access_token"

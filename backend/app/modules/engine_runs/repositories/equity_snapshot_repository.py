@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from app.db.repository import Repository
-from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot
+from app.modules.engine_runs.models.tables import EngineEquitySnapshot
 
 
 class EquitySnapshotRepository(Repository[EngineEquitySnapshot]):

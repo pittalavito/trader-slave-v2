@@ -9,7 +9,7 @@ from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.models.enums import MarketType, RoleType
 from app.core.models.value_models import Symbol
-from app.modules.market.repositories.models.tables import CandleRecord, Market
+from app.modules.market.models.tables import CandleRecord, Market
 from app.modules.market.services.import_service import ImportService
 from tests.test_market_import import FakeSource
 from tests.test_market_import_run import IMPORT, RecordingControl, _login_as, _runner

@@ -8,8 +8,7 @@ from app.core.models.enums import MarketType
 from app.core.models.value_models import Period, Symbol
 from app.core.observability import add_result, observed
 from app.core.queue import Progress, RunControl
-from app.modules.market.services.import_service import ImportService
-from app.modules.market.services.models.import_run_models import (
+from app.modules.market.models.import_run_models import (
     ANOMALIES_FOUND,
     CANDLES_WRITTEN,
     MARKET_NUMBER,
@@ -20,6 +19,7 @@ from app.modules.market.services.models.import_run_models import (
     MarketsPlan,
     months_between,
 )
+from app.modules.market.services.import_service import ImportService
 from app.modules.market.services.quality_service import QualityService
 
 

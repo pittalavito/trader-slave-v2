@@ -7,7 +7,7 @@ from decimal import Decimal
 import httpx
 import pytest
 
-from app.clients.binance.archive import BinanceArchive
+from app.clients.binance_archive import BinanceArchive
 from app.clients.interfaces import HistoricalDataSource
 from app.core.errors import ExternalServiceError
 from app.core.models.enums import MarketType

@@ -1,8 +1,8 @@
 """Connects the backtest runner of the engine to the jobs queue: progress in the job row, stop from the page."""
 
 from app.core.queue import Progress, RunControl
-from app.engine.modes.backtest.interfaces import RunWatcher
-from app.engine.modes.backtest.models.backtest_models import BacktestProgress
+from app.engine.backtest.backtest_models import BacktestProgress
+from app.engine.backtest.interfaces import RunWatcher
 
 
 class QueueWatcher(RunWatcher):

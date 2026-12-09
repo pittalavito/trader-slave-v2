@@ -1,11 +1,11 @@
 """Pattern detectors on hand-made bars: each bar is its close with high = close + 0.1 and low = close - 0.1."""
 
 from app.engine.models.enums import DirectionType
+from app.modules.strategies.pattern.enums import PatternType
 from app.modules.strategies.pattern.helpers import continuation_patterns as cont
 from app.modules.strategies.pattern.helpers import reversal_patterns as rev
 from app.modules.strategies.pattern.helpers.pattern_detection import confirmed_patterns, confirms, newest, signal
-from app.modules.strategies.pattern.models.enums import PatternType
-from app.modules.strategies.pattern.models.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes
+from app.modules.strategies.pattern.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes
 from tests.pattern_samples import DOUBLE_BOTTOM, DOUBLE_TOP
 
 PARAMS = DetectionParams(look_back=3, tolerance=0.01, min_distance=3, pennant_pole=0.02)

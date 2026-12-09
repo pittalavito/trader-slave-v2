@@ -1,7 +1,7 @@
 """Import rules between the backend parts, checked on every run so nobody breaks them by mistake.
 
 - The engine is closed: it imports only itself and the shared values, ids and enums (app.core.models), errors and logs of app.core.
-- Repositories never use services or controllers.
+- Repositories and table files never use services, controllers or the API data (requests, responses).
 """
 
 import ast
@@ -38,6 +38,11 @@ def test_engine_imports_only_itself_and_core_basics() -> None:
     assert _violations(files, lambda module: module.startswith(ENGINE_ALLOWED)) == []
 
 
+DB_FILE_NAMES = ("tables.py", "columns.py", "query_params.py", "query_results.py")
+API_OR_LOGIC_PARTS = (".services", "_service", ".controllers", "_controller", ".requests", ".responses")
+
+
 def test_repositories_do_not_use_services_or_controllers() -> None:
-    files = sorted(APP.glob("modules/*/repositories/**/*.py"))
-    assert _violations(files, lambda module: ".services" not in module and ".controllers" not in module) == []
+    files = sorted(path for path in APP.glob("modules/**/*.py") if path.name.endswith("_repository.py") or path.name in DB_FILE_NAMES)
+    assert files
+    assert _violations(files, lambda module: not any(part in module for part in API_OR_LOGIC_PARTS)) == []

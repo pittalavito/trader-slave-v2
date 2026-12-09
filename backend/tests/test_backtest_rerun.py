@@ -5,8 +5,8 @@ from sqlalchemy import select, update
 
 from app.core.container import Container
 from app.core.models.enums import RoleType
-from app.modules.cost_profiles.repositories.models.tables import CostProfile
-from app.modules.engine_runs.repositories.models.tables import EngineRun, EngineRunStrategy
+from app.modules.cost_profiles.models.tables import CostProfile
+from app.modules.engine_runs.models.tables import EngineRun, EngineRunStrategy
 from tests.test_backtest_api import _form, _setup, registered_strategy  # noqa: F401  (the fixture registers buy_then_sell)
 from tests.test_market_import_run import _login_as
 

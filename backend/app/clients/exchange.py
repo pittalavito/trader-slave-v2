@@ -13,7 +13,7 @@ from typing import Any
 from pydantic import TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
 
-from app.clients.models.ccxt_models import CcxtCandle, CcxtFunding
+from app.clients.ccxt_models import CcxtCandle, CcxtFunding
 from app.core.errors import ExternalServiceError
 
 OHLCV_COLUMNS = ("timestamp", "open", "high", "low", "close", "volume")

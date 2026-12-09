@@ -6,17 +6,17 @@ import pytest
 from app.core.errors import DomainError
 from app.core.models.enums import Timeframe
 from app.core.models.value_models import Period, Symbol
-from app.engine.execution.simulated.models.book_models import MarketSetup
+from app.engine.backtest.backtest_models import BacktestMarket, BacktestPlan, BacktestProgress, BacktestStrategy
+from app.engine.backtest.interfaces import CandleHistory, RunWatcher
+from app.engine.backtest.runner import BacktestRunner
+from app.engine.execution.book_models import MarketSetup
 from app.engine.interfaces import Strategy
-from app.engine.market_data.series import CandleSeries
+from app.engine.market_series import CandleSeries
 from app.engine.models.cycle_models import StrategySetup
 from app.engine.models.decisions import CycleInput, Decision, Entry, Exit, LimitOrder, MarketOrder
 from app.engine.models.enums import CloseReasonType, DirectionType, EventType, ExpiryType
 from app.engine.models.market import Candle, CandleNeed, Funding
-from app.engine.modes.backtest.interfaces import CandleHistory, RunWatcher
-from app.engine.modes.backtest.models.backtest_models import BacktestMarket, BacktestPlan, BacktestProgress, BacktestStrategy
-from app.engine.modes.backtest.runner import BacktestRunner
-from app.engine.risk.models.risk_models import MarketRules, PortfolioLimits, StrategyLimits
+from app.engine.risk.risk_models import MarketRules, PortfolioLimits, StrategyLimits
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")
