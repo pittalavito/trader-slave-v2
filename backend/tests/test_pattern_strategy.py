@@ -1,4 +1,4 @@
-"""PatternStrategy decisions on hand-made candles, its two entry filters, and its parameters in the registry."""
+"""PatternStrategy decisions on hand-made candles, its entry filters, and its parameters in the registry."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -38,22 +38,23 @@ def position(direction: DirectionType, entry: str) -> OpenPosition:
 
 
 def strategy(**params: str) -> Strategy:
-    return registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0", **params}, Timeframe.M5)
+    return registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0", "trend_strength": "0", **params}, Timeframe.M5)
 
 
 def test_needs_the_window_of_the_run_timeframe_and_the_trend_hours() -> None:
-    assert registry.build_strategy("pattern", {"window": "100", "trend_hours": "0"}, Timeframe.M15).needs == (
-        CandleNeed(Timeframe.M15, 100),
-    )
+    no_filters = {"window": "100", "trend_hours": "0", "trend_strength": "0"}
+    assert registry.build_strategy("pattern", no_filters, Timeframe.M15).needs == (CandleNeed(Timeframe.M15, 100),)
     assert registry.build_strategy("pattern", {"window": "100"}, Timeframe.M5).needs == (
         CandleNeed(Timeframe.M5, 100),
         CandleNeed(Timeframe.H1, 50),
     )
     assert registry.build_strategy("pattern", {"window": "30"}, Timeframe.H1).needs == (CandleNeed(Timeframe.H1, 50),)
+    longer_strength = {"window": "100", "trend_hours": "20", "strength_hours": "60"}
+    assert registry.build_strategy("pattern", longer_strength, Timeframe.M5).needs[1] == CandleNeed(Timeframe.H1, 60)
 
 
 def test_reads_the_candles_of_the_run_timeframe() -> None:
-    fifteen = registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0"}, Timeframe.M15)
+    fifteen = registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0", "trend_strength": "0"}, Timeframe.M15)
     assert fifteen.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, Timeframe.M15),), ())).entries
     assert fifteen.decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), ())).entries == ()  # 5m candles are not its timeframe
 
@@ -128,3 +129,14 @@ def test_only_a_fresh_breakout_opens_a_position() -> None:
     assert strategy().decide(CycleInput(T0, (market(late),), ())).entries == ()
     assert strategy(fresh_breakout="2").decide(CycleInput(T0, (market(late),), ())).entries
     assert strategy(fresh_breakout="0").decide(CycleInput(T0, (market(late),), ())).entries
+
+
+def test_trend_strength_enters_only_when_the_price_went_straight() -> None:
+    straight, zigzag = (10.0, 11.0, 12.0, 13.0), (10.0, 14.0, 10.0, 12.0)  # net 3 of 3 = 1; net 2 of 10 = 0.2
+    strong = strategy(trend_strength="0.3", strength_hours="4")
+    assert strong.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=straight),), ())).entries
+    assert strong.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=zigzag),), ())).entries == ()
+    assert strong.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=straight[1:]),), ())).entries == ()  # not enough hours yet
+    weak = strategy(trend_strength="0.1", strength_hours="4")
+    assert weak.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=zigzag),), ())).entries
+    assert strategy(strength_hours="0").decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=zigzag),), ())).entries

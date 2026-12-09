@@ -51,6 +51,14 @@ class PatternParams:
     stop_pause: int = 0  # candles of the run timeframe without entries on a market after a stop; 0 = no pause
     trend_hours: int = 0  # hourly candles of the trend average; 0 = no trend filter
     fresh_breakout: int = 0  # enter only on a breakout within this many last candles; 0 = a breakout of any age
+    trend_strength: Decimal = Decimal(0)  # minimum net move / total path over the strength hours, e.g. 0.3; 0 = no filter
+    strength_hours: int = 0  # hourly candles over which the trend strength is measured; 0 = no strength filter
+
+    @property
+    def hourly_needed(self) -> int:
+        """Hourly candles the filters read: the longest of the trend and strength windows that are on (0 = none)."""
+        strength = self.strength_hours if self.trend_strength > 0 else 0
+        return max(self.trend_hours, strength)
 
     @classmethod
     def from_params(cls, params: dict[str, str]) -> "PatternParams":
@@ -76,6 +84,8 @@ class PatternParams:
             stop_pause=int(params["stop_pause"]),
             trend_hours=int(params["trend_hours"]),
             fresh_breakout=int(params["fresh_breakout"]),
+            trend_strength=Decimal(params["trend_strength"]),
+            strength_hours=int(params["strength_hours"]),
         )
 
 
