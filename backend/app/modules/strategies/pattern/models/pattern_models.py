@@ -50,6 +50,7 @@ class PatternParams:
     detection: DetectionParams
     stop_pause: int = 0  # candles of the run timeframe without entries on a market after a stop; 0 = no pause
     trend_hours: int = 0  # hourly candles of the trend average; 0 = no trend filter
+    fresh_breakout: int = 0  # enter only on a breakout within this many last candles; 0 = a breakout of any age
 
     @classmethod
     def from_params(cls, params: dict[str, str]) -> "PatternParams":
@@ -74,6 +75,7 @@ class PatternParams:
             detection,
             stop_pause=int(params["stop_pause"]),
             trend_hours=int(params["trend_hours"]),
+            fresh_breakout=int(params["fresh_breakout"]),
         )
 
 

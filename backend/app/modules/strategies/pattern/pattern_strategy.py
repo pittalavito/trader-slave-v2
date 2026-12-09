@@ -10,7 +10,7 @@ from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle, CandleNeed, MarketView
 from app.modules.strategies.models.enums import ParamValueType
 from app.modules.strategies.models.strategy_models import ParamSpec, StrategyParams, StrategySpec
-from app.modules.strategies.pattern.helpers.pattern_detection import bars_of, confirmed_patterns, confirms, newest, signal
+from app.modules.strategies.pattern.helpers.pattern_detection import bars_of, confirmed_patterns, confirms, is_fresh, newest, signal
 from app.modules.strategies.pattern.helpers.pattern_filters import is_paused, is_with_trend
 from app.modules.strategies.pattern.models.pattern_models import DetectedPattern, PatternParams
 
@@ -22,7 +22,8 @@ class PatternStrategy(Strategy):
 
     Bullish pattern -> long, bearish -> short, stop at `stop_loss` from the last close. While a position is open
     an opposite signal is ignored, as in the old code; the engine closes the position at the stop. Two optional
-    filters hold an entry back: a pause on the market after a stop, and the trend of the hourly average.
+    filters hold an entry back: a pause on the market after a stop, and the trend of the hourly average; and only a
+    fresh breakout opens a position, never one that happened long before.
     """
 
     name = NAME
@@ -49,12 +50,13 @@ class PatternStrategy(Strategy):
             candles = market.candles.get(self._timeframe, ())[-self._params.window :]
             if not candles:
                 continue
-            latest = newest(confirmed_patterns(bars_of(candles), self._params.detection))
+            bars = bars_of(candles)
+            latest = newest(confirmed_patterns(bars, self._params.detection))
             position = positions.get(market.market_id)
             if position is not None:
                 exits += self._exit(position, candles[-1], latest)
             elif not self._is_paused(last_closes.get(market.market_id), cycle.now):
-                entries += self._entry(market, candles[-1], latest)
+                entries += self._entry(market, candles[-1], latest) if is_fresh(bars, latest, self._params.fresh_breakout) else []
         return Decision(entries=tuple(entries), exits=tuple(exits))
 
     def _is_paused(self, last_close: LastClose | None, now: datetime) -> bool:
@@ -113,6 +115,7 @@ PATTERN_SPEC = StrategySpec(
         ParamSpec("pennant_pole", _F, default="0.02", minimum="0", maximum="0.2"),
         ParamSpec("stop_pause", _I, default="12", minimum="0", maximum="500"),
         ParamSpec("trend_hours", _I, default="50", minimum="0", maximum="500"),
+        ParamSpec("fresh_breakout", _I, default="1", minimum="0", maximum="50"),
     ),
     factory=build_pattern_strategy,
 )
