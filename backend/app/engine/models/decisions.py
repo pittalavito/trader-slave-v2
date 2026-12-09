@@ -1,14 +1,14 @@
 """What a strategy receives at each cycle and what it answers, and what the layers decide about an entry.
 
-A strategy has no memory of its own: it decides only from the candles it asked for and its open
-positions, so a restart or a backtest on the same candles gives the same decisions.
+A strategy has no memory of its own: it decides only from the candles it asked for, its open positions
+and the last close on each market, so a restart or a backtest on the same candles gives the same decisions.
 """
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from app.engine.models.enums import DirectionType, ExpiryType
+from app.engine.models.enums import CloseReasonType, DirectionType, ExpiryType
 from app.engine.models.market import MarketView
 
 
@@ -43,12 +43,23 @@ class OpenPosition:
 
 
 @dataclass(frozen=True, slots=True)
+class LastClose:
+    """The last position the strategy closed on one market: what a pause after a stop needs."""
+
+    market_id: int
+    direction: DirectionType
+    close_reason: CloseReasonType
+    closed_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class CycleInput:
     """Everything a strategy sees in one cycle."""
 
     now: datetime
     markets: tuple[MarketView, ...]
     positions: tuple[OpenPosition, ...]
+    last_closes: tuple[LastClose, ...] = ()  # one per market where the strategy has closed a position
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +106,7 @@ class StrategyState:
     capital: Decimal
     positions: tuple[OpenPosition, ...]
     waiting_entry_markets: tuple[int, ...] = ()
+    last_closes: tuple[LastClose, ...] = ()  # one per market where the strategy has closed a position
 
 
 @dataclass(frozen=True, slots=True)

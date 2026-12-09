@@ -46,8 +46,10 @@ class PatternParams:
 
     stop_loss: Decimal
     take_profit: Decimal
-    window: int
+    window: int  # candles of the run timeframe
     detection: DetectionParams
+    stop_pause: int = 0  # candles of the run timeframe without entries on a market after a stop; 0 = no pause
+    trend_hours: int = 0  # hourly candles of the trend average; 0 = no trend filter
 
     @classmethod
     def from_params(cls, params: dict[str, str]) -> "PatternParams":
@@ -65,7 +67,14 @@ class PatternParams:
             min_distance=int(params["min_distance"]),
             pennant_pole=float(params["pennant_pole"]),
         )
-        return cls(Decimal(params["stop_loss"]), Decimal(params["take_profit"]), int(params["window"]), detection)
+        return cls(
+            Decimal(params["stop_loss"]),
+            Decimal(params["take_profit"]),
+            int(params["window"]),
+            detection,
+            stop_pause=int(params["stop_pause"]),
+            trend_hours=int(params["trend_hours"]),
+        )
 
 
 @dataclass(frozen=True, slots=True)

@@ -21,7 +21,7 @@ from tests.test_market_import_run import _login_as
 
 @pytest.fixture(autouse=True)
 def registered_strategy() -> Iterator[None]:
-    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params: BuyThenSell())
+    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params, timeframe: BuyThenSell())
     yield
     registry.STRATEGIES.pop("buy_then_sell")
 
@@ -131,7 +131,7 @@ async def test_launch_saves_every_strategy_param(container: Container, client: A
     form = _form(*await _setup(container), strategy="pattern", params={"stop_loss": "0.02"})
     run_id = (await client.post("/backtest/runs", json=form)).json()["run"]["id"]
     params = (await client.get(f"/backtest/runs/{run_id}")).json()["strategies"][0]["params"]
-    assert params["stop_loss"] == "0.02" and params["window"] == "72" and len(params) == 7
+    assert params["stop_loss"] == "0.02" and params["window"] == "72" and len(params) == 9
 
 
 async def test_strategies_for_the_form(container: Container, client: AsyncClient) -> None:

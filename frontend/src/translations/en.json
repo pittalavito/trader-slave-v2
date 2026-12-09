@@ -269,16 +269,20 @@
       "look_back": "Candles around a high",
       "tolerance": "Tolerance",
       "min_distance": "Minimum distance",
-      "pennant_pole": "Pennant pole"
+      "pennant_pole": "Pennant pole",
+      "stop_pause": "Pause after a stop",
+      "trend_hours": "Trend filter (hours)"
     },
     "paramHints": {
       "stop_loss": "Distance of the stop from the entry price",
       "take_profit": "Gain beyond which the position closes, if the newest pattern no longer confirms",
-      "window": "Last 5-minute candles searched for patterns (72 = 6 hours)",
+      "window": "Last candles of the chosen timeframe searched for patterns (72 on 5m = 6 hours)",
       "look_back": "A high is higher than this many candles before and after",
       "tolerance": "How far two highs (or lows) may differ and still count as equal",
       "min_distance": "Candles at least between two points of a pattern",
-      "pennant_pole": "Move before the triangle for it to be a pennant"
+      "pennant_pole": "Move before the triangle for it to be a pennant",
+      "stop_pause": "Candles with no new entries on a market after a stop (12 on 5m = 1 hour). 0 = no pause",
+      "trend_hours": "Long only above the average close of the last hours, short only below (50 = about 2 days). 0 = no filter"
     },
     "report": {
       "back": "Back to runs",

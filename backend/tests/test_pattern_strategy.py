@@ -1,4 +1,4 @@
-"""PatternStrategy decisions on hand-made 5-minute candles, and its parameters in the registry."""
+"""PatternStrategy decisions on hand-made candles, its two entry filters, and its parameters in the registry."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -9,8 +9,8 @@ from app.core.errors import ValidationError
 from app.core.models.enums import Timeframe
 from app.core.models.value_models import Symbol
 from app.engine.interfaces import Strategy
-from app.engine.models.decisions import CycleInput, OpenPosition
-from app.engine.models.enums import DirectionType
+from app.engine.models.decisions import CycleInput, LastClose, OpenPosition
+from app.engine.models.enums import CloseReasonType, DirectionType
 from app.engine.models.market import Candle, CandleNeed, MarketView
 from app.modules.strategies import registry
 from tests.pattern_samples import DOUBLE_BOTTOM, DOUBLE_TOP
@@ -19,14 +19,17 @@ T0 = datetime(2026, 1, 1, tzinfo=UTC)
 SOL = Symbol("SOL", "USDT")
 
 
-def market(closes: tuple[float, ...]) -> MarketView:
-    candles = tuple(
-        Candle(
-            SOL, T0 + timedelta(minutes=5 * i), Decimal(str(c)), Decimal(str(c + 0.1)), Decimal(str(c - 0.1)), Decimal(str(c)), Decimal(1)
-        )
+def candles_of(closes: tuple[float, ...], step: timedelta) -> tuple[Candle, ...]:
+    return tuple(
+        Candle(SOL, T0 + step * i, Decimal(str(c)), Decimal(str(c + 0.1)), Decimal(str(c - 0.1)), Decimal(str(c)), Decimal(1))
         for i, c in enumerate(closes)
     )
-    return MarketView(1, SOL, {Timeframe.M5: candles}, candles[-1].close)
+
+
+def market(closes: tuple[float, ...], timeframe: Timeframe = Timeframe.M5, hourly: tuple[float, ...] = ()) -> MarketView:
+    candles = candles_of(closes, timedelta(seconds=timeframe.seconds))
+    by_timeframe = {timeframe: candles, Timeframe.H1: candles_of(hourly, timedelta(hours=1))} if hourly else {timeframe: candles}
+    return MarketView(1, SOL, by_timeframe, candles[-1].close)
 
 
 def position(direction: DirectionType, entry: str) -> OpenPosition:
@@ -34,12 +37,46 @@ def position(direction: DirectionType, entry: str) -> OpenPosition:
     return OpenPosition(7, 1, direction, Decimal(1), price, price, price, price, T0)
 
 
-def strategy() -> Strategy:
-    return registry.build_strategy("pattern", {"look_back": "3"})
+def strategy(**params: str) -> Strategy:
+    return registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0", **params}, Timeframe.M5)
 
 
-def test_needs_the_window_of_5m_candles() -> None:
-    assert registry.build_strategy("pattern", {"window": "100"}).needs == (CandleNeed(Timeframe.M5, 100),)
+def test_needs_the_window_of_the_run_timeframe_and_the_trend_hours() -> None:
+    assert registry.build_strategy("pattern", {"window": "100", "trend_hours": "0"}, Timeframe.M15).needs == (
+        CandleNeed(Timeframe.M15, 100),
+    )
+    assert registry.build_strategy("pattern", {"window": "100"}, Timeframe.M5).needs == (
+        CandleNeed(Timeframe.M5, 100),
+        CandleNeed(Timeframe.H1, 50),
+    )
+    assert registry.build_strategy("pattern", {"window": "30"}, Timeframe.H1).needs == (CandleNeed(Timeframe.H1, 50),)
+
+
+def test_reads_the_candles_of_the_run_timeframe() -> None:
+    fifteen = registry.build_strategy("pattern", {"look_back": "3", "trend_hours": "0"}, Timeframe.M15)
+    assert fifteen.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, Timeframe.M15),), ())).entries
+    assert fifteen.decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), ())).entries == ()  # 5m candles are not its timeframe
+
+
+def stop(minutes_ago: int, reason: CloseReasonType = CloseReasonType.STOP) -> LastClose:
+    return LastClose(1, DirectionType.SHORT, reason, T0 - timedelta(minutes=minutes_ago))
+
+
+def test_pause_after_a_stop_holds_entries_back() -> None:
+    paused = strategy(stop_pause="12")  # 12 candles of 5m = 1 hour
+    assert paused.decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), (), (stop(30),))).entries == ()
+    assert paused.decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), (), (stop(60),))).entries
+    assert paused.decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), (), (stop(30, CloseReasonType.SIGNAL),))).entries
+    assert strategy(stop_pause="0").decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), (), (stop(0),))).entries
+
+
+def test_trend_filter_takes_longs_only_above_the_hourly_average() -> None:
+    filtered = strategy(trend_hours="3")
+    rising, falling = (10.0, 11.0, 12.0), (12.0, 11.0, 10.0)
+    assert filtered.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=rising),), ())).entries
+    assert filtered.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=falling),), ())).entries == ()
+    assert filtered.decide(CycleInput(T0, (market(DOUBLE_TOP, hourly=falling),), ())).entries
+    assert filtered.decide(CycleInput(T0, (market(DOUBLE_BOTTOM, hourly=(10.0, 11.0)),), ())).entries == ()  # not enough hours yet
 
 
 def test_bullish_breakout_opens_a_long_with_the_stop_below_the_close() -> None:

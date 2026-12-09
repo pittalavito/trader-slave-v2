@@ -96,6 +96,7 @@ class StrategyAccount:
 
     cash: Decimal
     closed: list[ClosedTrade] = field(default_factory=list)
+    last_by_market: dict[int, ClosedTrade] = field(default_factory=dict)  # newest closed trade of each market
 
 
 @dataclass(frozen=True, slots=True)

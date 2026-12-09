@@ -74,6 +74,8 @@ async def test_stop_exits_at_the_stop_price() -> None:
     trade = book.closed_trades(STRATEGY)[0]
     assert trade.close_reason == CloseReasonType.STOP
     assert trade.exit_price == Decimal("95") * (1 - SLIP)
+    (last_close,) = (await book.state(STRATEGY)).last_closes
+    assert (last_close.market_id, last_close.close_reason, last_close.closed_at) == (PERP, CloseReasonType.STOP, trade.closed_at)
 
 
 async def test_stop_gap_exits_at_the_open() -> None:

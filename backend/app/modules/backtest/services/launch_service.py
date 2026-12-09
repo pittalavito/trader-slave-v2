@@ -145,7 +145,7 @@ def _check_period(period_end: date, today: date) -> None:
 
 
 async def _check_strategy(session: AsyncSession, item: StrategyRequest, market_type: MarketType) -> None:
-    build_strategy(item.strategy, item.params)  # unknown name or bad parameters raise here, not in the job
+    build_strategy(item.strategy, item.params, item.timeframe)  # unknown name or bad parameters raise here, not in the job
     if item.leverage > LEVERAGE_CAP:
         raise ValidationError(f"Leverage cannot exceed {LEVERAGE_CAP}x", code="leverage_out_of_range")
     if market_type is MarketType.SPOT and item.leverage != 1:

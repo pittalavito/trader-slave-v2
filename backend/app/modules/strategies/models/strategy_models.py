@@ -3,11 +3,12 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from app.core.models.enums import Timeframe
 from app.engine.interfaces import Strategy
 from app.modules.strategies.models.enums import ParamValueType
 
 type StrategyParams = dict[str, str]  # values as text, e.g. {"stop_loss": "0.0175"}: exact, and stored as is in the run
-type StrategyFactory = Callable[[StrategyParams], Strategy]
+type StrategyFactory = Callable[[StrategyParams, Timeframe], Strategy]  # the run timeframe: when the strategy decides
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,7 +24,7 @@ class ParamSpec:
 
 @dataclass(frozen=True, slots=True)
 class StrategySpec:
-    """A strategy as the registry knows it. `factory` receives every parameter, defaults already filled in."""
+    """A strategy as the registry knows it. `factory` receives every parameter, defaults already filled in, and the run timeframe."""
 
     name: str
     params: tuple[ParamSpec, ...]
