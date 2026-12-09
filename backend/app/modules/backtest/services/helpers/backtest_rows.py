@@ -2,11 +2,11 @@
 
 from decimal import Decimal
 
-from app.engine.execution.simulated.models.book_models import ClosedTrade, EquityPoint
+from app.engine.backtest.backtest_models import BacktestResult, LoggedEvent
+from app.engine.execution.book_models import ClosedTrade, EquityPoint
 from app.engine.models.enums import CloseReasonType, DirectionType, PositionStatus
-from app.engine.modes.backtest.models.backtest_models import BacktestResult, LoggedEvent
-from app.modules.engine_runs.repositories.models.columns import RunDataNotes
-from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EngineEvent, EnginePosition
+from app.modules.engine_runs.models.columns import RunDataNotes
+from app.modules.engine_runs.models.tables import EngineEquitySnapshot, EngineEvent, EnginePosition
 
 MAX_REASON_LENGTH = 500
 

@@ -23,10 +23,10 @@ from app.core.observability import configure_observability
 from app.core.queue import Progress
 from app.core.runtime import run_async
 from app.modules.market.models.enums import AnomalyStatus
-from app.modules.market.services.helpers.import_setup import open_import_run_service, quality_service
-from app.modules.market.services.models.import_run_models import CANDLES_WRITTEN
+from app.modules.market.models.import_run_models import CANDLES_WRITTEN
+from app.modules.market.services.import_setup import open_import_run_service, quality_service
 from app.modules.market.services.reader_service import ReaderService
-from app.modules.users.services.user_service import UserService
+from app.modules.users.user_service import UserService
 
 DEFAULT_SYMBOLS = ["SOL/USDT", "BTC/USDT", "ETH/USDT"]
 

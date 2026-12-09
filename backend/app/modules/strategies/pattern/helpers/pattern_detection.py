@@ -9,11 +9,11 @@ from collections.abc import Sequence
 
 from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle
+from app.modules.strategies.pattern.enums import PatternBiasType
 from app.modules.strategies.pattern.helpers import continuation_patterns as cont
 from app.modules.strategies.pattern.helpers import reversal_patterns as rev
 from app.modules.strategies.pattern.helpers.extremes import local_maxima, local_minima
-from app.modules.strategies.pattern.models.enums import PatternBiasType
-from app.modules.strategies.pattern.models.pattern_models import Bars, DetectedPattern, DetectionParams, Detector, Extremes
+from app.modules.strategies.pattern.pattern_models import Bars, DetectedPattern, DetectionParams, Detector, Extremes
 
 _DETECTORS: tuple[Detector, ...] = (
     rev.double_tops,

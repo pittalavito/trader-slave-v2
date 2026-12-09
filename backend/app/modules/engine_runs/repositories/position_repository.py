@@ -2,7 +2,7 @@
 
 from app.db.repository import Repository
 from app.engine.models.enums import PositionStatus
-from app.modules.engine_runs.repositories.models.tables import EnginePosition
+from app.modules.engine_runs.models.tables import EnginePosition
 
 
 class PositionRepository(Repository[EnginePosition]):

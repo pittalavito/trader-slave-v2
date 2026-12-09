@@ -12,7 +12,7 @@ from decimal import Decimal
 from app.engine.interfaces import RiskLayer
 from app.engine.models.decisions import Blocked, Entry, StrategyState
 from app.engine.risk.interfaces import PortfolioDay
-from app.engine.risk.models.risk_models import PortfolioLimits, StrategyLimits
+from app.engine.risk.risk_models import PortfolioLimits, StrategyLimits
 
 PORTFOLIO = None  # key of the whole portfolio in the brake calendar
 

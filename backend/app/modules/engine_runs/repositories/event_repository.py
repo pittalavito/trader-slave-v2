@@ -4,8 +4,8 @@ from sqlalchemy import func, select
 
 from app.db.repository import Repository
 from app.engine.models.enums import EventType
-from app.modules.engine_runs.repositories.models.query_results import ReasonCount
-from app.modules.engine_runs.repositories.models.tables import EngineEvent
+from app.modules.engine_runs.models.query_results import ReasonCount
+from app.modules.engine_runs.models.tables import EngineEvent
 
 
 class EventRepository(Repository[EngineEvent]):

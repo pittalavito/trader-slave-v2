@@ -8,9 +8,9 @@ described a converging triangle).
 from collections.abc import Sequence
 from itertools import pairwise
 
+from app.modules.strategies.pattern.enums import PatternType
 from app.modules.strategies.pattern.helpers.extremes import difference, highest, lowest, point_pairs
-from app.modules.strategies.pattern.models.enums import PatternType
-from app.modules.strategies.pattern.models.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes
+from app.modules.strategies.pattern.pattern_models import Bars, DetectedPattern, DetectionParams, Extremes
 
 
 def double_tops(bars: Bars, extremes: Extremes, params: DetectionParams) -> list[DetectedPattern]:

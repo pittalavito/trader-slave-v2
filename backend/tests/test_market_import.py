@@ -9,8 +9,8 @@ from app.core.models.enums import MarketType
 from app.core.models.value_models import Symbol
 from app.engine.models.market import Candle, Funding
 from app.modules.market.models.enums import AnomalyType
+from app.modules.market.models.tables import CandleRecord, DataAnomaly, FundingRate
 from app.modules.market.repositories.candle_repository import CandleRepository
-from app.modules.market.repositories.models.tables import CandleRecord, DataAnomaly, FundingRate
 from app.modules.market.services.import_service import ImportService
 
 BTC = Symbol("BTC", "USDT")

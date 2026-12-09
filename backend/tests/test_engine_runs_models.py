@@ -9,13 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.container import Container
 from app.core.models.enums import MarketType, Timeframe
 from app.engine.models.enums import DirectionType, EventType, OrderPurposeType, OrderSideType, OrderStatus, OrderType
-from app.modules.cost_profiles.repositories.cost_profile_repository import CostProfileRepository
-from app.modules.cost_profiles.repositories.models.tables import CostProfile
+from app.modules.cost_profiles.cost_profile_repository import CostProfileRepository
+from app.modules.cost_profiles.models.tables import CostProfile
+from app.modules.engine_runs.models.columns import CostSnapshot
 from app.modules.engine_runs.models.enums import RunStatus, RunType
-from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
-from app.modules.engine_runs.repositories.event_repository import EventRepository
-from app.modules.engine_runs.repositories.models.columns import CostSnapshot
-from app.modules.engine_runs.repositories.models.tables import (
+from app.modules.engine_runs.models.tables import (
     EngineEquitySnapshot,
     EngineEvent,
     EngineOrder,
@@ -23,12 +21,14 @@ from app.modules.engine_runs.repositories.models.tables import (
     EngineRun,
     EngineRunStrategy,
 )
+from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
+from app.modules.engine_runs.repositories.event_repository import EventRepository
 from app.modules.engine_runs.repositories.order_repository import OrderRepository
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
 from app.modules.engine_runs.repositories.run_strategy_repository import RunStrategyRepository
-from app.modules.market.repositories.models.tables import Market
+from app.modules.market.models.tables import Market
 
 T0 = datetime(2025, 3, 1, 10, 0, tzinfo=UTC)
 COSTS = CostSnapshot(

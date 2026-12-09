@@ -8,11 +8,11 @@ from app.engine.interfaces import Strategy
 from app.engine.models.decisions import CycleInput, Decision, Entry, Exit, LastClose, OpenPosition
 from app.engine.models.enums import DirectionType
 from app.engine.models.market import Candle, CandleNeed, MarketView
-from app.modules.strategies.models.enums import ParamValueType
-from app.modules.strategies.models.strategy_models import ParamSpec, StrategyParams, StrategySpec
+from app.modules.strategies.enums import ParamValueType
 from app.modules.strategies.pattern.helpers.pattern_detection import bars_of, confirmed_patterns, confirms, is_fresh, newest, signal
 from app.modules.strategies.pattern.helpers.pattern_filters import is_paused, is_trending, is_with_trend
-from app.modules.strategies.pattern.models.pattern_models import DetectedPattern, PatternParams
+from app.modules.strategies.pattern.pattern_models import DetectedPattern, PatternParams
+from app.modules.strategies.strategy_models import ParamSpec, StrategyParams, StrategySpec
 
 NAME = "pattern"
 

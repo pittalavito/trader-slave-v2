@@ -1,9 +1,9 @@
-"""Checks on the limits set by people (the numbers are in risk/models/risk_models.py)."""
+"""Checks on the limits set by people (the numbers are in risk/risk_models.py)."""
 
 from decimal import Decimal
 
 from app.core.errors import ValidationError
-from app.engine.risk.models.risk_models import StrategyLimits
+from app.engine.risk.risk_models import StrategyLimits
 
 
 def check_leverage(limits: StrategyLimits, leverage_cap: Decimal) -> None:

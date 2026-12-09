@@ -10,9 +10,9 @@ from app.core.models.enums import Timeframe
 from app.core.models.value_models import Period, Symbol
 from app.db.repository import Repository
 from app.engine.models.market import Candle
-from app.modules.market.repositories.models.columns import price_values
-from app.modules.market.repositories.models.query_params import CandlePageQuery
-from app.modules.market.repositories.models.tables import CandleRecord
+from app.modules.market.models.columns import price_values
+from app.modules.market.models.query_params import CandlePageQuery
+from app.modules.market.models.tables import CandleRecord
 
 # Continuous aggregates of migration 0003, one per derived timeframe.
 TIMEFRAME_VIEWS = {tf: f"candles_{tf.value}" for tf in Timeframe if tf is not Timeframe.M1}

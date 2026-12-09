@@ -2,9 +2,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from app.engine.models.enums import PositionStatus
+from app.modules.backtest.models.report_models import EquityValue
 from app.modules.backtest.services.helpers.report_metrics import buy_and_hold, drawdown_of, equity_line, metrics
-from app.modules.backtest.services.models.report_models import EquityValue
-from app.modules.engine_runs.repositories.models.tables import EnginePosition
+from app.modules.engine_runs.models.tables import EnginePosition
 
 T0 = datetime(2025, 1, 1, tzinfo=UTC)
 

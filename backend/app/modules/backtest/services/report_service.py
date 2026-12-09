@@ -11,7 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.models.enums import Timeframe
 from app.core.models.value_models import Period, Symbol
 from app.engine.models.enums import EventType
-from app.modules.backtest.controllers.models.responses import (
+from app.modules.backtest.models.report_models import EquityValue, RunRows
+from app.modules.backtest.models.responses import (
     BlockedReasonResponse,
     EventResponse,
     MarketNameResponse,
@@ -24,17 +25,16 @@ from app.modules.backtest.controllers.models.responses import (
     TradeResponse,
 )
 from app.modules.backtest.services.helpers import report_breakdown, report_config, report_metrics
-from app.modules.backtest.services.models.report_models import EquityValue, RunRows
-from app.modules.cost_profiles.repositories.cost_profile_repository import CostProfileRepository
+from app.modules.cost_profiles.cost_profile_repository import CostProfileRepository
 from app.modules.engine_runs.models.enums import RunType
+from app.modules.engine_runs.models.tables import EngineEquitySnapshot, EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.equity_snapshot_repository import EquitySnapshotRepository
 from app.modules.engine_runs.repositories.event_repository import EventRepository
-from app.modules.engine_runs.repositories.models.tables import EngineEquitySnapshot, EngineRun, EngineRunStrategy
 from app.modules.engine_runs.repositories.position_repository import PositionRepository
 from app.modules.engine_runs.repositories.run_repository import RunRepository
 from app.modules.engine_runs.repositories.run_strategy_market_repository import RunStrategyMarketRepository
 from app.modules.engine_runs.repositories.run_strategy_repository import RunStrategyRepository
-from app.modules.jobs.repositories.job_repository import JobRepository
+from app.modules.jobs.job_repository import JobRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
 from app.modules.strategies.registry import STRATEGIES

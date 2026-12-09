@@ -4,9 +4,9 @@ from typing import Any
 
 from app.core.container import Container
 from app.core.queue import MessageContext, MessageHandler
-from app.modules.market.services.helpers.import_setup import open_import_run_service
+from app.modules.market.models.import_run_models import MARKET_IMPORT, MarketImportJob
 from app.modules.market.services.import_run_service import run_import_job
-from app.modules.market.services.models.import_run_models import MARKET_IMPORT, MarketImportJob
+from app.modules.market.services.import_setup import open_import_run_service
 
 
 def job_handlers(container: Container) -> list[MessageHandler[Any]]:

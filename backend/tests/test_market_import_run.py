@@ -9,10 +9,10 @@ from app.core.container import Container
 from app.core.models.enums import MarketType, RoleType
 from app.core.models.value_models import Symbol
 from app.core.queue import Progress, StopRequested
-from app.modules.market.services.helpers.import_setup import quality_service
 from app.modules.market.services.import_run_service import ImportRunService
 from app.modules.market.services.import_service import ImportService
-from app.modules.users.services.user_service import UserService
+from app.modules.market.services.import_setup import quality_service
+from app.modules.users.user_service import UserService
 from tests.test_market_import import FakeSource
 
 NOW = datetime(2026, 3, 10, tzinfo=UTC)

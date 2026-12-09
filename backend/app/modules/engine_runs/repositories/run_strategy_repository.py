@@ -1,7 +1,7 @@
 """Queries of the `engine_run_strategies` table."""
 
 from app.db.repository import Repository
-from app.modules.engine_runs.repositories.models.tables import EngineRunStrategy
+from app.modules.engine_runs.models.tables import EngineRunStrategy
 
 
 class RunStrategyRepository(Repository[EngineRunStrategy]):

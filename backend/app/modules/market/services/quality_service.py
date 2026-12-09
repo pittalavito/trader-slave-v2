@@ -12,11 +12,11 @@ from app.core.errors import DomainError
 from app.core.models.value_models import Period
 from app.core.observability import observed
 from app.modules.market.models.enums import AnomalyStatus, AnomalyType
+from app.modules.market.models.query_params import QualityThresholds
+from app.modules.market.models.tables import DataAnomaly
 from app.modules.market.repositories.anomaly_repository import AnomalyRepository
 from app.modules.market.repositories.candle_repository import CandleRepository
 from app.modules.market.repositories.market_repository import MarketRepository
-from app.modules.market.repositories.models.query_params import QualityThresholds
-from app.modules.market.repositories.models.tables import DataAnomaly
 
 
 class QualityService:

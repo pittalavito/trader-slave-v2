@@ -24,7 +24,7 @@ Questo documento fissa struttura e librerie del backend. Ogni fase della [roadma
 | API | **FastAPI** + **Pydantic v2** + pydantic-settings | Già nello scheletro; asincrona, documentazione automatica dell'API | Django |
 | Comandi API → motore e lavori lunghi | **Code salvate su Postgres: una tabella per coda + LISTEN/NOTIFY** ✅ | Il messaggio arriva in meno di un secondo e resta salvato anche se chi lo esegue si riavvia; nessun servizio in più. Base comune in `app/core/queue/` (vedi "Code ed eventi") | Redis; API HTTP nel motore; tabella unica per tutti gli eventi |
 | Kraken | **ccxt** (`krakenfutures`) ✅ | Dati, ordini e WebSocket già pronti; firme, limiti e riconnessioni gestiti dalla libreria | Client scritto da noi; python-kraken-sdk |
-| Solana | **Da decidere** ⏸ | Si sceglie all'inizio della fase "Soldi veri: strategia A". Per ora `clients/solana` è solo l'interfaccia | Jupiter + solders; DEX diretto; servizio esterno |
+| Solana | **Da decidere** ⏸ | Si sceglie all'inizio della fase "Soldi veri: strategia A". Per ora c'è solo l'interfaccia in `clients/interfaces.py` | Jupiter + solders; DEX diretto; servizio esterno |
 | Login e ruoli | **JWT nostro** (pyjwt) + password **argon2** (pwdlib) ✅ | Poco codice, nessun servizio esterno; i ruoli stanno nel database | fastapi-users; Auth0/Keycloak |
 | Segreti degli utenti | **Cifrati nel database** con cryptography (Fernet) ✅ | La chiave per decifrarli sta solo nel `.env` del server. Miglioramenti nella fase "Rafforzare la sicurezza" della roadmap | Cassaforte esterna (per ora); solo `.env` |
 | Dipendenze | **uv** con `uv.lock` ✅ | Versioni identiche in locale, CI e server | Poetry; pip |
@@ -61,18 +61,19 @@ backend/
 │   ├── api/                  solo i pezzi comuni dell'API: dipendenze, errori, salute, login
 │   ├── modules/              la logica, divisa per area
 │   │   ├── users/            utenti, ruoli, inviti degli osservatori
-│   │   ├── portfolios/       portafogli, strategie attive, limiti di rischio, operazioni
 │   │   ├── market/           candele, simboli, aggiornamento dei dati
 │   │   ├── jobs/             coda dei lavori lunghi: invio, elenco, stop
 │   │   ├── strategies/       le strategie (livello segnale), una cartella ciascuna (pattern/), e registry.py con i parametri dichiarati
 │   │   ├── backtest/         esecuzione e report dei backtest
 │   │   ├── cost_profiles/    profili costi: commissioni, slittamento e regole delle quantità per exchange
-│   │   └── notifications/    Telegram
+│   │   ├── engine_runs/      corse del motore: strategie, ordini, posizioni, eventi, capitale
+│   │   └── engine_commands/  comandi dall'API al motore (tabella in coda)
 │   ├── engine/               i sei livelli e il ciclo del motore, chiuso (vedi engine/README.md)
-│   └── clients/              collegamenti al mondo esterno: interfaces.py, models/, un client per cartella
-│       ├── kraken/           dati e ordini sui futures perpetui (ccxt)
-│       ├── solana/           wallet e scambi (libreria da decidere)
-│       └── simulated/        candele finte per i test (l'esecuzione simulata è nel motore)
+│   └── clients/              collegamenti al mondo esterno: interfaces.py, ccxt_models.py, un file per client
+│       ├── binance_api.py    candele e funding recenti di Binance (ccxt)
+│       ├── binance_archive.py archivio storico di Binance (file mensili)
+│       ├── kraken.py         dati e ordini sui futures perpetui (ccxt)
+│       └── simulated.py      candele finte per i test (l'esecuzione simulata è nel motore)
 └── tests/
 ```
 
@@ -80,28 +81,28 @@ Ogni modulo in `modules/` ha la stessa forma, con le responsabilità separate (l
 
 ```
 modules/market/
-├── models/enums.py                enum dell'area, usati da tutti i livelli (tabelle comprese)
+├── models/                        tutti i dati dell'area, di ogni livello
+│   ├── enums.py                   enum dell'area, usati da tutti i livelli (tabelle comprese)
+│   ├── requests.py                ...Request: cosa riceve l'API
+│   ├── responses.py               ...Response: cosa restituisce l'API
+│   ├── import_models.py           dati dei service, compresi i lavori in coda (...Job)
+│   ├── tables.py                  solo le tabelle
+│   ├── columns.py                 la forma delle colonne (TypedDict dei JSON, prezzi delle candele)
+│   ├── query_params.py            parametri delle query che non sono semplici valori
+│   └── query_results.py           risultati delle query che non sono una tabella
 ├── controllers/                   le porte d'ingresso: API e lavori in coda
 │   ├── market_controller.py       endpoint dei mercati e dei caricamenti
 │   ├── chart_controller.py        endpoint del grafico
-│   ├── market_job_controller.py   il lavoro "market_import" → ImportRunService
-│   └── models/
-│       ├── requests.py            ...Request: cosa riceve l'API
-│       └── responses.py           ...Response: cosa restituisce l'API
+│   └── market_job_controller.py   il lavoro "market_import" → ImportRunService
 ├── services/
-│   ├── *_service.py               solo logica, nessuna query; classe col nome del file
-│   ├── helpers/                   pezzi usati dai service
-│   └── models/*_models.py         dati dei service, compresi i lavori in coda (...Job)
+│   └── *_service.py               solo logica, nessuna query; classe col nome del file
 └── repositories/                  tutto quello che tocca il database
-    ├── models/
-    │   ├── tables.py              solo le tabelle
-    │   ├── columns.py             la forma delle colonne (TypedDict dei JSON, prezzi delle candele)
-    │   ├── query_params.py        parametri delle query che non sono semplici valori
-    │   └── query_results.py       risultati delle query che non sono una tabella
     └── *_repository.py            tutte le query, un repository per tabella
 ```
 
-Le dipendenze vanno in un verso solo: controller → service → repository. I service possono usare i dati di `controllers/models/`, mai i file controller; i repository non usano mai service né controller. `tests/test_architecture.py` controlla le regole che si possono controllare in automatico.
+Le dipendenze vanno in un verso solo: controller → service → repository. I service possono usare i dati di `models/`, mai i file controller; i repository non usano mai service, controller né i dati dell'API. `tests/test_architecture.py` controlla le regole che si possono controllare in automatico.
+
+Una sottocartella si crea solo da 3 file in su: un'area piccola tiene i suoi file direttamente in `modules/<area>/` (per esempio `cost_profiles/` ha `cost_profile_controller.py`, `cost_profile_service.py`, `cost_profile_repository.py` e `models/`). Le parti che arriveranno (portafogli, notifiche, Solana, simulazione 24/7, soldi veri) avranno la loro cartella quando arriva il codice.
 
 I file di `models/` hanno sempre questi nomi in ogni modulo e si creano solo quando servono.
 

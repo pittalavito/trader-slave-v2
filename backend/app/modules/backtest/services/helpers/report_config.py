@@ -3,8 +3,8 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from app.modules.backtest.controllers.models.responses import RunConfigResponse, StrategyConfigResponse
-from app.modules.backtest.services.models.report_models import RunRows
+from app.modules.backtest.models.report_models import RunRows
+from app.modules.backtest.models.responses import RunConfigResponse, StrategyConfigResponse
 
 DAY = timedelta(days=1)
 

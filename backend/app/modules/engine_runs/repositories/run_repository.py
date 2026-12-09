@@ -4,7 +4,7 @@ from sqlalchemy import delete, select
 
 from app.db.repository import Repository
 from app.modules.engine_runs.models.enums import RunType
-from app.modules.engine_runs.repositories.models.tables import EngineRun
+from app.modules.engine_runs.models.tables import EngineRun
 
 
 class RunRepository(Repository[EngineRun]):

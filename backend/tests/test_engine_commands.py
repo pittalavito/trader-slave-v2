@@ -5,9 +5,9 @@ from sqlalchemy import select
 from app.core.clock import SimulatedClock
 from app.core.container import Container
 from app.core.queue import ListenerSetup, MessageContext, MessageHandler, QueueListener, QueueStatus
-from app.modules.engine_commands.repositories.models.tables import EngineCommand
-from app.modules.engine_commands.services.command_service import ENGINE_QUEUE, send_command
-from app.modules.engine_commands.services.models.command_models import START_PORTFOLIO, STOP_PORTFOLIO, PortfolioCommand
+from app.modules.engine_commands.command_models import START_PORTFOLIO, STOP_PORTFOLIO, PortfolioCommand
+from app.modules.engine_commands.command_service import ENGINE_QUEUE, send_command
+from app.modules.engine_commands.tables import EngineCommand
 
 
 def _setup(container: Container, clock: SimulatedClock) -> ListenerSetup:

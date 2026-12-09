@@ -5,15 +5,15 @@ import pytest
 
 from app.core.errors import ValidationError
 from app.core.models.value_models import Symbol
-from app.engine.execution.simulated.book import SimulatedBook
-from app.engine.execution.simulated.models.book_models import MarketSetup
+from app.engine.execution.book import SimulatedBook
+from app.engine.execution.book_models import MarketSetup
 from app.engine.interfaces import EventLog
 from app.engine.models.decisions import Blocked, Entry, LimitOrder, SizedEntry, StrategyState
 from app.engine.models.enums import DirectionType, ExpiryType
 from app.engine.models.events import EngineEventRecord
 from app.engine.models.market import Candle, MarketView
 from app.engine.risk.brakes import Brakes
-from app.engine.risk.models.risk_models import MarketRules, PortfolioLimits, StrategyLimits
+from app.engine.risk.risk_models import MarketRules, PortfolioLimits, StrategyLimits
 from app.engine.risk.sizing import RiskSizing
 
 T0 = datetime(2025, 3, 1, 23, 50, tzinfo=UTC)

@@ -7,8 +7,8 @@ from collections.abc import Sequence
 from decimal import Decimal
 
 from app.engine.models.enums import CloseReasonType, DirectionType
-from app.modules.backtest.controllers.models.responses import CloseReasonResponse
-from app.modules.engine_runs.repositories.models.tables import EnginePosition
+from app.modules.backtest.models.responses import CloseReasonResponse
+from app.modules.engine_runs.models.tables import EnginePosition
 
 
 def close_reasons(positions: Sequence[EnginePosition]) -> list[CloseReasonResponse]:

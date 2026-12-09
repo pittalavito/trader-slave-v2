@@ -5,7 +5,7 @@ from typing import Any
 import ccxt.async_support as ccxt
 import pytest
 
-from app.clients.binance.api import BinanceApi
+from app.clients.binance_api import BinanceApi
 from app.clients.interfaces import HistoricalDataSource
 from app.core.errors import ExternalServiceError
 from app.core.models.enums import MarketType
