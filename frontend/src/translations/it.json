@@ -269,16 +269,20 @@
       "look_back": "Candele attorno a un massimo",
       "tolerance": "Tolleranza",
       "min_distance": "Distanza minima",
-      "pennant_pole": "Asta del pennant"
+      "pennant_pole": "Asta del pennant",
+      "stop_pause": "Pausa dopo uno stop",
+      "trend_hours": "Filtro di tendenza (ore)"
     },
     "paramHints": {
       "stop_loss": "Distanza dello stop dal prezzo di entrata",
       "take_profit": "Guadagno oltre il quale si esce, se il pattern più recente non conferma più",
-      "window": "Ultime candele da 5 minuti in cui cercare i pattern (72 = 6 ore)",
+      "window": "Ultime candele del timeframe scelto in cui cercare i pattern (72 su 5m = 6 ore)",
       "look_back": "Un massimo è più alto di questo numero di candele prima e dopo",
       "tolerance": "Quanto possono differire due massimi (o minimi) per contare come uguali",
       "min_distance": "Candele almeno tra due punti di un pattern",
-      "pennant_pole": "Movimento prima del triangolo perché sia un pennant"
+      "pennant_pole": "Movimento prima del triangolo perché sia un pennant",
+      "stop_pause": "Candele senza nuove entrate su un mercato dopo uno stop (12 su 5m = 1 ora). 0 = nessuna pausa",
+      "trend_hours": "Long solo sopra la media delle chiusure delle ultime ore, short solo sotto (50 = circa 2 giorni). 0 = nessun filtro"
     },
     "report": {
       "back": "Torna alle corse",

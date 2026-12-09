@@ -121,7 +121,9 @@ class Ledger:
 
     async def _finish(self, position: SimPosition, trade: ClosedTrade) -> None:
         del self.positions[position.position_id]
-        self.accounts[position.run_strategy_id].closed.append(trade)
+        account = self.accounts[position.run_strategy_id]
+        account.closed.append(trade)
+        account.last_by_market[position.market_id] = trade
         details = {"exit_price": str(trade.exit_price), "net_pnl": str(trade.net_pnl)}
         event = EngineEventRecord(EventType.POSITION_CLOSED, trade.close_reason.value, details=details)
         await self._record(position, trade.closed_at, event)

@@ -36,7 +36,7 @@ def _strategy(run: EngineRun, row: EngineRunStrategy, market_ids: list[int]) -> 
     limits = StrategyLimits(row.leverage, row.risk_per_trade, row.daily_loss_limit)
     setup = StrategySetup(row.id, tuple(market_ids))
     return BacktestStrategy(
-        setup, build_strategy(row.strategy, row.params), row.timeframe, run.starting_capital * row.capital_share, limits
+        setup, build_strategy(row.strategy, row.params, row.timeframe), row.timeframe, run.starting_capital * row.capital_share, limits
     )
 
 

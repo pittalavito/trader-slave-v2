@@ -7,6 +7,7 @@ checks every value against the declared range, so a strategy always receives com
 from decimal import Decimal, InvalidOperation
 
 from app.core.errors import ValidationError
+from app.core.models.enums import Timeframe
 from app.engine.interfaces import Strategy
 from app.modules.strategies.models.enums import ParamValueType
 from app.modules.strategies.models.strategy_models import ParamSpec, StrategyParams, StrategySpec
@@ -37,9 +38,9 @@ def resolve_params(name: str, params: StrategyParams) -> StrategyParams:
     return {param.key: _checked(param, params.get(param.key, param.default)) for param in spec.params}
 
 
-def build_strategy(name: str, params: StrategyParams) -> Strategy:
-    """Builds the strategy with its resolved parameters; raises ValidationError like `resolve_params`."""
-    return spec_of(name).factory(resolve_params(name, params))
+def build_strategy(name: str, params: StrategyParams, timeframe: Timeframe) -> Strategy:
+    """Builds the strategy for the run timeframe with its resolved parameters; raises ValidationError like `resolve_params`."""
+    return spec_of(name).factory(resolve_params(name, params), timeframe)
 
 
 def _checked(param: ParamSpec, raw: str) -> str:

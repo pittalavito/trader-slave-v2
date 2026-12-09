@@ -65,7 +65,7 @@ class Control:
 
 @pytest.fixture(autouse=True)
 def registered_strategy() -> Iterator[None]:
-    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params: BuyThenSell())
+    registry.STRATEGIES["buy_then_sell"] = StrategySpec("buy_then_sell", (), lambda params, timeframe: BuyThenSell())
     yield
     registry.STRATEGIES.pop("buy_then_sell")
 

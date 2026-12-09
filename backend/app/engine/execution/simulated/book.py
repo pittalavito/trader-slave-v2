@@ -17,7 +17,7 @@ from app.engine.execution.simulated.ledger import Ledger
 from app.engine.execution.simulated.models.book_models import ClosedTrade, EquityPoint, Fill, MarketSetup, SimOrder, SimPosition
 from app.engine.execution.simulated.prices import is_gap_liquidation, is_limit_filled, stop_exit_price, with_slippage
 from app.engine.interfaces import EventLog, ExecutionLayer, PortfolioLayer
-from app.engine.models.decisions import Exit, MarketOrder, OpenPosition, SizedEntry, StopMove, StrategyState
+from app.engine.models.decisions import Exit, LastClose, MarketOrder, OpenPosition, SizedEntry, StopMove, StrategyState
 from app.engine.models.enums import CloseReasonType, DirectionType, EventType, ExpiryType, OrderPurposeType
 from app.engine.models.events import EngineEventRecord
 from app.engine.models.market import Candle
@@ -40,7 +40,14 @@ class SimulatedBook(ExecutionLayer, PortfolioLayer, PortfolioDay):
     async def state(self, run_strategy_id: int) -> StrategyState:
         positions = tuple(position.view() for position in self._ledger.positions_of(run_strategy_id))
         waiting = tuple(o.market_id for o in self._orders if o.run_strategy_id == run_strategy_id and o.purpose == OrderPurposeType.ENTRY)
-        return StrategyState(run_strategy_id, self._ledger.equity(run_strategy_id), positions, waiting)
+        equity = self._ledger.equity(run_strategy_id)
+        return StrategyState(run_strategy_id, equity, positions, waiting, self._last_closes(run_strategy_id))
+
+    def _last_closes(self, run_strategy_id: int) -> tuple[LastClose, ...]:
+        newest = self._ledger.accounts[run_strategy_id].last_by_market
+        return tuple(
+            LastClose(market_id, trade.position.direction, trade.close_reason, trade.closed_at) for market_id, trade in newest.items()
+        )
 
     def closed_trades(self, run_strategy_id: int) -> list[ClosedTrade]:
         return list(self._ledger.accounts[run_strategy_id].closed)

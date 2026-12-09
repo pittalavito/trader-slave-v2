@@ -33,7 +33,7 @@ class StrategyCycle:
             journal = _Journal(self._layers.events, strategy_id, now)
             state = await self._layers.portfolio.state(strategy_id)
             markets = await self._layers.market_data.views(self._setup.market_ids, self._strategy.needs, now)
-            decision = self._strategy.decide(CycleInput(now, markets, state.positions))
+            decision = self._strategy.decide(CycleInput(now, markets, state.positions, state.last_closes))
             await self._close(decision.exits, state, journal)
             await self._move_stops(decision.stop_moves, state, journal)
             await self._open(decision.entries, markets, journal)
