@@ -120,3 +120,11 @@ def test_registry_fills_defaults_and_checks_values() -> None:
         registry.resolve_params("pattern", {"stop_loss": "0.5"})
     with pytest.raises(ValidationError):
         registry.resolve_params("pattern", {"unknown": "1"})
+
+
+def test_only_a_fresh_breakout_opens_a_position() -> None:
+    late = (*DOUBLE_BOTTOM, 16.5)  # the breakout happened one candle before the last
+    assert strategy().decide(CycleInput(T0, (market(DOUBLE_BOTTOM),), ())).entries  # breakout on the last candle
+    assert strategy().decide(CycleInput(T0, (market(late),), ())).entries == ()
+    assert strategy(fresh_breakout="2").decide(CycleInput(T0, (market(late),), ())).entries
+    assert strategy(fresh_breakout="0").decide(CycleInput(T0, (market(late),), ())).entries

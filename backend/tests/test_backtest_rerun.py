@@ -1,12 +1,12 @@
 from decimal import Decimal
 
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from app.core.container import Container
 from app.core.models.enums import RoleType
 from app.modules.cost_profiles.repositories.models.tables import CostProfile
-from app.modules.engine_runs.repositories.models.tables import EngineRun
+from app.modules.engine_runs.repositories.models.tables import EngineRun, EngineRunStrategy
 from tests.test_backtest_api import _form, _setup, registered_strategy  # noqa: F401  (the fixture registers buy_then_sell)
 from tests.test_market_import_run import _login_as
 
@@ -51,3 +51,15 @@ async def test_rerun_keeps_the_cost_copy(container: Container, client: AsyncClie
     assert (report["run"]["name"], report["run"]["status"], report["config"]["taker_fee"]) == ("Test again", "queued", "0")
     assert {**report["config"], "code_version": ""} == {**old["config"], "code_version": ""}
     assert (await client.post("/backtest/runs/999/rerun", json={"name": "x"})).status_code == 404
+
+
+async def test_rerun_saves_the_parameters_added_since(container: Container, client: AsyncClient) -> None:
+    await _login_as(container, client, RoleType.ADMIN)
+    form = _form(*await _setup(container), strategy="pattern")
+    run_id = (await client.post("/backtest/runs", json=form)).json()["run"]["id"]
+    async with container.session_factory.begin() as session:
+        (row,) = (await session.execute(select(EngineRunStrategy).where(EngineRunStrategy.run_id == run_id))).scalars()
+        row.params = {key: value for key, value in row.params.items() if key != "trend_hours"}  # as a run saved before it existed
+    new_id = (await client.post(f"/backtest/runs/{run_id}/rerun", json={"name": "Again"})).json()["id"]
+    params = (await client.get(f"/backtest/runs/{new_id}")).json()["config"]["strategies"][0]["params"]
+    assert params["trend_hours"] == "50"

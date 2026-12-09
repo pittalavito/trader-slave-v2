@@ -57,9 +57,10 @@ def confirmed_patterns(bars: Bars, params: DetectionParams) -> list[DetectedPatt
     return [pattern for pattern in found if is_breakout_confirmed(bars, pattern)]
 
 
-def is_breakout_confirmed(bars: Bars, pattern: DetectedPattern) -> bool:
-    """The last close is out of the pattern: above its highest high (bullish), below its lowest low (bearish), either (both)."""
-    close = bars.closes[-1]
+def is_breakout_confirmed(bars: Bars, pattern: DetectedPattern, at: int = -1) -> bool:
+    """The close at `at` (the last one by default) is out of the pattern: above its highest high (bullish), below its lowest
+    low (bearish), either (both)."""
+    close = bars.closes[at]
     is_above = close > max(bars.highs[i] for i in pattern.indexes)
     is_below = close < min(bars.lows[i] for i in pattern.indexes)
     if pattern.bias is PatternBiasType.BULLISH:
@@ -86,3 +87,15 @@ def signal(latest: Sequence[DetectedPattern]) -> DirectionType | None:
 def confirms(latest: Sequence[DetectedPattern], direction: DirectionType) -> bool:
     """True when one of the newest patterns points the position's way or is neutral (old confirmOrderSignal)."""
     return any(p.bias is PatternBiasType.BOTH or _DIRECTIONS.get(p.bias) is direction for p in latest)
+
+
+def is_fresh(bars: Bars, latest: Sequence[DetectedPattern], candles: int) -> bool:
+    """True when one of the newest patterns broke out within the last `candles` bars; 0 accepts a breakout of any age.
+
+    A pattern stays confirmed while the price stays beyond it: without this check a strategy held back by a brake or
+    a pause would enter hours later on the same old breakout.
+    """
+    if candles == 0:
+        return True
+    earlier = len(bars) - 1 - candles  # the close just before the allowed bars
+    return any(earlier <= pattern.last_index or not is_breakout_confirmed(bars, pattern, earlier) for pattern in latest)

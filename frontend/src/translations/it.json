@@ -271,7 +271,8 @@
       "min_distance": "Distanza minima",
       "pennant_pole": "Asta del pennant",
       "stop_pause": "Pausa dopo uno stop",
-      "trend_hours": "Filtro di tendenza (ore)"
+      "trend_hours": "Filtro di tendenza (ore)",
+      "fresh_breakout": "Solo rotture recenti (candele)"
     },
     "paramHints": {
       "stop_loss": "Distanza dello stop dal prezzo di entrata",
@@ -282,7 +283,8 @@
       "min_distance": "Candele almeno tra due punti di un pattern",
       "pennant_pole": "Movimento prima del triangolo perché sia un pennant",
       "stop_pause": "Candele senza nuove entrate su un mercato dopo uno stop (12 su 5m = 1 ora). 0 = nessuna pausa",
-      "trend_hours": "Long solo sopra la media delle chiusure delle ultime ore, short solo sotto (50 = circa 2 giorni). 0 = nessun filtro"
+      "trend_hours": "Long solo sopra la media delle chiusure delle ultime ore, short solo sotto (50 = circa 2 giorni). 0 = nessun filtro",
+      "fresh_breakout": "Entra solo se la rottura del pattern è avvenuta nelle ultime candele (1 = proprio l'ultima). 0 = anche rotture vecchie"
     },
     "report": {
       "back": "Torna alle corse",

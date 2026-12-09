@@ -185,7 +185,7 @@ async def _copy_strategies(session: AsyncSession, source_id: int, run_id: int) -
             strategy=item.strategy,
             timeframe=item.timeframe,
             capital_share=item.capital_share,
-            params=dict(item.params),
+            params=resolve_params(item.strategy, item.params),  # parameters added since the source run get their defaults, saved as used
             risk_per_trade=item.risk_per_trade,
             leverage=item.leverage,
             daily_loss_limit=item.daily_loss_limit,
